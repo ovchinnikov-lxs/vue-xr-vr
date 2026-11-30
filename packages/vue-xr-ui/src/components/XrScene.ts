@@ -9,6 +9,7 @@ import type { InternalXrController } from '../runtime/controller'
 import { injectAppWide } from '../runtime/app-inject'
 import { injectEmulator, type EmulatorOptions } from '../runtime/emulator'
 import { createPlaneTracker } from '../runtime/planes'
+import { createTrackingGuard } from '../runtime/tracking'
 
 /**
  * Turns a <TresCanvas> into an XR-capable scene. Place it directly inside
@@ -148,8 +149,11 @@ export const XrScene = defineComponent({
     const planes = createPlaneTracker(store)
     provide(XR_PLANES, planes)
 
+    const tracking = createTrackingGuard(store)
+
     const tick = (delta: number, frame: XRFrame | undefined) => {
       store.update(frame, delta)
+      if (frame) tracking.update(frame)
       planes.update(frame)
       for (const cb of callbacks) cb(delta, frame)
     }

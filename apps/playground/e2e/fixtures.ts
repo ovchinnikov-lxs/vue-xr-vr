@@ -28,6 +28,8 @@ interface XrTest {
   rayDrag(hand: Hand, label: string, fromFx: number, toFx: number): Promise<void>
   poke(hand: Hand, label: string, fromFx?: number, toFx?: number): Promise<void>
   pinch(hand: Hand): Promise<void>
+  setTracked(hand: Hand, tracked: boolean): Promise<void>
+  inputShown(hand: Hand): boolean | null
   worldCenter(label: string): [number, number, number]
   inViewAt(label: string, container: string): number
   rayCarry(hand: Hand, label: string, delta: [number, number, number]): Promise<void>
@@ -256,6 +258,16 @@ export class Scene {
   /** Taps a control with a fingertip, or presses at `fromFx` and slides to `toFx`. */
   poke(hand: Hand, label: string, fromFx = 0.5, toFx = fromFx) {
     return this.page.evaluate(([h, l, a, b]) => window.__xrTest!.poke(h, l, a, b), [hand, label, fromFx, toFx] as const)
+  }
+
+  /** The headset loses (false) or regains (true) tracking of a hand or controller. */
+  setTracked(hand: Hand, tracked: boolean) {
+    return this.page.evaluate(([h, t]) => window.__xrTest!.setTracked(h, t), [hand, tracked] as const)
+  }
+
+  /** Whether a hand's or controller's model and pointers are shown. */
+  inputShown(hand: Hand) {
+    return this.page.evaluate((h) => window.__xrTest!.inputShown(h), hand)
   }
 
   /** Aim a hand's ray at a label and pinch. */

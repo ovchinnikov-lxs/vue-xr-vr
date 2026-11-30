@@ -56,6 +56,18 @@ test.describe('in the emulated Quest 3', () => {
     await scene.rayClick('right', 'Increment', { holdMs: 800 })
     await scene.expectText('Count: 1')
   })
+
+  test('a controller out of tracking is hidden until tracked again', async ({ scene, page }) => {
+    await page.getByRole('button', { name: 'Enter VR' }).click()
+    await expect.poll(() => scene.state()).toMatchObject({ presenting: true })
+    await expect.poll(() => scene.inputShown('left')).toBe(true)
+    await scene.setTracked('left', false)
+    expect(await scene.inputShown('left')).toBe(false)
+    await scene.setTracked('left', true)
+    expect(await scene.inputShown('left')).toBe(true)
+    await scene.rayClick('left', 'Increment')
+    await scene.expectText('Count: 1')
+  })
 })
 
 test.describe('with tracked hands', () => {
@@ -76,5 +88,20 @@ test.describe('with tracked hands', () => {
   test('pinching while pointing clicks a button', async ({ scene }) => {
     await scene.pinchClick('right', 'Increment')
     await scene.expectText('Count: 1')
+  })
+
+  test('a hand out of tracking is hidden and presses nothing', async ({ scene }) => {
+    await expect.poll(() => scene.inputShown('right')).toBe(true)
+    await scene.setTracked('right', false)
+    expect(await scene.inputShown('right')).toBe(false)
+    expect(await scene.inputShown('left')).toBe(true)
+    await scene.pinchClick('right', 'Increment')
+    await scene.poke('left', 'Increment')
+    await scene.expectText('Count: 1')
+
+    await scene.setTracked('right', true)
+    expect(await scene.inputShown('right')).toBe(true)
+    await scene.pinchClick('right', 'Increment')
+    await scene.expectText('Count: 2')
   })
 })

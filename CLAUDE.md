@@ -170,6 +170,11 @@ Re-run only the failing spec while fixing.
   in the emulator depend on the extra pointer update (#61 tracks it).
 - Two concurrent `restorePersistentAnchor` calls for one handle fail (IWER
   rejects the second): share one restore per handle and session (anchors.ts).
+- A hand out of the Quest's view keeps its input source and a guessed
+  target-ray pose, but its joints have none: @pmndrs/xr would leave the hand
+  frozen under the head with a live ray. runtime/tracking.ts hides it and
+  stops its pointers. `emulatedPosition` is useless there: IWER sets it on
+  every pose. E2E fakes tracking loss with TestHook `setTracked`.
 - E2E: Playwright 1.56 has no Chromium for ubuntu 26.04, so the e2e job is
   pinned to ubuntu-24.04. Input profiles are served from e2e/assets.
 

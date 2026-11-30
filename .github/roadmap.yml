@@ -343,3 +343,9 @@ issues:
   - title: "Unity + Meta XR SDK: small Quest app with the same UI ideas"
     milestone: "Unity + Meta XR SDK"
     labels: [later]
+  - title: "Hide a hand or controller the headset lost, and turn off its pointers"
+    milestone: "0.3 Docs site"
+    labels: [bug, input, needs-headset]
+    body: |
+      Found on the Quest 3: a hand out of the cameras' view hangs frozen under the head with a live ray (Quest keeps its input source and a guessed target-ray pose, the joints have no pose).
+      Done when: a hand or controller whose target ray, wrist or grip has no pose is hidden and its pointers do nothing until tracking returns; e2e simulates tracking loss; confirmed on the headset.

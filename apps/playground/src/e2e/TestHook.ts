@@ -172,6 +172,46 @@ export default defineComponent({
       return emulator
     }
 
+    // Simulated tracking loss: the headset still lists the input source but
+    // has no pose for it (a hand out of the cameras' view). IWER cannot do
+    // that, so the frame's pose getters return nothing for its spaces.
+    const untracked = new Set<XRHandedness>()
+    let poseGetterPatched = false
+    const untrackedSpaces = () => {
+      const session = xr.store.value?.getState().session
+      const spaces = new Set<XRSpace>()
+      for (const source of session?.inputSources ?? []) {
+        if (!untracked.has(source.handedness)) continue
+        spaces.add(source.targetRaySpace)
+        if (source.gripSpace) spaces.add(source.gripSpace)
+        for (const joint of source.hand?.values() ?? []) spaces.add(joint)
+      }
+      return spaces
+    }
+    const patchPoseGetters = (frame: XRFrame) => {
+      if (poseGetterPatched) return
+      poseGetterPatched = true
+      const proto = Object.getPrototypeOf(frame) as XRFrame
+      const { getPose, getJointPose, fillPoses } = proto
+      proto.getPose = function (space, base) {
+        return untracked.size && untrackedSpaces().has(space) ? undefined : getPose.call(this, space, base)
+      }
+      if (getJointPose) {
+        proto.getJointPose = function (joint, base) {
+          return untracked.size && untrackedSpaces().has(joint) ? undefined : getJointPose.call(this, joint, base)
+        }
+      }
+      if (fillPoses) {
+        proto.fillPoses = function (spaces, base, out) {
+          if (untracked.size) {
+            const lost = untrackedSpaces()
+            for (const space of spaces) if (lost.has(space)) return false
+          }
+          return fillPoses.call(this, spaces, base, out)
+        }
+      }
+    }
+
     ;(window as unknown as { __xrTest: unknown }).__xrTest = {
       texts: () => allTexts().map(textOf),
       hasText: (label: string) => findText(label) != null,
@@ -316,6 +356,24 @@ export default defineComponent({
         await frames(2)
         handInput.updatePinchValue(0)
         await frames(2)
+      },
+      /** Makes the headset lose (false) or regain (true) tracking of a hand or controller. */
+      async setTracked(hand: 'left' | 'right', tracked: boolean) {
+        await frames(1)
+        if (lastFrame) patchPoseGetters(lastFrame)
+        if (tracked) untracked.delete(hand)
+        else untracked.add(hand)
+        await frames(3)
+      },
+      /** Whether a hand's or controller's model and pointers are shown (false while it is not tracked), null before it exists. */
+      inputShown(hand: 'left' | 'right') {
+        const session = xr.store.value?.getState().session
+        const source = session && [...session.inputSources].find((s) => s.handedness === hand)
+        let root: Object3D | undefined
+        tres.scene.value.traverse((o: Object3D) => {
+          if (!root && source && (o as { xrSpace?: unknown }).xrSpace === source.targetRaySpace) root = o
+        })
+        return root ? root.visible : null
       },
       exit: () => xr.exit(),
       /** Turns the emulated head to `yaw` degrees (0 = looking down -z, positive = to the left), level. */
