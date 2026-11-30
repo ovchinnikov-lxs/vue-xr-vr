@@ -23,10 +23,11 @@ const ok = (cmd, args) => {
 
 const version = JSON.parse(readFileSync('packages/vue-xr-ui/package.json', 'utf8')).version
 // Right after `changeset publish` the registry can still answer 404 for the
-// new version (0.2.0 did, 2 s after publishing), so ask for up to a minute.
+// new version (0.2.0 did 2 s after publishing; 0.3.0 still did a minute
+// later), so ask for up to five minutes.
 const onNpm = () => ok('npm', ['view', `vue-xr-ui@${version}`, 'version'])
 let published = onNpm()
-for (let i = 0; !published && process.env.CI && i < 6; i++) {
+for (let i = 0; !published && process.env.CI && i < 30; i++) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10_000)
   published = onNpm()
 }
