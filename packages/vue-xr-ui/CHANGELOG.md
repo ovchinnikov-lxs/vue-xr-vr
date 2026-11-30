@@ -1,5 +1,26 @@
 # vue-xr-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 2e54186: Anchors that persist: `<XrWindow anchor="name">` remembers where the user put it down, across sessions and reloads; `<XrAnchor id>` keeps any content at a spot in the room (`place()`, `forget()`, slot props and ref); `useXrAnchor(id)` for code. On a Quest they are persistent WebXR anchors; elsewhere the pose in the floor space is saved in localStorage.
+- 57a7849: Add `<XrFollow>` (keeps content in view: lazy follow with `distance`, `height`, `angle`, `speed`, `active`, `face`; `follow` / `settle` events; jumps in front on session start and recentre) and `<XrBillboard>` (turns content to face the viewer, `axis="y"` or `"all"`).
+- 46f2833: Add `<XrHandMenu>`: a menu above the palm of a tracked hand, shown when the palm faces the viewer (`hand`, `angle` with hysteresis, `offset`, `open` / `close` events).
+- 83b4e2d: Passthrough polish: in an `immersive-ar` session `<XrScene>` clears to transparent and hides `scene.background` so the room shows through (`:passthrough="false"` to keep them), and restores both when the session ends. `<XrScene>` emits `recenter` when the user recentres the view. `<XrEnterButton mode="auto">` starts passthrough where the device has it, VR elsewhere. The emulator takes the furnished IWER rooms (`kitchen`, `bedroom`...) as `room`.
+- 2e54186: Snap to walls and tables: `<XrWindow snap>` sticks to real surfaces from the room setup while carried (flat on a wall facing into the room, standing on a table facing you), with `snapDistance`, a `snap` event and a `place` event on release. `useXrPlanes()` returns the detected planes (label, orientation, world matrix, centre, normal, outline) and `<XrPlanes>` draws them.
+
+### Patch Changes
+
+- 0ba70e0: XrDialog's backdrop dims the whole scene (a shell around the head, drawn over everything but the dialog) instead of a flat plane you could walk through. Popups and tooltips inside a dialog draw over it. A fingertip no longer presses the backdrop; rays and pinches still close the dialog on it.
+- 0ba70e0: New `XrExitButton` (an in-scene button that ends the session, shown only in one) and `XrSessionMenu` (a left palm pinch opens "Leave VR?" with Stay / Exit), so users can leave a session with hands alone. `useXr().exit()` now waits for the current frame, so it can be called from a button in the scene.
+- 1167b1e: XrScene hides a hand or controller the headset has lost (out of the cameras' view) and turns off its pointers until tracking returns, instead of leaving a frozen hand hanging under the head.
+- 0ba70e0: Windows, dialogs and root panels now show a plain back plate from behind instead of vanishing. Inner panels, text and icons stay front-only.
+- 0ba70e0: XrTextField with the Quest system keyboard: a press focuses the field on its release (inside the session's `select` event), and closing the keyboard drops the field's focus so the next tap opens it again. Before, the keyboard opened under a held trigger, showed no caret and typed nothing.
+- 0ba70e0: XrScene renders sessions at the device's native resolution with no fixed foveation by default (`frameBufferScaling: 'high'`, `foveation: 0`), for sharper text in the headset. Override both through `options`.
+- 2e54186: Panels that face the viewer (windows, dialogs, follow, billboards) now face the point between the eyes instead of the left eye.
+  - @vue-xr-ui/tokens@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
