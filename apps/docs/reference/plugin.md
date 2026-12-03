@@ -23,12 +23,17 @@ The controller and theme are shared by your DOM app and by the TresJS
 canvas (which is a separate Vue app inside), so `useXr()` works in both
 an HTML "Enter VR" button and a component in the scene.
 
-## Emulator options
+## Emulator
 
-`<XrScene :emulator="…">` takes `true` (default), `false`, or
-`EmulatorOptions`. The emulator is a virtual headset injected on
-localhost when the browser has no WebXR device; see
+`createXrEmulator(options?)` from **`vue-xr-ui/emulator`** makes a virtual
+headset for `<XrScene :emulator>`. It needs the optional peer dependencies
+`iwer`, `@iwer/devui` and `@iwer/sem`; see
 [Testing in an emulator](../guide/testing).
+
+```ts
+import { createXrEmulator } from 'vue-xr-ui/emulator'
+const emulator = import.meta.env.DEV ? createXrEmulator() : undefined
+```
 
 | Option   | Type                               | Default        | Description |
 | -------- | ---------------------------------- | -------------- | ----------- |

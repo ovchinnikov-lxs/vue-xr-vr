@@ -7,7 +7,8 @@ import type { Object3D, Scene, Vector3, WebGLRenderer } from 'three'
 import { FRAME_HUB, PRESS_HUB, XR_CONTROLLER, XR_PLANES, XR_VIEW, type FrameCallback, type FrameHub, type PressHub, type ScenePointerEvent } from '../runtime/context'
 import type { InternalXrController } from '../runtime/controller'
 import { injectAppWide } from '../runtime/app-inject'
-import { injectEmulator, type EmulatorOptions } from '../runtime/emulator'
+import type { XrEmulator } from '../runtime/emulator'
+import { createFocusScope, FOCUS_SCOPE } from '../runtime/modal'
 import { createPlaneTracker } from '../runtime/planes'
 import { createTrackingGuard } from '../runtime/tracking'
 
@@ -32,11 +33,12 @@ export const XrScene = defineComponent({
      */
     options: { type: Object as PropType<Omit<XRStoreOptions<any>, 'emulate'>>, default: () => ({}) },
     /**
-     * WebXR emulator (a virtual Quest 3 with controllers, hands and a
-     * synthetic room). Injected on localhost when no headset is found.
-     * `false` turns it off.
+     * A WebXR emulator (a virtual Quest 3 with controllers, hands and a
+     * synthetic room) from `createXrEmulator()` in `vue-xr-ui/emulator`.
+     * Injected on localhost when no headset is found. None by default
+     * (`false` also means none).
      */
-    emulator: { type: [Object, Boolean] as PropType<EmulatorOptions | boolean>, default: true },
+    emulator: [Object, Boolean] as PropType<XrEmulator | false>,
     /**
      * In a passthrough (`immersive-ar`) session, clear to transparent and
      * hide `scene.background`, so the room shows through behind the UI. Both
@@ -84,10 +86,17 @@ export const XrScene = defineComponent({
       // We inject the emulator ourselves, see runtime/emulator.ts.
       emulate: false,
     })
-    if (props.emulator !== false) {
-      injectEmulator(store, props.emulator === true ? {} : props.emulator).catch((error) =>
-        console.warn('[vue-xr-ui] Could not start the WebXR emulator.', error),
+    const emulator = props.emulator as unknown
+    // `false` was the 0.3 way to say "none", and still means that.
+    if (emulator == null || emulator === false) {
+      // no emulator
+    } else if (typeof (emulator as XrEmulator).install !== 'function') {
+      // The 0.3 API: `true` / options. Say how to move on rather than ignore it.
+      console.warn(
+        "[vue-xr-ui] <XrScene :emulator> takes createXrEmulator() from 'vue-xr-ui/emulator' since 0.4; true / options do nothing.",
       )
+    } else {
+      ;(emulator as XrEmulator).install(store).catch((error) => console.warn('[vue-xr-ui] Could not start the WebXR emulator.', error))
     }
 
     const callbacks = new Set<FrameCallback>()
@@ -98,6 +107,7 @@ export const XrScene = defineComponent({
       },
     }
     provide(FRAME_HUB, hub)
+    provide(FOCUS_SCOPE, createFocusScope())
 
     // Presses anywhere, for popups that close on a press outside. A listener
     // on the scene itself would make every mesh in it a pointer target, so

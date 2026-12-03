@@ -39,11 +39,18 @@ boundary set up on the headset.
 
 ### Trying it without a headset
 
-On `localhost` the emulated Quest 3 loads a synthetic room (`living_room` by
+The [emulator](/guide/testing) loads a synthetic room (`living_room` by
 default) and Enter AR shows it behind the UI. Pick another one:
 
 ```vue
-<XrScene :emulator="{ room: 'kitchen' }">
+<script setup lang="ts">
+import { createXrEmulator } from 'vue-xr-ui/emulator'
+const emulator = createXrEmulator({ room: 'kitchen' })
+</script>
+
+<template>
+  <XrScene :emulator="emulator">…</XrScene>
+</template>
 ```
 
 Scanned rooms: `living_room`, `office_small`, `office_large`,

@@ -27,7 +27,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./emulator": "./src/emulator.ts"
   },
   "files": [
     "dist",
@@ -40,24 +41,27 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@iwer/devui": "^2.6.0",
-    "@iwer/sem": "^2.6.0",
     "@pmndrs/pointer-events": "^6.6.32",
     "@pmndrs/uikit": "^1.0.77",
     "@pmndrs/xr": "^6.6.32",
     "@preact/signals-core": "^1.14.4",
-    "@vue-xr-ui/tokens": "workspace:*",
-    "iwer": "^2.6.0"
+    "@vue-xr-ui/tokens": "workspace:*"
   },
   "peerDependencies": {
+    "@iwer/devui": "^2.6.0",
+    "@iwer/sem": "^2.6.0",
     "@tresjs/core": "^5.9.0",
+    "iwer": "^2.6.0",
     "three": ">=0.170",
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@iwer/devui": "^2.6.0",
+    "@iwer/sem": "^2.6.0",
     "@tresjs/core": "^5.9.3",
     "@types/three": "^0.186.0",
     "@types/webxr": "^0.5.24",
+    "iwer": "^2.6.0",
     "three": "^0.186.1",
     "vite": "^8.3.5",
     "vue": "^3.5.44"
@@ -69,10 +73,25 @@
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
+      },
+      "./emulator": {
+        "types": "./dist/emulator.d.ts",
+        "import": "./dist/emulator.js"
       }
     },
     "types": "./dist/index.d.ts",
     "module": "./dist/index.js"
   },
-  "author": "Aleksandr Ovchinnikov (https://github.com/ovchinnikov-lxs)"
+  "author": "Aleksandr Ovchinnikov (https://github.com/ovchinnikov-lxs)",
+  "peerDependenciesMeta": {
+    "iwer": {
+      "optional": true
+    },
+    "@iwer/devui": {
+      "optional": true
+    },
+    "@iwer/sem": {
+      "optional": true
+    }
+  }
 }

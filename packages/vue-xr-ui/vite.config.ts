@@ -8,7 +8,7 @@ const external = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDepen
 
 export default defineConfig({
   build: {
-    lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
+    lib: { entry: { index: 'src/index.ts', emulator: 'src/emulator.ts' }, formats: ['es'] },
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: true,

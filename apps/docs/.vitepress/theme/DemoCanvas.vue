@@ -16,7 +16,7 @@ const Demo = computed(() => {
   <div class="live-demo" :style="{ height: `${height}px` }">
     <TresCanvas clear-color="#0d0f14">
       <TresPerspectiveCamera :position="[0, 1.45, 0]" :look-at="[0, 1.45, -1]" :fov="28" />
-      <XrScene :emulator="false">
+      <XrScene>
         <TresAmbientLight :intensity="0.8" />
         <component :is="Demo" />
       </XrScene>

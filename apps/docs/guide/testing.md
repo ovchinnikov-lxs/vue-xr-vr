@@ -1,14 +1,38 @@
 # Testing in an emulator
 
-On `localhost`, `<XrScene>` injects [IWER](https://github.com/meta-quest/immersive-web-emulation-runtime),
-a virtual Quest 3, when no headset is found. **Enter VR** and **Enter AR** then
-work on a desktop, with emulated controllers, hands and a synthetic room for
-MR.
+[IWER](https://github.com/meta-quest/immersive-web-emulation-runtime) is a
+virtual Quest 3. Give `<XrScene>` one and, on `localhost`, when no headset is
+found, **Enter VR** and **Enter AR** work on a desktop, with emulated
+controllers, hands and a synthetic room for MR.
+
+It is opt-in, from its own entry, so an app that does not use it never
+bundles it. Install the emulator (2.x) next to the library:
+
+```bash
+npm i -D iwer @iwer/devui @iwer/sem
+```
 
 ```vue
-<XrScene :emulator="{ device: 'metaQuest3', room: 'living_room' }" />
-<XrScene :emulator="false" />
+<script setup lang="ts">
+import { createXrEmulator } from 'vue-xr-ui/emulator'
+
+// Only in development: a production build then leaves it out entirely.
+const emulator = import.meta.env.DEV ? createXrEmulator({ room: 'living_room' }) : undefined
+</script>
+
+<template>
+  <TresCanvas window-size>
+    <XrScene :emulator="emulator">…</XrScene>
+  </TresCanvas>
+</template>
 ```
+
+| Option   | Default        | Description |
+| -------- | -------------- | ----------- |
+| `device` | `'metaQuest3'` | `'metaQuest3'`, `'metaQuest2'`, `'metaQuestPro'` or `'oculusQuest1'`. |
+| `room`   | `'living_room'`| The synthetic room for MR, or `false`. |
+| `inject` | `'localhost'`  | `'always'` also injects it on a deployed site (a demo for people without a headset). |
+| `devUI`  | `true`         | The on-screen controls. Off for tests that drive the device from code. |
 
 ## End-to-end tests
 

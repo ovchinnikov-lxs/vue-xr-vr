@@ -72,4 +72,6 @@ headset with controllers, hand pinch and a fingertip poke:
 
 - [Core concepts](./concepts): units, layout, the `ui` escape hatch.
 - [Input](./input): how one `click` covers every input.
+- [Testing in an emulator](./testing): a virtual Quest 3 on your desktop,
+  so **Enter VR** works without a headset.
 - [Testing on a Quest](./quest): open your dev server in the headset.

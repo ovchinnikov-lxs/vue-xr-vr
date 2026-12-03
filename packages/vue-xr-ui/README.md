@@ -166,7 +166,7 @@ its API in the [docs](https://vue-xr-ui.vercel.app/components/).
 | Meta Quest 3 / 3S browser, VR and passthrough | Main target, tested by hand |
 | PC VR (Chrome / Edge + SteamVR or Quest Link) | Works through WebXR |
 | Desktop browser, mouse | Works, no headset needed |
-| Emulated Quest 3 (IWER) on localhost | Injected automatically, used in CI |
+| Emulated Quest 3 (IWER) on localhost | Opt-in: `createXrEmulator()` from `vue-xr-ui/emulator`; used in CI |
 
 WebXR needs HTTPS outside `localhost`.
 

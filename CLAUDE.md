@@ -70,7 +70,9 @@ journal entry. A pure question with no work needs no wrap-up: say so and stop.
 packages/vue-xr-ui/      the library (what goes to npm)
   src/components/        one file per component: Xr<Name>.ts (render functions, no SFCs)
   src/runtime/           node.ts (uikit <-> Vue binding), press.ts (input), layout.ts (shared flex props),
-                         controller.ts / context.ts (session), emulator.ts (IWER), fonts.ts, speech.ts
+                         controller.ts / context.ts (session), modal.ts (focus scope per scene),
+                         emulator.ts (emulator types), fonts.ts, speech.ts
+  src/emulator.ts        the `vue-xr-ui/emulator` entry: createXrEmulator (IWER, optional peers)
   src/composables/       useXr, useXrFrame, useXrTheme
   src/index.ts           public API: everything exported here is public and documented
 packages/tokens/         @vue-xr-ui/tokens: themes and tokens, no Vue
@@ -78,6 +80,7 @@ apps/playground/         dev app + the e2e target (deployed to Vercel)
   src/scenes/HelloPanel.vue   the scene the e2e tests drive
   src/e2e/TestHook.ts         window.__xrTest bridge (dev only)
   e2e/*.spec.ts               Playwright specs; fixtures.ts = Scene helper
+apps/home-dashboard/     the demo app: MR smart-home dashboard (Home Assistant or a demo home)
 apps/docs/               VitePress docs site
   guide/*.md, components/<Name>.md, demos/<demo>.vue (live 3D demos)
   scripts/api.mjs        generates components/api/<Name>.md from the source (props, events, JSDoc)

@@ -11,8 +11,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@iwer/devui": "^2.6.0",
+    "@iwer/sem": "^2.6.0",
     "@pmndrs/uikit": "^1.0.77",
     "@tresjs/core": "^5.9.3",
+    "iwer": "^2.6.0",
     "lucide": "^1.79.0",
     "three": "^0.186.1",
     "vue": "^3.5.44",

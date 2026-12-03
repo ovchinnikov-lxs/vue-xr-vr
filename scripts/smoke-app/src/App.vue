@@ -10,7 +10,7 @@ const count = ref(0)
 <template>
   <TresCanvas window-size>
     <TresPerspectiveCamera :position="[0, 1.5, 0.1]" :look-at="[0, 1.4, -1]" />
-    <XrScene :emulator="false">
+    <XrScene>
       <XrPanel :position="[0, 1.45, -1]" :width="440">
         <XrText variant="headline">Hello, XR</XrText>
         <XrButton @click="count++">Clicked {{ count }} times</XrButton>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { TresCanvas } from '@tresjs/core'
-import { XrEnterButton, XrScene, type EmulatedRoom, type EmulatorOptions } from 'vue-xr-ui'
+import { XrEnterButton, XrScene, type EmulatedRoom } from 'vue-xr-ui'
+import { createXrEmulator } from 'vue-xr-ui/emulator'
 import { defineAsyncComponent } from 'vue'
 import HelloPanel from './scenes/HelloPanel.vue'
 
@@ -13,7 +14,7 @@ const MixedReality = defineAsyncComponent(() => import('./scenes/MixedReality.vu
 // Tests open `/?e2e`: the emulator runs headless and is driven from code.
 // `&room=<id>` loads a synthetic room for MR tests (planes, passthrough).
 const room: EmulatedRoom | false = (params.get('room') as EmulatedRoom | null) ?? false
-const emulator: EmulatorOptions | boolean = params.has('e2e') ? { devUI: false, room } : mr ? { room: 'kitchen' as const } : true
+const emulator = createXrEmulator(params.has('e2e') ? { devUI: false, room } : mr ? { room: 'kitchen' } : {})
 </script>
 
 <template>
