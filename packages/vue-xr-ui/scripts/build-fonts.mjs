@@ -38,6 +38,9 @@ for (const [weight, name] of Object.entries(weights)) {
   const font = JSON.parse(readFileSync(join(work, `Inter_${name}.json`), 'utf8'))
   const webp = await sharp(join(work, font.pages[0])).webp({ lossless: true }).toBuffer()
   const { charset: _charset, ...info } = font.info
-  const out = { ...font, info, pages: [`data:image/webp;base64,${webp.toString('base64')}`] }
-  writeFileSync(join(outDir, `inter-${weight}.json`), JSON.stringify(out))
+  // The atlas ships as a binary file next to the metrics (runtime/fonts.ts
+  // puts its URL into `pages`): a base64 data URL in the JSON was a third
+  // bigger and parsed on the main thread.
+  writeFileSync(join(outDir, `inter-${weight}.webp`), webp)
+  writeFileSync(join(outDir, `inter-${weight}.json`), JSON.stringify({ ...font, info, pages: [] }))
 }
