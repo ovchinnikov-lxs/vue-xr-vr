@@ -21,6 +21,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Components', link: '/components/' },
+      { text: 'API', link: '/reference/composables' },
       { text: 'Playground', link: 'https://vue-xr-vr.vercel.app' },
       { text: 'Roadmap', link: 'https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones' },
     ],
@@ -38,6 +39,16 @@ export default defineConfig({
             { text: 'Mixed reality', link: '/guide/mixed-reality' },
             { text: 'Testing on a Quest', link: '/guide/quest' },
             { text: 'Testing in an emulator', link: '/guide/testing' },
+          ],
+        },
+      ],
+      '/reference/': [
+        {
+          text: 'API reference',
+          items: [
+            { text: 'Plugin and setup', link: '/reference/plugin' },
+            { text: 'Composables', link: '/reference/composables' },
+            { text: 'Tokens', link: '/reference/tokens' },
           ],
         },
       ],
