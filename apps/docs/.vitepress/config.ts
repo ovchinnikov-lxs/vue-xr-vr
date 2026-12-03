@@ -22,6 +22,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Components', link: '/components/' },
       { text: 'API', link: '/reference/composables' },
+      { text: 'Demo', link: 'https://vue-xr-ui-home.vercel.app' },
       { text: 'Playground', link: 'https://vue-xr-vr.vercel.app' },
       { text: 'Roadmap', link: 'https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones' },
     ],

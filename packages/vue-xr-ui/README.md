@@ -16,7 +16,7 @@ screen with a mouse.
 [![coverage](https://codecov.io/gh/ovchinnikov-lxs/vue-xr-vr/graph/badge.svg)](https://codecov.io/gh/ovchinnikov-lxs/vue-xr-vr)
 [![license](https://img.shields.io/npm/l/vue-xr-ui)](https://github.com/ovchinnikov-lxs/vue-xr-vr/blob/main/LICENSE)
 
-[**Docs**](https://vue-xr-ui.vercel.app) · [**Playground**](https://vue-xr-vr.vercel.app) (open it in the Quest browser) · [npm](https://www.npmjs.com/package/vue-xr-ui) · [Changelog](https://github.com/ovchinnikov-lxs/vue-xr-vr/blob/main/packages/vue-xr-ui/CHANGELOG.md) · [Roadmap](https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones)
+[**Docs**](https://vue-xr-ui.vercel.app) · [**Demo: MR home dashboard**](https://vue-xr-ui-home.vercel.app) · [**Playground**](https://vue-xr-vr.vercel.app) (open it in the Quest browser) · [npm](https://www.npmjs.com/package/vue-xr-ui) · [Changelog](https://github.com/ovchinnikov-lxs/vue-xr-vr/blob/main/packages/vue-xr-ui/CHANGELOG.md) · [Roadmap](https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones)
 
 </div>
 
@@ -176,7 +176,8 @@ WebXR needs HTTPS outside `localhost`.
 | --- | --- |
 | [`vue-xr-ui`](https://github.com/ovchinnikov-lxs/vue-xr-vr/tree/main/packages/vue-xr-ui) | [![npm](https://img.shields.io/npm/v/vue-xr-ui?label=)](https://www.npmjs.com/package/vue-xr-ui) Components and composables. |
 | [`@vue-xr-ui/tokens`](https://github.com/ovchinnikov-lxs/vue-xr-vr/tree/main/packages/tokens) | [![npm](https://img.shields.io/npm/v/@vue-xr-ui/tokens?label=)](https://www.npmjs.com/package/@vue-xr-ui/tokens) Framework-agnostic design tokens and themes. |
-| [`playground`](https://github.com/ovchinnikov-lxs/vue-xr-vr/tree/main/apps/playground) | Demo app and e2e target, deployed to https://vue-xr-vr.vercel.app. |
+| [`playground`](https://github.com/ovchinnikov-lxs/vue-xr-vr/tree/main/apps/playground) | Component playground and e2e target, deployed to https://vue-xr-vr.vercel.app. |
+| [`home-dashboard`](https://github.com/ovchinnikov-lxs/vue-xr-vr/tree/main/apps/home-dashboard) | The demo app: an MR smart-home dashboard (Home Assistant or a demo home), deployed to https://vue-xr-ui-home.vercel.app. |
 | [`docs`](https://github.com/ovchinnikov-lxs/vue-xr-vr/tree/main/apps/docs) | Documentation site (VitePress), deployed to https://vue-xr-ui.vercel.app. |
 
 ## Development
