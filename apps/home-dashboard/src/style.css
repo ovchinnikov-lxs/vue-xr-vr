@@ -1,0 +1,44 @@
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  background: #0d0f14;
+  font-family: system-ui, sans-serif;
+}
+
+.overlay {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+
+.xr-enter-button,
+.link {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.xr-enter-button {
+  background: #4f7cff;
+  color: white;
+  cursor: pointer;
+}
+
+.xr-enter-button[data-state='unavailable'] {
+  background: #353945;
+  color: #a3a9b8;
+  cursor: not-allowed;
+}
+
+.link {
+  background: #353945;
+  color: white;
+}
