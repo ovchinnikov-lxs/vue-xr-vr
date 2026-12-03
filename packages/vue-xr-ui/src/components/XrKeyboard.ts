@@ -4,8 +4,7 @@ import { pixelSizeAt } from '@vue-xr-ui/tokens'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useUikitNode } from '../runtime/node'
 import { usePress } from '../runtime/press'
-import { activeTextTarget } from '../runtime/text-target'
-import { activeModalLayer } from '../runtime/modal'
+import { useFocusScope } from '../runtime/modal'
 import { injectAppWide } from '../runtime/app-inject'
 import { XR_CONTROLLER } from '../runtime/context'
 import { webSpeechRecognizer, type XrSpeechHandle, type XrSpeechRecognizer } from '../runtime/speech'
@@ -139,6 +138,8 @@ export const XrKeyboard = defineComponent({
     voiceError: (_error: string) => true,
   },
   setup(props, { emit }) {
+    const focus = useFocusScope()
+    const activeTextTarget = focus.activeTextTarget
     const theme = useXrTheme()
     const xr = injectAppWide(XR_CONTROLLER)
     const hidden = computed(
@@ -313,7 +314,7 @@ export const XrKeyboard = defineComponent({
     // the dialog's backdrop, which otherwise covers the keyboard.
     const raised = () => {
       if (props.modelValue !== undefined) return {}
-      const layer = activeModalLayer()
+      const layer = focus.activeModalLayer()
       return layer == null ? {} : { renderOrder: layer + 1, pointerEventsOrder: layer + 1 }
     }
     const { render } = useUikitNode(

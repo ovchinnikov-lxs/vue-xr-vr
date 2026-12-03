@@ -5,7 +5,7 @@ import { pixelSizeAt } from '@vue-xr-ui/tokens'
 import { useXrTheme } from '../composables/useXrTheme'
 import { PRESS_HUB, RENDER_LAYER, SURFACE_HOST, XR_VIEW } from '../runtime/context'
 import { useXrFrame } from '../composables/useXrFrame'
-import { closeModal, modalLayers, modalStack, openModal } from '../runtime/modal'
+import { useFocusScope } from '../runtime/modal'
 import { useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { XrBox } from './XrBox'
@@ -106,6 +106,7 @@ export const XrDialog = defineComponent({
     close: (_reason: 'button' | 'escape' | 'backdrop') => true,
   },
   setup(props, { slots, emit }) {
+    const { closeModal, modalLayers, modalStack, openModal } = useFocusScope()
     const theme = useXrTheme()
     const view = inject(XR_VIEW, undefined)
     /** How many dialogs were open under this one when it opened. */

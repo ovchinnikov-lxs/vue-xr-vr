@@ -3,8 +3,8 @@ import { Container, Input } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useXrFrame } from '../composables/useXrFrame'
 import { useUikitNode } from '../runtime/node'
-import { inTopModal } from '../runtime/modal'
-import { activeTextTarget, type TextTarget } from '../runtime/text-target'
+import { useFocusScope } from '../runtime/modal'
+import type { TextTarget } from '../runtime/text-target'
 import { injectAppWide } from '../runtime/app-inject'
 import { XR_CONTROLLER } from '../runtime/context'
 import type { ControlPointerEvent } from '../runtime/press'
@@ -63,6 +63,7 @@ export const XrTextField = defineComponent({
     blur: () => true,
   },
   setup(props, { emit, expose }) {
+    const { activeTextTarget, inTopModal } = useFocusScope()
     const theme = useXrTheme()
     const xr = injectAppWide(XR_CONTROLLER)
     const focused = ref(false)
