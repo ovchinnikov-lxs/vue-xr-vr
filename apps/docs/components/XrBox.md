@@ -2,6 +2,8 @@
 
 A transparent flex container, the `<div>` of vue-xr-ui.
 
+<LiveDemo demo="layout" />
+
 ## Usage
 
 ```vue

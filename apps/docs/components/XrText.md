@@ -2,6 +2,8 @@
 
 Text in the theme's type scale: `caption`, `body`, `label`, `title`, `headline`. Latin and Cyrillic.
 
+<LiveDemo demo="text" />
+
 ## Usage
 
 ```vue

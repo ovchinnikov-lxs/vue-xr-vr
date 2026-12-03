@@ -2,6 +2,8 @@
 
 A theme for everything inside it: a whole `theme`, an `accent` colour, or both. See [Theming](/guide/theming).
 
+<LiveDemo demo="theme-provider" />
+
 ## Usage
 
 ```vue

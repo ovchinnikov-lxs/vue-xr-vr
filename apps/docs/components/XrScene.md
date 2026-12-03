@@ -2,6 +2,10 @@
 
 Turns a `<TresCanvas>` into an XR-capable scene. Place it directly inside `<TresCanvas>`; every vue-xr-ui component must live below it. It owns the XR session store, controllers and hands, and a frame loop that keeps running inside the headset.
 
+<LiveDemo demo="counter" />
+
+Every live demo on this site is a `<TresCanvas>` with an `<XrScene>` inside. On a Quest, **Enter VR** in the demo's corner takes it into the headset.
+
 ## Usage
 
 ```vue

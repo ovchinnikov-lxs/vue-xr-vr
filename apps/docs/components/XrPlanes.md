@@ -2,6 +2,8 @@
 
 Draws the real surfaces the headset found (walls, floor, tables, from the room setup on a Quest 3) as tinted outlines in a passthrough session. Show it while the user carries a window that snaps, so they see where it can go, or to check a room setup. It draws nothing outside a session or on devices without plane detection.
 
+There is no live demo on this page: planes exist only in a passthrough session on a headset with a room setup. Try it in the [playground](https://vue-xr-vr.vercel.app/?scene=mr) on a Quest 3, or in the emulator's synthetic room (see [Mixed reality](/guide/mixed-reality#testing-mr-in-the-emulator)).
+
 ## Usage
 
 ```vue
