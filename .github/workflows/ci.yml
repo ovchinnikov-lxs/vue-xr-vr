@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # tags and GitHub Releases
-      id-token: write   # npm provenance
+      id-token: write   # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,10 +100,12 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
+      # Trusted publishing needs npm >= 11.5.1; pnpm publish runs the npm CLI.
+      - run: npm install -g npm@latest
       # changeset publish makes annotated tags, which need an identity.
       - name: Git identity for tags
         run: |
@@ -111,14 +113,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Publish new versions to npm
         id: publish
+        # Auth is npm trusted publishing: npmjs.com trusts this workflow file
+        # (ci.yml) of this repo, npm swaps the job's OIDC token for a
+        # short-lived publish token. The NPM_TOKEN secret is not used: npm
+        # revokes "bypass 2FA" publish tokens (#46).
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
         run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::warning::NPM_TOKEN is not set, nothing is published. See the issue 'Publish 0.1.0 to npm'."
-            exit 0
-          fi
           pnpm changeset publish
           # GITHUB_TOKEN may not push tags on commits that touch workflows;
           # github-release.mjs makes the v<version> tag through the API.

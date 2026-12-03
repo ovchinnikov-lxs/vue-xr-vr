@@ -194,8 +194,8 @@ A change is done when, in the same push:
 
 Semver, pre-1.0: breaking = minor, everything else = patch. `vue-xr-ui` and
 `@vue-xr-ui/tokens` share one version. Releasing = `pnpm changeset version`,
-commit `Release vX.Y.Z`, push; CI publishes to npm (needs the `NPM_TOKEN`
-secret), tags and creates the GitHub Release. Details: `/release` skill.
+commit `Release vX.Y.Z`, push; CI publishes to npm (trusted publishing,
+OIDC, no token), tags and creates the GitHub Release. Details: `/release` skill.
 
 ## Claude tooling in this repo
 

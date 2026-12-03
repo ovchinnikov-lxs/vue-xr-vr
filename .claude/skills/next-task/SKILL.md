@@ -11,7 +11,7 @@ description: Show where the project is against the roadmap and pick the next iss
 3. Report in Russian, short:
    - progress per milestone (e.g. `0.2 Components: 3/11`),
    - what is in progress or blocked (`needs-headset` issues waiting for
-     Aleksandr, release waiting for `NPM_TOKEN`),
+     Aleksandr, a release that failed in CI),
    - **the next issue**: the lowest open milestone, prefer issues that unblock
      others (packaging before docs deploy, scaffold before features).
 4. Give a 3–6 step plan for it, naming the skill to use (`add-component`,
