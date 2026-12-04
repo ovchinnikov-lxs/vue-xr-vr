@@ -4,6 +4,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { slotText, useChildNode, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
+import { partsProp } from '../runtime/parts'
 import { XrText } from './XrText'
 
 /**
@@ -24,6 +25,8 @@ export const XrToggle = defineComponent({
     disabled: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `track`, `thumb`, `label`. */
+    parts: partsProp<'track' | 'thumb' | 'label'>(),
   },
   emits: {
     /** The new state after a press (`v-model`). */
@@ -78,6 +81,7 @@ export const XrToggle = defineComponent({
         borderColor: c.border,
         // Sink back on press, like a button: the feedback for poke input.
         ...(props.disabled ? {} : { active: { transformTranslateZ: -theme.value.interaction.pressDepth } }),
+        ...props.parts.track,
       }
     })
     useChildNode(track, () => {
@@ -88,6 +92,7 @@ export const XrToggle = defineComponent({
         height: size,
         borderRadius: theme.value.radius.full,
         backgroundColor: props.disabled ? c.onDisabled : props.modelValue ? c.onPrimary : c.textMuted,
+        ...props.parts.thumb,
       }
     })
 
@@ -99,7 +104,7 @@ export const XrToggle = defineComponent({
 
     return () => {
       const text = props.label ?? slotText(slots)
-      const children = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled })] : slots.default?.()
+      const children = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled, ui: props.parts.label })] : slots.default?.()
       return render(children)
     }
   },

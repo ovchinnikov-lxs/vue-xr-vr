@@ -5,6 +5,7 @@ import { slotText, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { useXrReducedMotion } from '../composables/useXrReducedMotion'
 import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
+import { partsProp } from '../runtime/parts'
 import { XrIcon, type XrIconSource } from './XrIcon'
 import { XrText } from './XrText'
 
@@ -42,6 +43,8 @@ export const XrButton = defineComponent({
     block: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `label` (the text), `icon`. */
+    parts: partsProp<'label' | 'icon'>(),
   },
   emits: {
     /** Pressed and released on it, with any input. */
@@ -107,9 +110,9 @@ export const XrButton = defineComponent({
 
     return () => {
       const text = props.label ?? slotText(slots)
-      const content = text != null ? [h(XrText, { variant: 'label', text })] : (slots.default?.() ?? [])
+      const content = text != null ? [h(XrText, { variant: 'label', text, ui: props.parts.label })] : (slots.default?.() ?? [])
       if (props.icon == null) return render(content)
-      const icon = h(XrIcon, { icon: props.icon, size: iconSize() })
+      const icon = h(XrIcon, { icon: props.icon, size: iconSize(), ui: props.parts.icon })
       return render(props.iconEnd ? [...content, icon] : [icon, ...content])
     }
   },

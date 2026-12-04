@@ -9,6 +9,7 @@ import type { TextTarget } from '../runtime/text-target'
 import { injectAppWide } from '../runtime/app-inject'
 import { XR_CONTROLLER } from '../runtime/context'
 import type { ControlPointerEvent } from '../runtime/press'
+import { partsProp } from '../runtime/parts'
 
 type Direction = 'forward' | 'backward' | 'none'
 type FocusRequest = [start?: number, end?: number, direction?: Direction]
@@ -52,6 +53,8 @@ export const XrTextField = defineComponent({
     type: { type: String as PropType<'text' | 'password'>, default: 'text' },
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `input` (the text, caret and placeholder). */
+    parts: partsProp<'input'>(),
   },
   emits: {
     /** The text changed: typing, XrKeyboard, voice or the system keyboard (`v-model`). */
@@ -132,6 +135,7 @@ export const XrTextField = defineComponent({
         caretColor: c.primary,
         caretWidth: 2,
         selectionColor: c.focusRing,
+        ...props.parts.input,
         onPointerDown: pressDown,
         onPointerUp: pressUp,
         onPointerCancel: pressCancel,

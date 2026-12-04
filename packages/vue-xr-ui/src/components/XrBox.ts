@@ -14,9 +14,9 @@ export const XrBox = defineComponent({
     /** Only for a root box: the reading distance in metres, which sets its world scale. */
     distance: Number,
   },
-  setup(props, { slots }) {
+  setup(props, { slots, expose }) {
     const theme = useXrTheme()
-    const { render } = useUikitNode(
+    const { node, render } = useUikitNode(
       (initial) => new Container(initial),
       ({ isRoot }) => ({
         ...(isRoot ? { pixelSize: pixelSizeAt(props.distance ?? theme.value.viewingDistance) } : {}),
@@ -24,6 +24,9 @@ export const XrBox = defineComponent({
         ...props.ui,
       }),
     )
+    // A template ref to the box reaches its uikit node: the headless
+    // composables (useXrCheckbox, ...) take one as their target.
+    expose({ node })
     return () => render(slots.default?.())
   },
 })

@@ -3,6 +3,7 @@ import { Container, Text } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useChildNode, useUikitNode } from '../runtime/node'
 import { RENDER_LAYER } from '../runtime/context'
+import { partsProp } from '../runtime/parts'
 
 /**
  * Shows a short hint over (or under) whatever it wraps while a pointer
@@ -26,6 +27,8 @@ export const XrTooltip = defineComponent({
     disabled: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `bubble`, `label` (its text). */
+    parts: partsProp<'bubble' | 'label'>(),
   },
   setup(props, { slots }) {
     const theme = useXrTheme()
@@ -78,6 +81,7 @@ export const XrTooltip = defineComponent({
         borderRadius: t.radius.sm,
         backgroundColor: t.colors.text,
         color: t.colors.surface,
+        ...props.parts.bubble,
         // Drawn after its neighbours (text included) and a little in front
         // of them, like XrSelect's list. Not zIndex: that also pulls hit
         // tests 1 cm per step towards the pointer. Never a pointer target.
@@ -90,14 +94,15 @@ export const XrTooltip = defineComponent({
     const label = markRaw(new Text({ text: props.text } as never))
     bubble.add(label)
     watch(
-      () => [props.text, theme.value] as const,
-      ([text, t]) =>
-        label.setProperties({
+      () => [props.text, theme.value, props.parts.label] as const,
+      ([text, t, ui]) =>
+        label.resetProperties({
           text,
           fontSize: t.typography.caption.fontSize,
           lineHeight: t.typography.caption.lineHeight,
           fontWeight: 'medium',
           wordBreak: 'keep-all',
+          ...ui,
         } as never),
       { immediate: true },
     )

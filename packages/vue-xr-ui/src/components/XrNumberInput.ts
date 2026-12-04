@@ -4,6 +4,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { MINUS_ICON, PLUS_ICON } from '../runtime/icons'
 import { useUikitNode } from '../runtime/node'
 import { usePress } from '../runtime/press'
+import { partsProp } from '../runtime/parts'
 import { XrButton } from './XrButton'
 import { XrText } from './XrText'
 import { XrTextField } from './XrTextField'
@@ -50,6 +51,8 @@ export const XrNumberInput = defineComponent({
     disabled: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties for the row, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `decrement`, `increment` (the buttons), `field`, `suffix`. */
+    parts: partsProp<'decrement' | 'increment' | 'field' | 'suffix'>(),
   },
   emits: {
     /** A new value from −, + or the field (`v-model`). Always within `min`..`max`. */
@@ -170,8 +173,8 @@ export const XrNumberInput = defineComponent({
 
     return () => {
       // XrButton's own press handlers are replaced by the stepper's through `ui`.
-      const button = (name: string, icon: typeof PLUS_ICON, press: ReturnType<typeof stepper>, blocked: boolean) =>
-        h(XrButton, { name, icon, variant: 'secondary', size: 'sm', disabled: props.disabled || blocked, ui: { ...press } })
+      const button = (name: 'decrement' | 'increment', icon: typeof PLUS_ICON, press: ReturnType<typeof stepper>, blocked: boolean) =>
+        h(XrButton, { name, icon, variant: 'secondary', size: 'sm', disabled: props.disabled || blocked, ui: { ...props.parts[name], ...press } })
       return render([
         button('decrement', MINUS_ICON, minus, atMin.value),
         h(XrTextField, {
@@ -179,7 +182,7 @@ export const XrNumberInput = defineComponent({
           modelValue: text.value,
           placeholder: props.placeholder,
           disabled: props.disabled,
-          ui: { flexGrow: 1, flexShrink: 1, minWidth: 64, alignSelf: 'auto' },
+          ui: { flexGrow: 1, flexShrink: 1, minWidth: 64, alignSelf: 'auto', ...props.parts.field },
           'onUpdate:modelValue': (value: string) => (text.value = value),
           onFocus: () => (editing.value = true),
           onBlur: () => {
@@ -188,7 +191,7 @@ export const XrNumberInput = defineComponent({
           },
           onSubmit: commit,
         }),
-        ...(props.suffix ? [h(XrText, { variant: 'label', text: props.suffix, muted: true })] : []),
+        ...(props.suffix ? [h(XrText, { variant: 'label', text: props.suffix, muted: true, ui: props.parts.suffix })] : []),
         button('increment', PLUS_ICON, plus, atMax.value),
       ])
     }

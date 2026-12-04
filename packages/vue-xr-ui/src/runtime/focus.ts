@@ -1,6 +1,6 @@
-import { computed, inject, onBeforeUnmount, shallowRef, ref, type ComputedRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
+import { computed, inject, markRaw, onBeforeUnmount, shallowRef, ref, watch, type ComputedRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
 import type { Object3D } from 'three'
-import type { Component as UikitComponent } from '@pmndrs/uikit'
+import { Container, type Component as UikitComponent } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useChildNode } from './node'
 import type { FocusScope } from './modal'
@@ -209,21 +209,41 @@ export function createKeyFocus(scene: Object3D, scope: FocusScope, focusHome: ()
 const RING_GAP = 3
 const RING_WIDTH = 2
 
+/** How a focusable control draws focus. */
+export interface FocusRingOptions {
+  /** Corner radius (dmm) of the control, so the ring follows its shape. */
+  radius?: () => number
+  /** Draw the ring just inside the edge: for rows of a scrolling list, which clips anything outside. */
+  inside?: boolean
+  /** `false`: no ring, the control shows focus itself (a text field's border). */
+  ring?: boolean
+}
+
+/** The ring: an outline just outside the control, as an absolute child, so it never moves the layout. */
+function ringProperties(theme: ReturnType<typeof useXrTheme>, focused: () => boolean, options: FocusRingOptions) {
+  const t = theme.value
+  const outset = options.inside ? 0 : RING_GAP + RING_WIDTH
+  return {
+    positionType: 'absolute',
+    positionTop: -outset,
+    positionLeft: -outset,
+    positionRight: -outset,
+    positionBottom: -outset,
+    borderWidth: RING_WIDTH,
+    borderColor: t.colors.focusRing,
+    borderRadius: (options.radius?.() ?? t.radius.md) + outset,
+    display: focused() && options.ring !== false ? 'flex' : 'none',
+    pointerEvents: 'none',
+  }
+}
+
 /**
- * Makes a control reachable with Tab and draws its focus ring: an outline
- * just outside it, as an absolute child, so it never moves the layout.
+ * Makes a control reachable with Tab and draws its focus ring.
  * Call in setup() after the control's node exists.
  */
 export function useFocusable(
   node: UikitComponent,
-  options: Omit<Focusable, 'node'> & {
-    /** Corner radius (dmm) of the control, so the ring follows its shape. */
-    radius?: () => number
-    /** Draw the ring just inside the edge: for rows of a scrolling list, which clips anything outside. */
-    inside?: boolean
-    /** `false`: no ring, the control shows focus itself (a text field's border). */
-    ring?: boolean
-  },
+  options: Omit<Focusable, 'node'> & FocusRingOptions,
 ): {
   focused: ComputedRef<boolean>
   /** Moves key focus on by one control: Tab from a text field, or after an arrow chose a neighbour. */
@@ -238,22 +258,7 @@ export function useFocusable(
   const focusable: Focusable = { node, ...options }
   if (keyFocus) onBeforeUnmount(keyFocus.register(focusable))
   const focused = computed(() => keyFocus?.current.value === focusable && keyFocus.visible.value)
-  const outset = options.inside ? 0 : RING_GAP + RING_WIDTH
-  const ring = useChildNode(node, () => {
-    const t = theme.value
-    return {
-      positionType: 'absolute',
-      positionTop: -outset,
-      positionLeft: -outset,
-      positionRight: -outset,
-      positionBottom: -outset,
-      borderWidth: RING_WIDTH,
-      borderColor: t.colors.focusRing,
-      borderRadius: (options.radius?.() ?? t.radius.md) + outset,
-      display: focused.value && options.ring !== false ? 'flex' : 'none',
-      pointerEvents: 'none',
-    }
-  })
+  const ring = useChildNode(node, () => ringProperties(theme, () => focused.value, options))
   ring.name = 'focus-ring'
   return {
     focused,
@@ -261,6 +266,48 @@ export function useFocusable(
     noteFocus: () => keyFocus?.note(focusable),
     focusHome: () => keyFocus?.home(),
   }
+}
+
+/**
+ * useFocusable for a node that exists only after mount (an XrBox from a
+ * template ref): registers it, and draws its ring, whenever `target` gives
+ * one. For the headless composables.
+ */
+export function useFocusableTarget(
+  target: () => UikitComponent | undefined,
+  options: Omit<Focusable, 'node'> & FocusRingOptions,
+): { focused: ComputedRef<boolean>; moveFocus(direction: 1 | -1): boolean } {
+  const keyFocus = inject(KEY_FOCUS, undefined)
+  const theme = useXrTheme()
+  const current = shallowRef<Focusable>()
+  const focused = computed(() => current.value != null && keyFocus?.current.value === current.value && keyFocus.visible.value)
+  let cleanup: (() => void) | undefined
+  watch(
+    target,
+    (node) => {
+      cleanup?.()
+      cleanup = undefined
+      current.value = undefined
+      if (!node || !keyFocus) return
+      const focusable: Focusable = { node, ...options }
+      const unregister = keyFocus.register(focusable)
+      const properties = () => ringProperties(theme, () => focused.value, options)
+      const ring = markRaw(new Container(properties() as never))
+      ring.name = 'focus-ring'
+      node.add(ring)
+      const stop = watch(properties, (next) => ring.resetProperties(next as never))
+      current.value = focusable
+      cleanup = () => {
+        unregister()
+        stop()
+        ring.dispose()
+        node.remove(ring)
+      }
+    },
+    { immediate: true, flush: 'post' },
+  )
+  onBeforeUnmount(() => cleanup?.())
+  return { focused, moveFocus: (direction) => keyFocus?.move(direction) ?? false }
 }
 
 /** The pointer event a keyboard press passes where a control's event carries one. */

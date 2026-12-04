@@ -5,6 +5,7 @@ import { slotText, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { space, type SpaceValue } from '../runtime/layout'
+import { partsProp } from '../runtime/parts'
 import { XrText } from './XrText'
 
 /**
@@ -66,6 +67,8 @@ export const XrListItem = defineComponent({
     disabled: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `label`, `description`. */
+    parts: partsProp<'label' | 'description'>(),
   },
   emits: {
     /** Tapped, with any input. Not emitted when the list is dragged from it. */
@@ -114,8 +117,8 @@ export const XrListItem = defineComponent({
       const children =
         label != null
           ? [
-              h(XrText, { variant: 'label', text: label }),
-              ...(props.description ? [h(XrText, { variant: 'caption', muted: true, text: props.description })] : []),
+              h(XrText, { variant: 'label', text: label, ui: props.parts.label }),
+              ...(props.description ? [h(XrText, { variant: 'caption', muted: true, text: props.description, ui: props.parts.description })] : []),
             ]
           : slots.default?.()
       return render(children)

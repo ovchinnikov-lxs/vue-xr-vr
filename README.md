@@ -146,7 +146,16 @@ control keeps the pointer until release (like DOM pointer capture).
 
 Composables: `useXr()` (session state, `enterVR`, `enterAR`, `exit`),
 `useXrFrame(cb)` (per-frame callback that also runs inside the headset),
-`useXrTheme()` (read or switch the theme).
+`useXrTheme()` (read or switch the theme), `useXrReducedMotion()`,
+`useXrPlanes()`, `useXrAnchor(id)`.
+
+Your own look: every component takes `ui` (raw uikit properties) and,
+where it has inner parts, `parts` (`<XrSlider :parts="{ thumb: { width: 14 } }">`).
+For a different shape altogether, the headless composables keep the
+behaviour (all inputs, capture, Tab and the focus ring) and leave the
+drawing to you: `useXrCheckbox`, `useXrSlider`, `useXrSelect`,
+`useXrPress`, `useXrFocusable`. See
+[Build your own look](https://vue-xr-ui.vercel.app/guide/custom-look).
 
 Themes: `darkTheme`, `lightTheme`, `defineTheme(base, overrides)`, and
 `withAccent(theme, '#22c55e')`, which derives hover, pressed, text-on-accent
@@ -161,11 +170,8 @@ endpoint, a cloud service) instead, and `:voice="false"` turns it off.
 Text renders in Inter with Latin (incl. French, German, Spanish letters) and Cyrillic (Russian, Ukrainian) (uikit's bundled fonts are
 Latin only). Each weight loads on first use, about 250 KB.
 
-Composables: `useXr()` (session state, `enterVR`, `enterAR`, `exit`),
-`useXrFrame(cb)` (per-frame callback that also runs inside the headset),
-`useXrTheme()` (read or switch the theme). Themes: `darkTheme`, `lightTheme`,
-`defineTheme`, `withAccent`. Every component has a page with a live demo and
-its API in the [docs](https://vue-xr-ui.vercel.app/components/).
+Every component has a page with a live demo and its API in the
+[docs](https://vue-xr-ui.vercel.app/components/).
 
 ## Devices
 

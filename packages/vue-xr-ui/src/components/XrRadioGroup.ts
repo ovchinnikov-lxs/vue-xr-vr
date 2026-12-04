@@ -5,6 +5,7 @@ import { useUikitNode } from '../runtime/node'
 import { KEYBOARD_EVENT, useFocusable, type ArrowKey } from '../runtime/focus'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { space, type SpaceValue } from '../runtime/layout'
+import { partsProp, type XrParts } from '../runtime/parts'
 import { XrBox } from './XrBox'
 import { XrText } from './XrText'
 
@@ -33,6 +34,8 @@ const stepOf = (key: ArrowKey): 1 | -1 => (key === 'ArrowRight' || key === 'Arro
 const CIRCLE = 28
 
 /** One row of the group: circle, label, description. Not public: the group owns the choice. */
+type RadioPart = 'option' | 'circle' | 'dot' | 'label' | 'description'
+
 const RadioOption = defineComponent({
   name: 'XrRadioOption',
   inheritAttrs: false,
@@ -42,6 +45,7 @@ const RadioOption = defineComponent({
     disabled: Boolean,
     /** Chooses the neighbouring option (arrow keys); false at either end. */
     step: Function as PropType<(direction: 1 | -1) => boolean>,
+    parts: { type: Object as PropType<XrParts<RadioPart>>, default: () => ({}) },
   },
   // An array: scripts/api.mjs reads event docs from the first emits object in the file.
   emits: ['choose'],
@@ -63,6 +67,7 @@ const RadioOption = defineComponent({
           borderRadius: t.radius.md,
           cursor: props.disabled ? 'not-allowed' : 'pointer',
           ...(props.disabled ? {} : { hover: { backgroundColor: t.colors.ghostHover } }),
+          ...props.parts.option,
           ...press,
         }
       },
@@ -97,19 +102,20 @@ const RadioOption = defineComponent({
             borderColor: props.disabled ? c.onDisabled : props.checked ? c.primary : c.textMuted,
             backgroundColor: props.disabled ? c.disabled : c.surfaceSunken,
             ...(props.disabled ? {} : { active: { transformTranslateZ: -t.interaction.pressDepth } }),
+            ...props.parts.circle,
           },
         },
         () =>
           props.checked
-            ? [h(XrBox, { name: 'dot', ui: { width: 14, height: 14, borderRadius: t.radius.full, backgroundColor: props.disabled ? c.onDisabled : c.primary } })]
+            ? [h(XrBox, { name: 'dot', ui: { width: 14, height: 14, borderRadius: t.radius.full, backgroundColor: props.disabled ? c.onDisabled : c.primary, ...props.parts.dot } })]
             : [],
       )
       const text = props.option.description
         ? h(XrBox, { gap: 1, ui: { flexShrink: 1 } }, () => [
-            h(XrText, { variant: 'label', text: props.option.label, muted: props.disabled }),
-            h(XrText, { variant: 'caption', text: props.option.description, muted: true }),
+            h(XrText, { variant: 'label', text: props.option.label, muted: props.disabled, ui: props.parts.label }),
+            h(XrText, { variant: 'caption', text: props.option.description, muted: true, ui: props.parts.description }),
           ])
-        : h(XrText, { variant: 'label', text: props.option.label, muted: props.disabled })
+        : h(XrText, { variant: 'label', text: props.option.label, muted: props.disabled, ui: props.parts.label })
       return render([circle, text])
     }
   },
@@ -143,6 +149,8 @@ export const XrRadioGroup = defineComponent({
     disabled: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties for the group, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part of every option, merged after the defaults: `option` (the row), `circle`, `dot`, `label`, `description`. */
+    parts: partsProp<RadioPart>(),
   },
   emits: {
     /** An option was chosen (`v-model`). */
@@ -189,6 +197,7 @@ export const XrRadioGroup = defineComponent({
             disabled: props.disabled || option.disabled,
             onChoose: () => choose(option),
             step: (direction: 1 | -1) => step(option, direction),
+            parts: props.parts,
           }),
         ),
       )

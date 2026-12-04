@@ -8,6 +8,7 @@ import { useXrFrame } from '../composables/useXrFrame'
 import { useFocusScope } from '../runtime/modal'
 import { useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
+import { partsProp } from '../runtime/parts'
 import { XrBox } from './XrBox'
 import { XrButton } from './XrButton'
 import { XrPanel } from './XrPanel'
@@ -98,6 +99,8 @@ export const XrDialog = defineComponent({
     closeOnEscape: { type: Boolean, default: true },
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties for the panel, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `header` (title row), `title`, `close` (the × button), `actions` (the actions row). */
+    parts: partsProp<'header' | 'title' | 'close' | 'actions'>(),
   },
   emits: {
     /** The dialog asks to open or close (`v-model:open`). */
@@ -256,18 +259,18 @@ export const XrDialog = defineComponent({
     }
 
     return () => {
-      const title = slots.title?.() ?? (props.title != null ? [h(XrText, { variant: 'title', text: props.title })] : [])
+      const title = slots.title?.() ?? (props.title != null ? [h(XrText, { variant: 'title', text: props.title, ui: props.parts.title })] : [])
       const header =
         title.length || props.closable
-          ? h(XrBox, { direction: 'row', align: 'center', justify: 'space-between', gap: 4, ui: { width: '100%' } }, () => [
+          ? h(XrBox, { direction: 'row', align: 'center', justify: 'space-between', gap: 4, ui: { width: '100%', ...props.parts.header } }, () => [
               h(XrBox, { grow: 1 }, () => title),
               ...(props.closable
-                ? [h(XrButton, { name: 'close', variant: 'ghost', size: 'sm', label: '×', onClick: () => close('button') })]
+                ? [h(XrButton, { name: 'close', variant: 'ghost', size: 'sm', label: '×', ui: props.parts.close, onClick: () => close('button') })]
                 : []),
             ])
           : null
       const actions = slots.actions
-        ? h(XrBox, { direction: 'row', justify: 'flex-end', gap: 3, ui: { width: '100%' } }, () => slots.actions!())
+        ? h(XrBox, { direction: 'row', justify: 'flex-end', gap: 3, ui: { width: '100%', ...props.parts.actions } }, () => slots.actions!())
         : null
       const panel = h(
         XrPanel,

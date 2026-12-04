@@ -7,6 +7,7 @@ import { useUikitNode } from '../runtime/node'
 import { useFocusable } from '../runtime/focus'
 import { usePopupLayer } from '../runtime/popup'
 import { usePress } from '../runtime/press'
+import { partsProp } from '../runtime/parts'
 import { XrBox } from './XrBox'
 import { XrList, XrListItem } from './XrList'
 import { XrPanel } from './XrPanel'
@@ -68,6 +69,8 @@ export const XrSelect = defineComponent({
     maxHeight: { type: Number, default: 240 },
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties for the outer container, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `trigger` (the field), `value` (its text), `chevron`, `popup` (the floating list's panel), `option` (every row). */
+    parts: partsProp<'trigger' | 'value' | 'chevron' | 'popup' | 'option'>(),
   },
   emits: {
     /** An option was chosen (`v-model`). */
@@ -212,11 +215,12 @@ export const XrSelect = defineComponent({
                   // Sink back on press: the feedback for a poke.
                   active: { transformTranslateZ: -t.interaction.pressDepth },
                 }),
+            ...props.parts.trigger,
             ...press,
           },
         },
         () => [
-          h(XrText, { variant: 'body', text: label ?? props.placeholder, muted: label == null || props.disabled, ui: { flexShrink: 1 } }),
+          h(XrText, { variant: 'body', text: label ?? props.placeholder, muted: label == null || props.disabled, ui: { flexShrink: 1, ...props.parts.value } }),
           // A chevron from two borders of a rotated square: the bundled
           // fonts have no ▾ glyph.
           h(XrBox, {
@@ -231,6 +235,7 @@ export const XrSelect = defineComponent({
               // Positive is counter-clockwise: -45 points the corner down.
               transformRotateZ: open ? 135 : -45,
               ...(open ? { marginTop: 6 } : { marginBottom: 6 }),
+              ...props.parts.chevron,
             },
           }),
         ],
@@ -246,7 +251,7 @@ export const XrSelect = defineComponent({
           // Its own root (see usePopupLayer) is drawn over the content
           // around it, a little closer to the viewer, and first in line for
           // a pointer. Hidden rather than unmounted: it keeps its scroll position.
-          ui: { alignSelf: 'stretch', display: open ? 'flex' : 'none' },
+          ui: { alignSelf: 'stretch', ...props.parts.popup, display: open ? 'flex' : 'none' },
         },
         () =>
           h(XrList, { maxHeight: props.maxHeight, gap: 1 }, () =>
@@ -259,6 +264,7 @@ export const XrSelect = defineComponent({
                 selected: option.value === props.modelValue,
                 disabled: option.disabled,
                 onClick: () => choose(option),
+                ui: props.parts.option,
               }),
             ),
           ),

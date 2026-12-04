@@ -2,6 +2,7 @@ import { computed, defineComponent, h, inject, onBeforeUnmount, ref, watch, type
 import { useXr } from '../composables/useXr'
 import { XR_VIEW } from '../runtime/context'
 import { createPalmPose, palmPose } from '../runtime/palm'
+import { partsProp } from '../runtime/parts'
 import { XrButton } from './XrButton'
 import { XrDialog } from './XrDialog'
 import { XrText } from './XrText'
@@ -49,6 +50,8 @@ export const XrSessionMenu = defineComponent({
     stayLabel: { type: String, default: 'Stay' },
     /** Hint in the dialog when the default slot is empty. */
     hint: { type: String, default: 'You can come back with the Enter button.' },
+    /** Raw uikit properties per inner part, merged after the defaults: `hint`, `stay` and `exit` (the buttons). */
+    parts: partsProp<'hint' | 'stay' | 'exit'>(),
   },
   emits: {
     /** The menu opened or closed (`v-model:open`). */
@@ -125,10 +128,10 @@ export const XrSessionMenu = defineComponent({
           'onUpdate:open': (open: boolean) => setOpen(open),
         },
         {
-          default: () => slots.default?.() ?? [h(XrText, { muted: true, text: props.hint })],
+          default: () => slots.default?.() ?? [h(XrText, { muted: true, text: props.hint, ui: props.parts.hint })],
           actions: () => [
-            h(XrButton, { name: 'session-stay', variant: 'secondary', label: props.stayLabel, onClick: () => setOpen(false) }),
-            h(XrButton, { name: 'session-exit', label: props.exitLabel ?? (ar.value ? 'Exit AR' : 'Exit VR'), onClick: exit }),
+            h(XrButton, { name: 'session-stay', variant: 'secondary', label: props.stayLabel, ui: props.parts.stay, onClick: () => setOpen(false) }),
+            h(XrButton, { name: 'session-exit', label: props.exitLabel ?? (ar.value ? 'Exit AR' : 'Exit VR'), ui: props.parts.exit, onClick: exit }),
           ],
         },
       )

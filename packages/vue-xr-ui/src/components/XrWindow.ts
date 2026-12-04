@@ -10,6 +10,7 @@ import { snapToPlanes, type XrSnapTarget } from '../runtime/planes'
 import { layoutProps } from '../runtime/layout'
 import { useChildNode, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
+import { partsProp, type XrParts } from '../runtime/parts'
 import { XrPanel } from './XrPanel'
 
 type Vec3 = [number, number, number]
@@ -58,6 +59,8 @@ export const XrWindow = defineComponent({
      * once; `useXrAnchor(name).forget()` drops the saved place.
      */
     anchor: String,
+    /** Raw uikit properties per inner part, merged after the defaults: `handle` (the drag target under the window), `bar` (the bar drawn in it). */
+    parts: partsProp<'handle' | 'bar'>(),
   },
   emits: {
     /** Where the window was put down (on release). */
@@ -188,9 +191,9 @@ export const XrWindow = defineComponent({
         seen = [...props.position]
         if (!placed || placed.some((v, i) => v !== seen[i])) placed = undefined
       }
-      const { position: _p, movable: _m, distance: _d, ...panelProps } = props
+      const { position: _p, movable: _m, distance: _d, parts: _parts, ...panelProps } = props
       const children = [h(XrPanel, panelProps, slots)]
-      if (props.movable) children.push(h(XrWindowHandle, { dragging: dragging.value, onDown, onMove, onRelease }))
+      if (props.movable) children.push(h(XrWindowHandle, { dragging: dragging.value, parts: props.parts, onDown, onMove, onRelease }))
       return render(children, {
         ...attrs,
         position: placed ?? props.position,
@@ -205,6 +208,7 @@ const XrWindowHandle = defineComponent({
   name: 'XrWindowHandle',
   props: {
     dragging: Boolean,
+    parts: { type: Object as PropType<XrParts<'handle' | 'bar'>>, default: () => ({}) },
     onDown: { type: Function as PropType<(e: ControlPointerEvent) => void>, required: true },
     onMove: { type: Function as PropType<(e: ControlPointerEvent) => void>, required: true },
     onRelease: { type: Function as PropType<() => void>, required: true },
@@ -232,6 +236,7 @@ const XrWindowHandle = defineComponent({
           // UI ignores grab pointers (see runtime/node.ts), but a handle is
           // exactly what a pinch should grab.
           pointerEventsType: 'all',
+          ...props.parts.handle,
           ...press,
         }
       },
@@ -246,6 +251,7 @@ const XrWindowHandle = defineComponent({
         borderRadius: t.radius.full,
         backgroundColor: props.dragging ? c.primary : c.textMuted,
         backgroundOpacity: props.dragging ? 1 : 0.6,
+        ...props.parts.bar,
       }
     })
     return () => render()

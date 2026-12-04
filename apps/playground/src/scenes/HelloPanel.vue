@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch, watchEffect } from 'vue'
 import type { Mesh } from 'three'
+import CustomControls from '../components/CustomControls.vue'
 import { Bell, BellOff, Heart, RotateCcw, Share2, Trash2 } from 'lucide'
 import {
   XrBox,
@@ -75,6 +76,7 @@ const status = computed(() => (xr.isPresenting.value ? `In session: ${xr.mode.va
 // The app-wide theme is built from two choices: light or dark, and one accent colour.
 const mode = ref<'Dark' | 'Light'>('Dark')
 // 'Auto' is disabled: e2e checks that a disabled tab cannot be chosen.
+const partsLevel = ref(50)
 const modes = ['Dark', 'Light', { label: 'Auto', value: 'Auto', disabled: true }]
 const modeChanged = ref('')
 const accents = ['#3d6cf2', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7']
@@ -318,6 +320,18 @@ useXrFrame((delta) => {
         </XrPanel>
       </XrThemeProvider>
     </XrBox>
+  </XrWindow>
+
+  <!-- Beside the Theme tab: restyled controls, same behaviour. -->
+  <XrWindow v-if="tab === 'Theme'" name="custom-window" :position="[0.6, 1.4, -1.05]" :width="320" :movable="false">
+    <!-- Through `parts`: the built-in slider, another shape. -->
+    <XrSlider
+      v-model="partsLevel"
+      name="parts-slider"
+      :parts="{ track: { height: 4, borderWidth: 0 }, thumb: { width: 16, borderRadius: 2, borderWidth: 0 } }"
+      block
+    />
+    <CustomControls />
   </XrWindow>
 
   <!-- Opens in front of the viewer, wherever they look. -->

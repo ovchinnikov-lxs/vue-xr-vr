@@ -5,6 +5,7 @@ import { CHECK_ICON } from '../runtime/icons'
 import { slotText, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
+import { partsProp } from '../runtime/parts'
 import { XrBox } from './XrBox'
 import { XrIcon } from './XrIcon'
 import { XrText } from './XrText'
@@ -34,6 +35,8 @@ export const XrCheckbox = defineComponent({
     disabled: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties for the row, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `box`, `mark` (the check or dash), `label`. */
+    parts: partsProp<'box' | 'mark' | 'label'>(),
   },
   emits: {
     /** The new state after a press (`v-model`). */
@@ -83,9 +86,9 @@ export const XrCheckbox = defineComponent({
       const c = t.colors
       const filled = props.modelValue || props.indeterminate
       const mark = props.indeterminate
-        ? h(XrBox, { name: 'mark', ui: { width: 14, height: 3, borderRadius: 2, backgroundColor: props.disabled ? c.onDisabled : c.onPrimary } })
+        ? h(XrBox, { name: 'mark', ui: { width: 14, height: 3, borderRadius: 2, backgroundColor: props.disabled ? c.onDisabled : c.onPrimary, ...props.parts.mark } })
         : props.modelValue
-          ? h(XrIcon, { name: 'mark', icon: CHECK_ICON, size: 20, strokeWidth: 3, color: props.disabled ? c.onDisabled : c.onPrimary })
+          ? h(XrIcon, { name: 'mark', icon: CHECK_ICON, size: 20, strokeWidth: 3, color: props.disabled ? c.onDisabled : c.onPrimary, ui: props.parts.mark })
           : null
       const box = h(
         XrBox,
@@ -103,12 +106,13 @@ export const XrCheckbox = defineComponent({
             backgroundColor: props.disabled ? c.disabled : filled ? c.primary : c.surfaceSunken,
             // Sink back on press: the feedback for a poke.
             ...(props.disabled ? {} : { active: { transformTranslateZ: -t.interaction.pressDepth } }),
+            ...props.parts.box,
           },
         },
         () => (mark ? [mark] : []),
       )
       const text = props.label ?? slotText(slots)
-      const label = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled })] : (slots.default?.() ?? [])
+      const label = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled, ui: props.parts.label })] : (slots.default?.() ?? [])
       return render([box, ...label])
     }
   },

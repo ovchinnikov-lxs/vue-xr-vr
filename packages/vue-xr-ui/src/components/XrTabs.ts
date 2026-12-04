@@ -4,6 +4,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { useUikitNode } from '../runtime/node'
 import { usePress } from '../runtime/press'
 import { useFocusable } from '../runtime/focus'
+import { partsProp, type XrParts } from '../runtime/parts'
 import { XrText } from './XrText'
 
 /** One tab of an XrTabs. A plain string is both its label and its value. */
@@ -43,6 +44,8 @@ export const XrTabs = defineComponent({
     block: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `tab` (every tab), `selected` (the chosen tab, after `tab`), `label`. */
+    parts: partsProp<TabPart>(),
   },
   emits: {
     /** A tab was chosen (`v-model`). */
@@ -102,11 +105,14 @@ export const XrTabs = defineComponent({
             grow: props.block,
             onSelect: () => select(option),
             step: (direction: 1 | -1) => step(option, direction),
+            parts: props.parts,
           })
         }),
       )
   },
 })
+
+type TabPart = 'tab' | 'selected' | 'label'
 
 const XrTab = defineComponent({
   name: 'XrTab',
@@ -117,6 +123,7 @@ const XrTab = defineComponent({
     grow: Boolean,
     onSelect: { type: Function as PropType<() => void>, required: true },
     step: { type: Function as PropType<(direction: 1 | -1) => boolean>, required: true },
+    parts: { type: Object as PropType<XrParts<TabPart>>, default: () => ({}) },
   },
   setup(props) {
     const theme = useXrTheme()
@@ -143,6 +150,8 @@ const XrTab = defineComponent({
                 hover: { backgroundColor: c.ghostHover },
                 active: { backgroundColor: c.ghostActive, transformTranslateZ: -t.interaction.pressDepth },
               }),
+          ...props.parts.tab,
+          ...(props.selected ? props.parts.selected : {}),
           ...press,
         }
       },
@@ -160,6 +169,6 @@ const XrTab = defineComponent({
       },
       radius: () => theme.value.radius.full,
     })
-    return () => render([h(XrText, { variant: 'label', text: props.label })])
+    return () => render([h(XrText, { variant: 'label', text: props.label, ui: props.parts.label })])
   },
 })

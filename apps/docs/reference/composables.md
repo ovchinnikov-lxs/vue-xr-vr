@@ -148,3 +148,66 @@ useXrFrame(() => {
 | `forget()`                   | `Promise<void>`            | Drops the saved place and the headset's anchor. |
 
 See [Mixed reality](../guide/mixed-reality#anchors-staying-put-in-the-room).
+
+## Headless controls
+
+The behaviour of the built-in controls without their look. See
+[Build your own look](/guide/custom-look) for a walk-through. Options take
+a value, a ref or a getter. `target` is a template ref to an `<XrBox>`:
+it receives Tab, Enter/Space, arrows and the focus ring. Spread the
+returned handlers into the `ui` of the box that takes the press.
+
+### `useXrCheckbox(options)`
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `target` | `XrTarget` | The box that takes focus. |
+| `modelValue` | `boolean` | Checked or not. |
+| `indeterminate` | `boolean` | "Some selected": a press then checks it. |
+| `disabled` | `boolean` | Presses and Tab skip it. |
+| `onUpdate` | `(value, event) => void` | The new state after a press or Enter/Space. |
+| `radius`, `ring` | `number`, `boolean` | Focus ring corner radius (dmm); `false` draws none. |
+
+Returns `checked`, `indeterminate`, `handlers`, `focused`, `toggle()`.
+
+### `useXrSlider(options)`
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `target` | `XrTarget` | The box that takes presses and focus. |
+| `track` | `XrTarget` | The box values map across, left (`min`) to right (`max`). Defaults to `target`. |
+| `modelValue`, `min`, `max`, `step` | `number` | As on `<XrSlider>` (0, 100, 1). |
+| `disabled` | `boolean` | |
+| `onUpdate` | `(value) => void` | While dragging and on an arrow key. |
+| `onChange` | `(value) => void` | When a drag ends on a new value, and on an arrow key. |
+
+Returns `value` (follows the pointer while dragging), `fraction` (0 to 1),
+`dragging`, `handlers`, `focused`, `stepBy(1 | -1)`.
+
+### `useXrSelect(options)`
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `target` | `XrTarget` | The trigger. |
+| `inside` | `XrTarget[]` | Boxes a press on which does not close it (your list). |
+| `modelValue` | `V` | The chosen value. |
+| `options` | `{ label, value, disabled? }[]` | The choices. |
+| `disabled` | `boolean` | Closes it and keeps it closed. |
+| `onUpdate` | `(value, option) => void` | A choice (a press on an option, or Up/Down on the trigger). |
+
+Returns `open`, `selected`, `triggerHandlers`, `optionHandlers(option)`,
+`choose(option)`, `setOpen(open)`, `focused`. It closes on a choice, a
+press on the trigger, a press outside, and Escape.
+
+### `useXrPress(options)`
+
+Pointer handlers for anything pressable: `onDown`, `onMove`, `onPress`
+(down then up from the same pointer, however long), `onRelease`,
+`onCancel`, `disabled`, and `cancelAfter` (metres along the surface after
+which a drag cancels the press).
+
+### `useXrFocusable(target, options)`
+
+Tab order, the focus ring and keys for any box: `activate` (Enter, Space),
+`arrow(key)` (return whether it used the key), `disabled`, `radius`,
+`ring`. Returns `focused`.

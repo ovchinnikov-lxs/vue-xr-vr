@@ -8,6 +8,7 @@ import { useFocusScope } from '../runtime/modal'
 import { injectAppWide } from '../runtime/app-inject'
 import { XR_CONTROLLER } from '../runtime/context'
 import { webSpeechRecognizer, type XrSpeechHandle, type XrSpeechRecognizer } from '../runtime/speech'
+import { partsProp, type XrParts } from '../runtime/parts'
 import { XrText } from './XrText'
 
 /**
@@ -124,6 +125,8 @@ export const XrKeyboard = defineComponent({
     preferSystemKeyboard: { type: Boolean, default: true },
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `key` (every key), `accent` (Enter and active Shift or mic, after `key`), `label` (key text). */
+    parts: partsProp<KeyPart>(),
   },
   emits: {
     /** The edited text, with `v-model` only. */
@@ -391,6 +394,7 @@ export const XrKeyboard = defineComponent({
                   repeat: key.kind === 'backspace',
                   onPress: () => press(key),
                   onRepeat: () => send('Backspace'),
+                  parts: props.parts,
                 }),
               ),
             ),
@@ -425,6 +429,8 @@ const XrKeyboardRow = defineComponent({
   },
 })
 
+type KeyPart = 'key' | 'accent' | 'label'
+
 const XrKey = defineComponent({
   name: 'XrKey',
   inheritAttrs: false,
@@ -440,6 +446,7 @@ const XrKey = defineComponent({
     repeat: Boolean,
     onPress: { type: Function as PropType<() => void>, required: true },
     onRepeat: { type: Function as PropType<() => void>, required: true },
+    parts: { type: Object as PropType<XrParts<KeyPart>>, default: () => ({}) },
   },
   setup(props) {
     const theme = useXrTheme()
@@ -489,6 +496,8 @@ const XrKey = defineComponent({
           cursor: 'pointer',
           hover: { backgroundColor: palette.hover },
           active: { backgroundColor: palette.active, transformTranslateZ: -t.interaction.pressDepth },
+          ...props.parts.key,
+          ...(accent ? props.parts.accent : {}),
           ...press,
         }
       },
@@ -498,7 +507,7 @@ const XrKey = defineComponent({
         props.icon
           ? [h(XrKeyIcon, { content: props.icon, size: Math.round(props.height * 0.45) })]
           : props.label
-          ? [h(XrText, props.tone === 'space' ? { variant: 'caption', muted: true, text: props.label } : { variant: 'label', text: props.label })]
+          ? [h(XrText, props.tone === 'space' ? { variant: 'caption', muted: true, text: props.label, ui: props.parts.label } : { variant: 'label', text: props.label, ui: props.parts.label })]
           : [],
       )
   },

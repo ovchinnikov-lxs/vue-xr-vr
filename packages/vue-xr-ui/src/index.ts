@@ -40,6 +40,18 @@ export { useXrTheme } from './composables/useXrTheme'
 export { useXrReducedMotion } from './composables/useXrReducedMotion'
 export { useXrPlanes } from './composables/useXrPlanes'
 export { useXrAnchor } from './composables/useXrAnchor'
+export {
+  useXrPress,
+  useXrFocusable,
+  useXrCheckbox,
+  useXrSlider,
+  useXrSelect,
+  type XrTarget,
+  type XrPressHandlers,
+  type XrFocusOptions,
+  type XrSelectChoice,
+} from './composables/useXrControls'
+export type { XrParts } from './runtime/parts'
 
 export type { XrController, XrMode, FrameCallback } from './runtime/context'
 export type { ControlPointerEvent } from './runtime/press'

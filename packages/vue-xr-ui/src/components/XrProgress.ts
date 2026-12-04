@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { useXrFrame } from '../composables/useXrFrame'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useUikitNode } from '../runtime/node'
+import { partsProp } from '../runtime/parts'
 import { XrBox } from './XrBox'
 import { XrText } from './XrText'
 
@@ -47,6 +48,8 @@ export const XrProgress = defineComponent({
     size: Number,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties for the outer container, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `label`, `value` (the percentage), `track`, `fill` (bar); `ring`, `dot` (spinner). */
+    parts: partsProp<'label' | 'value' | 'track' | 'fill' | 'ring' | 'dot'>(),
   },
   setup(props) {
     const theme = useXrTheme()
@@ -97,9 +100,9 @@ export const XrProgress = defineComponent({
       const header =
         props.label != null || (props.showValue && !props.indeterminate)
           ? h(XrBox, { direction: 'row', justify: 'space-between', align: 'center', gap: 3 }, () => [
-              h(XrText, { variant: 'label', text: props.label ?? '' }),
+              h(XrText, { variant: 'label', text: props.label ?? '', ui: props.parts.label }),
               ...(props.showValue && !props.indeterminate
-                ? [h(XrText, { name: 'value', variant: 'caption', muted: true, text: `${Math.round(fraction.value * 100)}%` })]
+                ? [h(XrText, { name: 'value', variant: 'caption', muted: true, text: `${Math.round(fraction.value * 100)}%`, ui: props.parts.value })]
                 : []),
             ])
           : null
@@ -108,9 +111,9 @@ export const XrProgress = defineComponent({
         {
           name: 'track',
           direction: 'row',
-          ui: { height: thickness, borderRadius: t.radius.full, backgroundColor: c.secondary, overflow: 'hidden', flexShrink: 0 },
+          ui: { height: thickness, borderRadius: t.radius.full, backgroundColor: c.secondary, overflow: 'hidden', flexShrink: 0, ...props.parts.track },
         },
-        () => [h(XrBox, { name: 'fill', ui: { height: thickness, borderRadius: t.radius.full, backgroundColor: c.primary, ...fill } })],
+        () => [h(XrBox, { name: 'fill', ui: { height: thickness, borderRadius: t.radius.full, backgroundColor: c.primary, ...props.parts.fill, ...fill } })],
       )
       return header ? [header, track] : [track]
     }
@@ -134,16 +137,17 @@ export const XrProgress = defineComponent({
             backgroundColor: t.colors.primary,
             // Brightest last: turning clockwise, it leads and the rest trail behind.
             opacity: 0.15 + (0.85 * (i + 1)) / DOTS,
+            ...props.parts.dot,
           },
         })
       })
       const ring = h(
         XrBox,
         // Positive is counter-clockwise.
-        { name: 'ring', ui: { width: size, height: size, flexShrink: 0, transformRotateZ: -step * (360 / DOTS) } },
+        { name: 'ring', ui: { width: size, height: size, flexShrink: 0, ...props.parts.ring, transformRotateZ: -step * (360 / DOTS) } },
         () => dots,
       )
-      return props.label != null ? [ring, h(XrText, { variant: 'label', text: props.label })] : [ring]
+      return props.label != null ? [ring, h(XrText, { variant: 'label', text: props.label, ui: props.parts.label })] : [ring]
     }
 
     return () => render(props.variant === 'spinner' ? spinner() : bar())

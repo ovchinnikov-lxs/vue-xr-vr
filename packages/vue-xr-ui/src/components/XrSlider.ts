@@ -4,6 +4,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { useChildNode, useUikitNode } from '../runtime/node'
 import { fractionAlong, usePress, type ControlPointerEvent } from '../runtime/press'
 import { useFocusable } from '../runtime/focus'
+import { partsProp } from '../runtime/parts'
 
 /**
  * Picks a number in a range: `<XrSlider v-model="volume" :min="0" :max="100" />`.
@@ -35,6 +36,8 @@ export const XrSlider = defineComponent({
     block: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
+    /** Raw uikit properties per inner part, merged after the defaults: `track`, `fill` (the part up to the value), `thumb`. */
+    parts: partsProp<'track' | 'fill' | 'thumb'>(),
   },
   emits: {
     /** The value while dragging (`v-model`). */
@@ -89,6 +92,11 @@ export const XrSlider = defineComponent({
         live.value = undefined
         if (value != null && value !== startValue && !props.disabled) emit('change', value)
       },
+      // Lost (tracking lost mid-drag): drop the drag, show modelValue again.
+      onCancel: () => {
+        dragging.value = false
+        live.value = undefined
+      },
     })
 
     const { node, render } = useUikitNode(
@@ -118,29 +126,35 @@ export const XrSlider = defineComponent({
         backgroundColor: c.surfaceSunken,
         borderWidth: 1,
         borderColor: c.border,
+        ...props.parts.track,
       }
     })
     // Named so tools and tests can find it: values map across the track, not the padded target.
     track.name = 'track'
-    useChildNode(track, () => {
+    const fill = useChildNode(track, () => {
       const c = theme.value.colors
       return {
         positionType: 'absolute',
         positionLeft: 0,
         positionTop: 0,
         height: '100%',
-        width: `${fraction() * 100}%`,
         borderRadius: theme.value.radius.full,
         backgroundColor: props.disabled ? c.disabled : c.primary,
+        ...props.parts.fill,
+        width: `${fraction() * 100}%`,
       }
     })
-    useChildNode(track, () => {
+    // Sizes as drawn, parts included: the thumb centres on the value and the track.
+    const size = (part: Record<string, unknown> | undefined, key: 'width' | 'height', fallback: number) =>
+      typeof part?.[key] === 'number' ? (part[key] as number) : fallback
+    fill.name = 'fill'
+    const thumbNode = useChildNode(track, () => {
       const c = theme.value.colors
+      const thumb = props.parts.thumb
+      const width = size(thumb, 'width', thumbSize)
+      const height = size(thumb, 'height', thumbSize)
       return {
         positionType: 'absolute',
-        positionLeft: `${fraction() * 100}%`,
-        positionTop: (trackHeight - thumbSize) / 2,
-        marginLeft: -thumbSize / 2,
         width: thumbSize,
         height: thumbSize,
         borderRadius: theme.value.radius.full,
@@ -151,8 +165,13 @@ export const XrSlider = defineComponent({
         // sign that the slider has it.
         transformScale: dragging.value ? 1.2 : 1,
         transformTranslateZ: dragging.value ? 2 : 0,
+        ...thumb,
+        positionLeft: `${fraction() * 100}%`,
+        positionTop: (size(props.parts.track, 'height', trackHeight) - height) / 2,
+        marginLeft: -width / 2,
       }
     })
+    thumbNode.name = 'thumb'
 
     useFocusable(node, {
       disabled: () => props.disabled,
