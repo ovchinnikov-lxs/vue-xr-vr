@@ -308,8 +308,6 @@ export default defineComponent({
       },
       /** Loop ticks during a session that had no XRFrame (should stay 0). */
       framelessTicks: () => framelessTicks,
-      /** Resolves after `n` frames (XR frames in a session). */
-      frames: (n: number) => frames(n),
       /** Renders now (browser mode) and returns what that one frame cost. */
       renderStats() {
         const renderer = tres.renderer as unknown as WebGLRenderer
