@@ -90,6 +90,11 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, e2e]
     runs-on: ubuntu-latest
+    # One at a time: two pushes in a row (a release, then its journal) both
+    # saw the new version missing on npm and the second publish hit E409.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     permissions:
       contents: write   # tags and GitHub Releases
       id-token: write   # npm trusted publishing (OIDC) and provenance
