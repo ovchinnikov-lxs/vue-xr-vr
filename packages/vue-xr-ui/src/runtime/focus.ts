@@ -142,7 +142,9 @@ export function createKeyFocus(scene: Object3D, scope: FocusScope, focusHome: ()
     const out: Focusable[] = []
     scene.traverse((o) => {
       const f = byNode.get(o)
-      if (f && (f === current.value || (!f.disabled() && isShown(o) && scope.inTopModal(o)))) out.push(f)
+      // The current control stays in the list (as a place to count from), unless a dialog now covers it.
+      if (!f || !scope.inTopModal(o)) return
+      if (f === current.value || (!f.disabled() && isShown(o))) out.push(f)
     })
     return out
   }
@@ -159,7 +161,8 @@ export function createKeyFocus(scene: Object3D, scope: FocusScope, focusHome: ()
     },
     move(direction) {
       const list = order()
-      if (list.length === 0) return false
+      // A dialog just opened and is not laid out yet: keep Tab in the scene, focus nowhere new.
+      if (list.length === 0) return scope.modalStack.value.length > 0
       const at = current.value ? list.indexOf(current.value) : -1
       let next = at < 0 ? (direction > 0 ? 0 : list.length - 1) : at + direction
       if (next < 0 || next >= list.length) {

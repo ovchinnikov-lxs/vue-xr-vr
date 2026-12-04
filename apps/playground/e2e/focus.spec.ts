@@ -130,6 +130,8 @@ test.describe('keyboard navigation', () => {
     await tabTo(page, scene, '#clear')
     await page.keyboard.press('Enter')
     await expect.poll(() => scene.isShown('#clear-dialog')).toBe(true)
+    // Let it lay out (a slow CI renderer takes a few frames).
+    await page.evaluate(() => window.__xrTest!.frames(5))
     const seen = new Set<string | null>()
     for (let i = 0; i < 8; i++) {
       await tab(page, scene)
