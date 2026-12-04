@@ -68,6 +68,7 @@ export const XR_PLANES: InjectionKey<PlaneTracker> = Symbol('vue-xr-ui:planes')
 export const XR_VIEW: InjectionKey<XrView> = Symbol('vue-xr-ui:view')
 export const XR_CONTROLLER: InjectionKey<XrController> = Symbol('vue-xr-ui:controller')
 export const XR_THEME: InjectionKey<Ref<ThemeTokens>> = Symbol('vue-xr-ui:theme')
+export const XR_REDUCED_MOTION: InjectionKey<Ref<boolean>> = Symbol('vue-xr-ui:reduced-motion')
 export const PRESS_HUB: InjectionKey<PressHub> = Symbol('vue-xr-ui:press-hub')
 export const FRAME_HUB: InjectionKey<FrameHub> = Symbol('vue-xr-ui:frame-hub')
 /**

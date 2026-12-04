@@ -2,6 +2,7 @@ import { defineComponent, h, inject, onBeforeUnmount, shallowRef, watch, type Pr
 import { Object3D, Vector3 } from 'three'
 import { useXr } from '../composables/useXr'
 import { useXrFrame } from '../composables/useXrFrame'
+import { useXrReducedMotion } from '../composables/useXrReducedMotion'
 import { XR_VIEW } from '../runtime/context'
 
 const head = new Vector3()
@@ -41,7 +42,7 @@ export const XrFollow = defineComponent({
      * it follows. `0` follows every turn (a head-locked HUD, but smoothed).
      */
     angle: { type: Number, default: 30 },
-    /** How fast it catches up: the share of the remaining way covered per second, as an exponential rate. */
+    /** How fast it catches up: the share of the remaining way covered per second, as an exponential rate. With reduced motion (`useXrReducedMotion`) it jumps instead. */
     speed: { type: Number, default: 4 },
     /** Follow the viewer. `false` leaves it where it is (pinned). */
     active: { type: Boolean, default: true },
@@ -55,6 +56,7 @@ export const XrFollow = defineComponent({
     settle: () => true,
   },
   setup(props, { slots, attrs, emit }) {
+    const reducedMotion = useXrReducedMotion()
     const view = inject(XR_VIEW, undefined)
     if (!view) throw new Error('[vue-xr-ui] <XrFollow> must be placed inside <XrScene>.')
     const xr = useXr()
@@ -91,8 +93,10 @@ export const XrFollow = defineComponent({
           emit('follow')
         }
         if (moving) {
-          // Frame-rate independent smoothing; delta is in ms.
-          current.lerp(target, 1 - Math.exp((-props.speed * delta) / 1000))
+          // Frame-rate independent smoothing; delta is in ms. With reduced
+          // motion it jumps: a glide the user did not cause can unsettle.
+          if (reducedMotion.value) current.copy(target)
+          else current.lerp(target, 1 - Math.exp((-props.speed * delta) / 1000))
           if (current.distanceTo(target) < 0.005) {
             current.copy(target)
             moving = false

@@ -26,10 +26,13 @@ describe('withAccent', () => {
     expect(withAccent(lightTheme, '#22c55e').colors.focusRing).toBe('#22c55e')
   })
 
-  it('picks readable text on the accent', () => {
-    for (const accent of ['#4f7cff', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7', '#ffff00', '#0a0a0a']) {
-      const t = withAccent(darkTheme, accent)
-      expect(contrastRatio(t.colors.primary, t.colors.onPrimary)).toBeGreaterThanOrEqual(3)
+  it('picks readable text on the accent, and hover / pressed read no worse', () => {
+    for (const accent of ['#4f7cff', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7', '#ffff00', '#0a0a0a', '#3d6cf2']) {
+      const c = withAccent(darkTheme, accent).colors
+      const base = contrastRatio(c.primary, c.onPrimary)
+      expect(base).toBeGreaterThanOrEqual(3.5)
+      expect(contrastRatio(c.primaryHover, c.onPrimary)).toBeGreaterThanOrEqual(base)
+      expect(contrastRatio(c.primaryActive, c.onPrimary)).toBeGreaterThanOrEqual(base)
     }
   })
 
@@ -53,11 +56,40 @@ describe('defineTheme', () => {
 })
 
 describe('themes', () => {
-  it('button text is readable on the accent (at least 3:1)', () => {
-    for (const t of [darkTheme, lightTheme]) {
-      expect(contrastRatio(t.colors.primary, t.colors.onPrimary)).toBeGreaterThanOrEqual(3)
-    }
-  })
+  // WCAG AA: 4.5:1 for text (label and body sizes are not "large" text),
+  // 3:1 for UI parts such as the focus ring. Translucent surfaces are
+  // measured over black (dark) or white (light), as in passthrough.
+  const flatten = (color: string, under: string) => {
+    const m = color.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/)
+    if (!m) return color
+    const a = Number(m[4])
+    const bg = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16))
+    return '#' + [1, 2, 3].map((i, k) => Math.round(Number(m[i]) * a + bg[k]! * (1 - a)).toString(16).padStart(2, '0')).join('')
+  }
+  for (const t of [darkTheme, lightTheme]) {
+    const c = t.colors
+    const surface = flatten(c.surface, t.name === 'dark' ? '#000000' : '#ffffff')
+    const text: [string, string, string][] = [
+      ['text', 'surface', surface],
+      ['text', 'surfaceRaised', c.surfaceRaised],
+      ['text', 'surfaceSunken', c.surfaceSunken],
+      ['textMuted', 'surface', surface],
+      ['textMuted', 'surfaceRaised', c.surfaceRaised],
+      ['textMuted', 'surfaceSunken', c.surfaceSunken],
+      ['onPrimary', 'primary', c.primary],
+      ['onPrimary', 'primaryHover', c.primaryHover],
+      ['onPrimary', 'primaryActive', c.primaryActive],
+      ['onSecondary', 'secondary', c.secondary],
+      ['danger', 'surface', surface],
+    ]
+    it.each(text)(`${t.name}: %s on %s is at least 4.5:1`, (fg, _bg, bg) => {
+      expect(contrastRatio(c[fg as keyof typeof c], bg)).toBeGreaterThanOrEqual(4.5)
+    })
+    it(`${t.name}: focus ring and accent stand out from the surface (3:1)`, () => {
+      expect(contrastRatio(c.focusRing, surface)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(c.primary, surface)).toBeGreaterThanOrEqual(3)
+    })
+  }
 
   it('pixelSizeAt is 1 dmm per metre of distance', () => {
     expect(pixelSizeAt(1)).toBe(0.001)

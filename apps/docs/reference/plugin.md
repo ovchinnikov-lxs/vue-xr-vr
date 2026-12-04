@@ -18,6 +18,7 @@ createApp(App).use(createXrUi({ theme: darkTheme })).mount('#app')
 | Option  | Type          | Default     | Description                                  |
 | ------- | ------------- | ----------- | -------------------------------------------- |
 | `theme` | `ThemeTokens` | `darkTheme` | The starting theme. Switch it later with `useXrTheme().value = …`. |
+| `reducedMotion` | `boolean` | the user's `prefers-reduced-motion` | Keep motion to a minimum. Switch it later with `useXrReducedMotion().value = …`. |
 
 The controller and theme are shared by your DOM app and by the TresJS
 canvas (which is a separate Vue app inside), so `useXr()` works in both

@@ -37,6 +37,7 @@ export { XrSessionMenu } from './components/XrSessionMenu'
 export { useXr } from './composables/useXr'
 export { useXrFrame } from './composables/useXrFrame'
 export { useXrTheme } from './composables/useXrTheme'
+export { useXrReducedMotion } from './composables/useXrReducedMotion'
 export { useXrPlanes } from './composables/useXrPlanes'
 export { useXrAnchor } from './composables/useXrAnchor'
 

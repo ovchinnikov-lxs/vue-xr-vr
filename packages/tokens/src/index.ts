@@ -85,9 +85,10 @@ export const darkTheme: ThemeTokens = {
     border: 'rgba(255, 255, 255, 0.12)',
     text: '#f2f4f8',
     textMuted: '#a3a9b8',
-    primary: '#4f7cff',
-    primaryHover: '#6a90ff',
-    primaryActive: '#3a63e0',
+    // White label text on all three at 4.5:1 or more (WCAG AA for 18 dmm text).
+    primary: '#3d6cf2',
+    primaryHover: '#3864e8',
+    primaryActive: '#2f58d4',
     onPrimary: '#ffffff',
     secondary: '#353945',
     secondaryHover: '#424754',
@@ -119,7 +120,7 @@ export const lightTheme: ThemeTokens = {
     text: '#151820',
     textMuted: '#5b6272',
     primary: '#2f5ff0',
-    primaryHover: '#4a74ff',
+    primaryHover: '#2a54d6',
     primaryActive: '#244bc4',
     onPrimary: '#ffffff',
     secondary: '#e3e7ef',
@@ -128,7 +129,7 @@ export const lightTheme: ThemeTokens = {
     onSecondary: '#151820',
     ghostHover: 'rgba(15, 20, 30, 0.06)',
     ghostActive: 'rgba(15, 20, 30, 0.12)',
-    danger: '#d93a40',
+    danger: '#cf353c',
     focusRing: '#2f5ff0',
     disabled: '#e3e7ef',
     onDisabled: '#9aa1b0',
@@ -203,17 +204,20 @@ const BLACK: Rgb = [0, 0, 0]
 export function withAccent(theme: ThemeTokens, accent: string): ThemeTokens {
   const base = parseHex(accent)
   const primary = toHex(base)
-  // White unless it falls below 3:1 (the WCAG minimum for large text and UI):
-  // white on a mid blue reads better to most people than its ratio suggests.
-  const onPrimary = contrastRatio(primary, '#ffffff') >= 3 ? '#ffffff' : '#111318'
+  // White when it reaches 4.5:1 (WCAG AA for label-size text), else
+  // whichever of white and near-black reads better.
+  const white = contrastRatio(primary, '#ffffff')
+  const onPrimary = white >= 4.5 || white >= contrastRatio(primary, '#111318') ? '#ffffff' : '#111318'
+  // Hover and pressed move away from the text colour, so they never read worse than the accent itself.
+  const away = onPrimary === '#ffffff' ? BLACK : WHITE
   const isDark = luminance(parseHex(theme.colors.text.startsWith('#') ? theme.colors.text : '#ffffff')) > 0.5
   return {
     ...theme,
     colors: {
       ...theme.colors,
       primary,
-      primaryHover: toHex(mix(base, WHITE, 0.16)),
-      primaryActive: toHex(mix(base, BLACK, 0.14)),
+      primaryHover: toHex(mix(base, away, 0.1)),
+      primaryActive: toHex(mix(base, away, 0.2)),
       onPrimary,
       focusRing: isDark ? toHex(mix(base, WHITE, 0.45)) : primary,
     },

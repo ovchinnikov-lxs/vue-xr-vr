@@ -68,6 +68,27 @@ theme.value = withAccent(lightTheme, '#22c55e')
 
 See [Theming](../guide/theming) and [Tokens](./tokens).
 
+## `useXrReducedMotion()`
+
+```ts
+function useXrReducedMotion(): Ref<boolean>
+```
+
+Whether to keep motion to a minimum. When true, `<XrFollow>` jumps back in
+front of the viewer instead of gliding, and buttons do not grow on hover.
+It follows the user's `prefers-reduced-motion` setting unless
+`createXrUi({ reducedMotion })` sets it; assign `.value` for an in-app
+comfort setting. Read it in your own animations too.
+
+```ts
+const reducedMotion = useXrReducedMotion()
+useXrFrame((delta) => {
+  if (!reducedMotion.value) orb.rotation.y += delta / 1000
+})
+```
+
+See [Accessibility](../guide/accessibility).
+
 ## `useXrPlanes()`
 
 ```ts

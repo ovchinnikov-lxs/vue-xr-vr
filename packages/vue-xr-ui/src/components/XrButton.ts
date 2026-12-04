@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { slotText, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
+import { useXrReducedMotion } from '../composables/useXrReducedMotion'
 import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { XrIcon, type XrIconSource } from './XrIcon'
 import { XrText } from './XrText'
@@ -48,6 +49,7 @@ export const XrButton = defineComponent({
   },
   setup(props, { slots, emit }) {
     const theme = useXrTheme()
+    const reducedMotion = useXrReducedMotion()
     const press = usePress({ disabled: () => props.disabled, onPress: (event) => emit('click', event) })
 
     const iconOnly = () => props.icon != null && props.label == null && !slots.default
@@ -86,7 +88,7 @@ export const XrButton = defineComponent({
           ...(props.disabled
             ? {}
             : {
-                hover: { backgroundColor: palette.hover, transformScale: t.interaction.hoverScale },
+                hover: { backgroundColor: palette.hover, ...(reducedMotion.value ? {} : { transformScale: t.interaction.hoverScale }) },
                 // Sink back on press: the main feedback for poke input, where
                 // there is no cursor and no physical click.
                 active: { backgroundColor: palette.active, transformTranslateZ: -t.interaction.pressDepth },

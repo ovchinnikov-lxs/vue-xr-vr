@@ -327,6 +327,10 @@ issues:
     milestone: "1.0 Release"
     labels: [component, bug]
     body: "useUikitNode appends a nested node to its parent when it mounts (runtime/node.ts TODO), so a child shown later by `v-if` or added by `v-for` lands after its siblings: wrong visual order and wrong Tab order (#21). The playground works around it (active tab content is the last child; lists keyed by filter). Done when a child mounted later is inserted at its template position, with an e2e that toggles a middle child and checks layout and Tab order."
+  - title: "Screen readers: mirror the scene's controls into an offscreen DOM tree"
+    milestone: "Unity + Meta XR SDK"
+    labels: [input, later]
+    body: "WebGL content is invisible to screen readers and WebXR has no accessibility tree. Mirror each focusable control (role, label, state) into hidden DOM elements kept in sync with key focus (#21), so a screen reader on the page announces them. Done when VoiceOver / NVDA reads the playground's main window controls and their state, with an e2e on the DOM mirror."
   - title: "Keyboard focus scrolls the focused control into view"
     milestone: "1.0 Release"
     labels: [input]

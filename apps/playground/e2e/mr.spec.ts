@@ -47,6 +47,16 @@ test.describe('a lazy follow panel', () => {
     await scene.expectText('Settled')
   })
 
+  test('with reduced motion it jumps back instead of gliding', async ({ scene, page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await scene.seenAt('#hud')
+    await scene.turnHead(90)
+    // One frame to notice the turn, one to land: no glide in between.
+    await page.evaluate(() => window.__xrTest!.frames(3))
+    expect((await scene.seenAt('#hud')).angle).toBeLessThan(2)
+    await scene.expectText('Settled')
+  })
+
   test('stays put when pinned', async ({ scene }) => {
     await scene.rayClick('right', 'Follow me')
     await scene.expectText('Pinned')

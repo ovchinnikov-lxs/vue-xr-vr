@@ -77,7 +77,7 @@ const mode = ref<'Dark' | 'Light'>('Dark')
 // 'Auto' is disabled: e2e checks that a disabled tab cannot be chosen.
 const modes = ['Dark', 'Light', { label: 'Auto', value: 'Auto', disabled: true }]
 const modeChanged = ref('')
-const accents = ['#4f7cff', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7']
+const accents = ['#3d6cf2', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7']
 const accent = ref(accents[0]!)
 watchEffect(() => {
   theme.value = withAccent(mode.value === 'Dark' ? darkTheme : lightTheme, accent.value)
