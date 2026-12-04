@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { slotText, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
+import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { space, type SpaceValue } from '../runtime/layout'
 import { XrText } from './XrText'
 
@@ -74,7 +75,7 @@ export const XrListItem = defineComponent({
     const theme = useXrTheme()
     // 1 cm of travel turns a tap into a scroll.
     const press = usePress({ disabled: () => props.disabled, cancelAfter: 0.01, onPress: (e) => emit('click', e) })
-    const { render } = useUikitNode(
+    const { node, render } = useUikitNode(
       (initial) => new Container(initial),
       () => {
         const t = theme.value
@@ -102,6 +103,12 @@ export const XrListItem = defineComponent({
         }
       },
     )
+    useFocusable(node, {
+      disabled: () => props.disabled,
+      activate: () => emit('click', KEYBOARD_EVENT),
+      radius: () => theme.value.radius.md,
+      inside: true,
+    })
     return () => {
       const label = props.label ?? slotText(slots)
       const children =

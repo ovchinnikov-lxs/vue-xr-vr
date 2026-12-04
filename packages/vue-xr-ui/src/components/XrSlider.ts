@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useChildNode, useUikitNode } from '../runtime/node'
 import { fractionAlong, usePress, type ControlPointerEvent } from '../runtime/press'
+import { useFocusable } from '../runtime/focus'
 
 /**
  * Picks a number in a range: `<XrSlider v-model="volume" :min="0" :max="100" />`.
@@ -151,6 +152,22 @@ export const XrSlider = defineComponent({
         transformScale: dragging.value ? 1.2 : 1,
         transformTranslateZ: dragging.value ? 2 : 0,
       }
+    })
+
+    useFocusable(node, {
+      disabled: () => props.disabled,
+      // Right and up raise the value by one step, left and down lower it.
+      arrow: (key) => {
+        const direction = key === 'ArrowRight' || key === 'ArrowUp' ? 1 : -1
+        const decimals = (String(props.step).split('.')[1] ?? '').length
+        const next = clamp(Number((props.modelValue + direction * props.step).toFixed(decimals)))
+        if (next !== props.modelValue) {
+          emit('update:modelValue', next)
+          emit('change', next)
+        }
+        return true
+      },
+      radius: () => theme.value.radius.full,
     })
 
     return () => render()

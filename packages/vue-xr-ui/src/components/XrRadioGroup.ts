@@ -2,6 +2,7 @@ import { computed, defineComponent, h, type PropType } from 'vue'
 import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useUikitNode } from '../runtime/node'
+import { KEYBOARD_EVENT, useFocusable, type ArrowKey } from '../runtime/focus'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { space, type SpaceValue } from '../runtime/layout'
 import { XrBox } from './XrBox'
@@ -25,6 +26,9 @@ export interface XrRadioOption {
 const normalize = (option: string | XrRadioOption): XrRadioOption =>
   typeof option === 'string' ? { label: option, value: option } : option
 
+/** Arrow keys step through a group: right and down forward, left and up back. */
+const stepOf = (key: ArrowKey): 1 | -1 => (key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1)
+
 /** Side of the circle, in dmm. */
 const CIRCLE = 28
 
@@ -36,13 +40,15 @@ const RadioOption = defineComponent({
     option: { type: Object as PropType<XrRadioOption>, required: true },
     checked: Boolean,
     disabled: Boolean,
+    /** Chooses the neighbouring option (arrow keys); false at either end. */
+    step: Function as PropType<(direction: 1 | -1) => boolean>,
   },
   // An array: scripts/api.mjs reads event docs from the first emits object in the file.
   emits: ['choose'],
   setup(props, { emit }) {
     const theme = useXrTheme()
     const press = usePress({ disabled: () => props.disabled, onPress: (event) => emit('choose', event) })
-    const { render } = useUikitNode(
+    const { node, render } = useUikitNode(
       (initial) => new Container(initial),
       () => {
         const t = theme.value
@@ -61,6 +67,18 @@ const RadioOption = defineComponent({
         }
       },
     )
+    const { moveFocus } = useFocusable(node, {
+      disabled: () => props.disabled,
+      activate: () => emit('choose', KEYBOARD_EVENT),
+      // Like a native radio group: an arrow chooses the neighbouring option, and focus follows.
+      arrow: (key) => {
+        const direction = stepOf(key)
+        const moved = props.step?.(direction) ?? false
+        if (moved) moveFocus(direction)
+        return moved
+      },
+      radius: () => theme.value.radius.md,
+    })
     return () => {
       const t = theme.value
       const c = t.colors
@@ -150,6 +168,17 @@ export const XrRadioGroup = defineComponent({
       emit('update:modelValue', option.value)
       emit('change', option.value, option)
     }
+    /** Chooses the next enabled option after `from`; false at either end. */
+    const step = (from: XrRadioOption, direction: 1 | -1) => {
+      if (props.disabled) return false
+      const list = options.value
+      for (let i = list.indexOf(from) + direction; i >= 0 && i < list.length; i += direction) {
+        if (list[i]!.disabled) continue
+        choose(list[i]!)
+        return true
+      }
+      return false
+    }
     return () =>
       render(
         options.value.map((option) =>
@@ -159,6 +188,7 @@ export const XrRadioGroup = defineComponent({
             checked: option.value === props.modelValue,
             disabled: props.disabled || option.disabled,
             onChoose: () => choose(option),
+            step: (direction: 1 | -1) => step(option, direction),
           }),
         ),
       )

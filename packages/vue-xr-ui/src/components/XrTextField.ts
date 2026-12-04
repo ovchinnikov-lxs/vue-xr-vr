@@ -3,6 +3,7 @@ import { Container, Input } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useXrFrame } from '../composables/useXrFrame'
 import { useUikitNode } from '../runtime/node'
+import { useFocusable } from '../runtime/focus'
 import { useFocusScope } from '../runtime/modal'
 import type { TextTarget } from '../runtime/text-target'
 import { injectAppWide } from '../runtime/app-inject'
@@ -125,6 +126,9 @@ export const XrTextField = defineComponent({
         lineHeight: style.lineHeight,
         color: props.disabled ? c.onDisabled : c.text,
         placeholderStyle: { color: c.textMuted },
+        // uikit appends the hidden <input> to <body>, where it would be a page
+        // Tab stop of its own; the scene's key focus reaches it instead.
+        tabIndex: -1,
         caretColor: c.primary,
         caretWidth: 2,
         selectionColor: c.focusRing,
@@ -142,6 +146,7 @@ export const XrTextField = defineComponent({
           focused.value = hasFocus
           if (hasFocus) {
             activeTextTarget.value = target
+            noteFocus()
             emit('focus')
           } else if (was) emit('blur')
         },
@@ -278,8 +283,21 @@ export const XrTextField = defineComponent({
       { immediate: true },
     )
 
+    // Tab goes on to the scene's next control; at the last one, on to the page.
+    const { noteFocus, moveFocus, focusHome } = useFocusable(node, {
+      disabled: () => props.disabled,
+      focus: () => target.focus?.(),
+      blur: () => target.blur?.(),
+      ring: false,
+    })
     const onKeyDown = (event: Event) => {
-      if ((event as KeyboardEvent).key === 'Enter') target.submit()
+      const key = event as KeyboardEvent
+      if (key.key === 'Enter') target.submit()
+      if (key.key !== 'Tab' || key.altKey || key.ctrlKey || key.metaKey) return
+      if (moveFocus(key.shiftKey ? -1 : 1)) key.preventDefault()
+      // Past the scene's ends: let the browser's Tab move on from the canvas,
+      // not from the hidden input at the end of <body>.
+      else focusHome()
     }
     input.element.addEventListener('keydown', onKeyDown)
 

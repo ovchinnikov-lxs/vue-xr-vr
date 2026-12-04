@@ -21,6 +21,7 @@ interface XrTest {
   object(name: string): { inScene: boolean; position: [number, number, number] }
   pixel(x: number, y: number): [number, number, number, number]
   renderStats(): { calls: number; triangles: number; textures: number }
+  keyFocus(): string | null
   property(label: string, key: string): unknown
   screenPoint(label: string, fx?: number): { x: number; y: number }
   setInputMode(mode: 'controller' | 'hand'): Promise<void>
@@ -189,6 +190,11 @@ export class Scene {
     // Layout lags a state change by a frame; measure once it has settled.
     await this.page.evaluate(() => window.__xrTest!.frames(2))
     return this.page.evaluate(([l, f]) => window.__xrTest!.screenPoint(l, f), [label, fx] as const)
+  }
+
+  /** The control showing the keyboard focus ring (label, or `#name`), or null. */
+  keyFocus() {
+    return this.page.evaluate(() => window.__xrTest!.keyFocus())
   }
 
   async click(label: string, fx = 0.5) {

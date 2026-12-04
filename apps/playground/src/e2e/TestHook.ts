@@ -279,6 +279,22 @@ export default defineComponent({
         gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out)
         return [out[0]!, out[1]!, out[2]!, out[3]!]
       },
+      /** The control showing the keyboard focus ring: its label, or `#name` when it has a name. */
+      keyFocus(): string | null {
+        let found: string | null = null
+        tres.scene.value.traverse((o: Object3D) => {
+          if (found != null || o.name !== 'focus-ring' || !(o instanceof UikitComponent)) return
+          for (let p: Object3D | null = o; p; p = p.parent) {
+            if ((p as { isVisible?: { value: boolean } }).isVisible?.value === false) return
+          }
+          const control = o.parent as Object3D
+          if (control.name) return void (found = `#${control.name}`)
+          control.traverse((t) => {
+            if (found == null && t instanceof Text && textOf(t as Text)) found = textOf(t as Text)
+          })
+        })
+        return found
+      },
       /** Renders now (browser mode) and returns what that one frame cost. */
       renderStats() {
         const renderer = tres.renderer as unknown as WebGLRenderer

@@ -4,6 +4,7 @@ import type { Object3D } from 'three'
 import { useXrTheme } from '../composables/useXrTheme'
 import { PRESS_HUB, type ScenePointerEvent } from '../runtime/context'
 import { useUikitNode } from '../runtime/node'
+import { useFocusable } from '../runtime/focus'
 import { usePopupLayer } from '../runtime/popup'
 import { usePress } from '../runtime/press'
 import { XrBox } from './XrBox'
@@ -155,6 +156,27 @@ export const XrSelect = defineComponent({
       if (changed) emit('change', option.value, option)
       setOpen(false)
     }
+
+    useFocusable(node, {
+      disabled: () => props.disabled,
+      activate: () => setOpen(!isOpen.value),
+      // Up and down choose the previous or next option, open or not, like a native select.
+      arrow: (key) => {
+        if (key !== 'ArrowUp' && key !== 'ArrowDown') return false
+        const list = options.value
+        const direction = key === 'ArrowDown' ? 1 : -1
+        const from = selected.value ? list.indexOf(selected.value) : direction > 0 ? -1 : list.length
+        for (let i = from + direction; i >= 0 && i < list.length; i += direction) {
+          if (list[i]!.disabled) continue
+          const changed = list[i]!.value !== props.modelValue
+          emit('update:modelValue', list[i]!.value)
+          if (changed) emit('change', list[i]!.value, list[i]!)
+          break
+        }
+        return true
+      },
+      radius: () => theme.value.radius.md,
+    })
 
     expose({ open: () => setOpen(true), close: () => setOpen(false) })
 

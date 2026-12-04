@@ -4,6 +4,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { CHECK_ICON } from '../runtime/icons'
 import { slotText, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
+import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { XrBox } from './XrBox'
 import { XrIcon } from './XrIcon'
 import { XrText } from './XrText'
@@ -42,17 +43,15 @@ export const XrCheckbox = defineComponent({
   },
   setup(props, { slots, emit }) {
     const theme = useXrTheme()
-    const press = usePress({
-      disabled: () => props.disabled,
-      onPress: (event) => {
-        // A press on a dash checks it, like the DOM.
-        const next = props.indeterminate ? true : !props.modelValue
-        emit('update:modelValue', next)
-        emit('change', next, event)
-      },
-    })
+    const toggle = (event: ControlPointerEvent) => {
+      // A press on a dash checks it, like the DOM.
+      const next = props.indeterminate ? true : !props.modelValue
+      emit('update:modelValue', next)
+      emit('change', next, event)
+    }
+    const press = usePress({ disabled: () => props.disabled, onPress: toggle })
 
-    const { render } = useUikitNode(
+    const { node, render } = useUikitNode(
       (initial) => new Container(initial),
       () => {
         const t = theme.value
@@ -72,6 +71,12 @@ export const XrCheckbox = defineComponent({
         }
       },
     )
+
+    useFocusable(node, {
+      disabled: () => props.disabled,
+      activate: () => toggle(KEYBOARD_EVENT),
+      radius: () => theme.value.radius.md,
+    })
 
     return () => {
       const t = theme.value

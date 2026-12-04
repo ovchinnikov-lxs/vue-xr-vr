@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { slotText, useChildNode, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
+import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { XrText } from './XrText'
 
 /**
@@ -32,14 +33,12 @@ export const XrToggle = defineComponent({
   },
   setup(props, { slots, emit }) {
     const theme = useXrTheme()
-    const press = usePress({
-      disabled: () => props.disabled,
-      onPress: (event) => {
-        const next = !props.modelValue
-        emit('update:modelValue', next)
-        emit('change', next, event)
-      },
-    })
+    const toggle = (event: ControlPointerEvent) => {
+      const next = !props.modelValue
+      emit('update:modelValue', next)
+      emit('change', next, event)
+    }
+    const press = usePress({ disabled: () => props.disabled, onPress: toggle })
 
     const { node, render } = useUikitNode(
       (initial) => new Container(initial),
@@ -90,6 +89,12 @@ export const XrToggle = defineComponent({
         borderRadius: theme.value.radius.full,
         backgroundColor: props.disabled ? c.onDisabled : props.modelValue ? c.onPrimary : c.textMuted,
       }
+    })
+
+    useFocusable(node, {
+      disabled: () => props.disabled,
+      activate: () => toggle(KEYBOARD_EVENT),
+      radius: () => theme.value.radius.md,
     })
 
     return () => {

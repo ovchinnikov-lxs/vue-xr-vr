@@ -9,6 +9,7 @@ import type { InternalXrController } from '../runtime/controller'
 import { injectAppWide } from '../runtime/app-inject'
 import type { XrEmulator } from '../runtime/emulator'
 import { createFocusScope, FOCUS_SCOPE } from '../runtime/modal'
+import { createKeyFocus, KEY_FOCUS } from '../runtime/focus'
 import { createPlaneTracker } from '../runtime/planes'
 import { createTrackingGuard } from '../runtime/tracking'
 
@@ -107,7 +108,29 @@ export const XrScene = defineComponent({
       },
     }
     provide(FRAME_HUB, hub)
-    provide(FOCUS_SCOPE, createFocusScope())
+    const focusScope = createFocusScope()
+    provide(FOCUS_SCOPE, focusScope)
+    // Tab, arrows, Enter and Space drive the scene's controls while the
+    // canvas has focus (a click on it, or Tab from the page). At the last
+    // control Tab leaves the canvas for the page; in a session it wraps.
+    const canvas = renderer.domElement
+    if (canvas.tabIndex < 0) canvas.tabIndex = 0
+    const keyFocus = createKeyFocus(
+      scene,
+      focusScope,
+      () => {
+        if (typeof document !== 'undefined' && document.activeElement !== canvas) canvas.focus({ preventScroll: true })
+      },
+      () => renderer.xr.isPresenting,
+    )
+    provide(KEY_FOCUS, keyFocus)
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+      const used = event.key === 'Tab' ? keyFocus.move(event.shiftKey ? -1 : 1) : keyFocus.key(event.key)
+      if (used) event.preventDefault()
+    }
+    canvas.addEventListener('keydown', onKeyDown)
+    onBeforeUnmount(() => canvas.removeEventListener('keydown', onKeyDown))
 
     // Presses anywhere, for popups that close on a press outside. A listener
     // on the scene itself would make every mesh in it a pointer target, so
@@ -130,6 +153,23 @@ export const XrScene = defineComponent({
       },
     }
     provide(PRESS_HUB, presses)
+    // A pointer press hides the ring (it is for keyboard users) and moves
+    // key focus to what it pressed, so Tab goes on from there. Not the
+    // presses sphere pointers report on empty space whenever nothing is near
+    // a hand (see XrSelect): those come all the time in a session.
+    presses.onDown((event) => {
+      if (event.details?.type === 'sphere' && (event.object as { isVoidObject?: boolean } | undefined)?.isVoidObject) return
+      keyFocus.visible.value = false
+      keyFocus.notePress(event.object)
+    })
+    // Focus moved out of the scene (into the page, another canvas): no ring
+    // here. A text field's own input taking focus is still inside.
+    const onFocusOut = (event: FocusEvent) => {
+      if (event.relatedTarget && keyFocus.current.value?.focus) return
+      keyFocus.visible.value = false
+    }
+    canvas.addEventListener('focusout', onFocusOut)
+    onBeforeUnmount(() => canvas.removeEventListener('focusout', onFocusOut))
     const viewer = () => (renderer.xr.isPresenting ? renderer.xr.getCamera() : getCamera())
     const recenterListeners = new Set<() => void>()
     // Before render, three.js has the XR camera at the first eye's pose (it

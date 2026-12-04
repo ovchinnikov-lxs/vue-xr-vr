@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useUikitNode } from '../runtime/node'
 import { usePress } from '../runtime/press'
+import { useFocusable } from '../runtime/focus'
 import { XrText } from './XrText'
 
 /** One tab of an XrTabs. A plain string is both its label and its value. */
@@ -73,6 +74,16 @@ export const XrTabs = defineComponent({
       emit('update:modelValue', option.value)
       emit('change', option.value, option)
     }
+    const step = (from: XrTabOption, direction: 1 | -1) => {
+      if (props.disabled) return false
+      const list = options()
+      for (let i = list.findIndex((o) => o.value === from.value) + direction; i >= 0 && i < list.length; i += direction) {
+        if (list[i]!.disabled) continue
+        select(list[i]!)
+        return true
+      }
+      return false
+    }
     const options = () => {
       if (props.tabs && !warnedTabs) {
         warnedTabs = true
@@ -90,6 +101,7 @@ export const XrTabs = defineComponent({
             disabled: props.disabled || !!option.disabled,
             grow: props.block,
             onSelect: () => select(option),
+            step: (direction: 1 | -1) => step(option, direction),
           })
         }),
       )
@@ -104,11 +116,12 @@ const XrTab = defineComponent({
     disabled: Boolean,
     grow: Boolean,
     onSelect: { type: Function as PropType<() => void>, required: true },
+    step: { type: Function as PropType<(direction: 1 | -1) => boolean>, required: true },
   },
   setup(props) {
     const theme = useXrTheme()
     const press = usePress({ disabled: () => props.disabled, onPress: () => props.onSelect() })
-    const { render } = useUikitNode(
+    const { node, render } = useUikitNode(
       (initial) => new Container(initial),
       () => {
         const t = theme.value
@@ -134,6 +147,19 @@ const XrTab = defineComponent({
         }
       },
     )
+    const { moveFocus } = useFocusable(node, {
+      disabled: () => props.disabled,
+      activate: () => props.onSelect(),
+      // Left and right choose the neighbouring tab, and focus follows.
+      arrow: (key) => {
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight') return false
+        const direction = key === 'ArrowRight' ? 1 : -1
+        const moved = props.step(direction)
+        if (moved) moveFocus(direction)
+        return moved
+      },
+      radius: () => theme.value.radius.full,
+    })
     return () => render([h(XrText, { variant: 'label', text: props.label })])
   },
 })

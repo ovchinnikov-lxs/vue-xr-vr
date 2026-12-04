@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { slotText, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
+import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { XrIcon, type XrIconSource } from './XrIcon'
 import { XrText } from './XrText'
 
@@ -52,7 +53,7 @@ export const XrButton = defineComponent({
     const iconOnly = () => props.icon != null && props.label == null && !slots.default
     const iconSize = () => ({ sm: 20, md: 24, lg: 28 })[props.size]
 
-    const { render } = useUikitNode(
+    const { node, render } = useUikitNode(
       (initial) => new Container(initial),
       () => {
         const t = theme.value
@@ -95,6 +96,12 @@ export const XrButton = defineComponent({
         }
       },
     )
+
+    useFocusable(node, {
+      disabled: () => props.disabled,
+      activate: () => emit('click', KEYBOARD_EVENT),
+      radius: () => theme.value.radius.full,
+    })
 
     return () => {
       const text = props.label ?? slotText(slots)
