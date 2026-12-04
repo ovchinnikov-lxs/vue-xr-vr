@@ -17,8 +17,7 @@ Write `.changeset/<short-kebab-name>.md` in the same commit as the change:
 XrSlider: a poke at the very end of the track now reaches `max`.
 ```
 
-- Before 1.0: breaking change or new API → `minor`; fix → `patch`.
-  After 1.0: normal semver.
+- Since 1.0: breaking change → `major`, new API → `minor`, fix → `patch`.
 - `vue-xr-ui` and `@vue-xr-ui/tokens` are a fixed group: one version.
 - Write for users of the library: what changed for them, not how.
 - Not for: playground, docs, tests, CI only changes.

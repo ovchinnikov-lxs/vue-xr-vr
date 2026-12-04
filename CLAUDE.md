@@ -97,7 +97,7 @@ scripts/                 roadmap-sync.mjs, github-release.mjs, traceability.mjs,
 pnpm install
 pnpm dev                       # playground, http://localhost:5173 (IWER emulator injected)
 pnpm --filter docs dev         # docs site
-pnpm typecheck                 # all packages
+pnpm typecheck                 # all packages (not `pnpm -s`: it hides vue-tsc's errors)
 pnpm build                     # library dist + types, playground, docs
 pnpm test                      # unit tests (Vitest), pnpm test:coverage for coverage
 pnpm test:e2e                  # Playwright + emulated Quest 3 (E2E_COVERAGE=1: lcov in coverage-e2e/)
@@ -201,7 +201,7 @@ A change is done when, in the same push:
 
 ## Releases
 
-Semver, pre-1.0: breaking = minor, everything else = patch. `vue-xr-ui` and
+Semver since 1.0.0: breaking = major, new API = minor, fix = patch. `vue-xr-ui` and
 `@vue-xr-ui/tokens` share one version. Releasing = `pnpm changeset version`,
 commit `Release vX.Y.Z`, push; CI publishes to npm (trusted publishing,
 OIDC, no token), tags and creates the GitHub Release. Details: `/release` skill.

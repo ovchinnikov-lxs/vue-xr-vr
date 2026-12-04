@@ -109,7 +109,7 @@ Full guide: [Getting started](https://vue-xr-ui.vercel.app/guide/getting-started
 | --- | --- |
 | `<XrScene>` | Put inside `<TresCanvas>`. Owns the XR session, input and frame loop. |
 | `<XrPanel>` | Floating surface, flex container with theme background. |
-| `<XrWindow>` | A panel with a handle bar: grab it with a ray, a pinch or the mouse to move it; it turns to face you. `v-model:position`. |
+| `<XrWindow>` | A panel with a handle bar: grab it with a ray, a pinch or the mouse to move it; it turns to face you. `v-model:position`. `snap`: sticks to walls and tables in passthrough; `anchor="name"`: remembers where it was put, across sessions. |
 | `<XrDialog>` | A modal panel that opens in front of the viewer over a backdrop that dims and blocks what is behind; closes on ×, Escape or a press outside. `v-model:open`. |
 | `<XrBox>` | Transparent flex container (the `<div>`). |
 | `<XrText>` | Text in the theme's type scale. |
@@ -127,6 +127,11 @@ Full guide: [Getting started](https://vue-xr-ui.vercel.app/guide/getting-started
 | `<XrTextField>` | Single-line text input, `v-model`, `placeholder`, `type="password"`. Real caret: tap where to type. Physical keyboard works on desktop. Enter emits `submit`. |
 | `<XrNumberInput>` | Number with − / + (held: repeats) and a field, `v-model`, `min` / `max` / `step` / `precision`, `suffix`. Typed text is clamped on Enter or blur. |
 | `<XrKeyboard>` | On-screen keyboard. `layouts`: built-in `en` `ru` `uk` `de` `fr` `es` and/or your own (`{ label, name, locale, rows }`), `v-model:layout`, `digits`, `symbols` (?123 page), `spaceLabel`, `keySize`, `enterLabel`, `voice`. Shift (double tap for caps lock), held Backspace repeats. Types into the last focused `<XrTextField>`, or edits its own `v-model`. |
+| `<XrFollow>` | Keeps content in view: sits in front of the viewer, lazily follows turns (`angle`, `distance`, `height`), faces you; `active` pins it. |
+| `<XrBillboard>` | Turns content to face the viewer, upright (`axis="y"`) or fully. |
+| `<XrAnchor>` | Keeps content at a spot in the room across sessions and reloads (persistent WebXR anchors on Quest): `id`, slot `place()` / `forget()`. `useXrAnchor(id)` in code. |
+| `<XrHandMenu>` | A menu above the palm when you turn it toward your face (tracked hands); poke it with the other hand. `hand`, `angle`, `offset`, `open` / `close`. |
+| `<XrPlanes>` | Draws the walls, tables and floor the headset found (plane detection), filtered by `labels`. `useXrPlanes()` gives the planes. |
 | `<XrThemeProvider>` | A theme for everything inside it: `theme` and/or `accent`. |
 | `<XrEnterButton>` | DOM button to enter/exit VR or AR. |
 | `<XrExitButton>` | Button in the scene that ends the session (shown only in one); works with hands alone. |
@@ -138,7 +143,16 @@ control keeps the pointer until release (like DOM pointer capture).
 
 Composables: `useXr()` (session state, `enterVR`, `enterAR`, `exit`),
 `useXrFrame(cb)` (per-frame callback that also runs inside the headset),
-`useXrTheme()` (read or switch the theme).
+`useXrTheme()` (read or switch the theme), `useXrReducedMotion()`,
+`useXrPlanes()`, `useXrAnchor(id)`.
+
+Your own look: every component takes `ui` (raw uikit properties) and,
+where it has inner parts, `parts` (`<XrSlider :parts="{ thumb: { width: 14 } }">`).
+For a different shape altogether, the headless composables keep the
+behaviour (all inputs, capture, Tab and the focus ring) and leave the
+drawing to you: `useXrCheckbox`, `useXrSlider`, `useXrSelect`,
+`useXrPress`, `useXrFocusable`. See
+[Build your own look](https://vue-xr-ui.vercel.app/guide/custom-look).
 
 Themes: `darkTheme`, `lightTheme`, `defineTheme(base, overrides)`, and
 `withAccent(theme, '#22c55e')`, which derives hover, pressed, text-on-accent
@@ -153,11 +167,8 @@ endpoint, a cloud service) instead, and `:voice="false"` turns it off.
 Text renders in Inter with Latin (incl. French, German, Spanish letters) and Cyrillic (Russian, Ukrainian) (uikit's bundled fonts are
 Latin only). Each weight loads on first use, about 250 KB.
 
-Composables: `useXr()` (session state, `enterVR`, `enterAR`, `exit`),
-`useXrFrame(cb)` (per-frame callback that also runs inside the headset),
-`useXrTheme()` (read or switch the theme). Themes: `darkTheme`, `lightTheme`,
-`defineTheme`, `withAccent`. Every component has a page with a live demo and
-its API in the [docs](https://vue-xr-ui.vercel.app/components/).
+Every component has a page with a live demo and its API in the
+[docs](https://vue-xr-ui.vercel.app/components/).
 
 ## Devices
 
@@ -207,7 +218,8 @@ Vue app (DOM)                     <XrEnterButton>, useXr()
 ## Roadmap
 
 0.1 Foundation → 0.2 Components → 0.3 Docs site → 0.4 Mixed reality →
-0.5 Demo app → 1.0 Release. The plan lives in
+0.5 Demo app → 1.0 Release (stable API, semver from here) → 1.x. The plan
+lives in
 [`.github/roadmap.yml`](https://github.com/ovchinnikov-lxs/vue-xr-vr/blob/main/.github/roadmap.yml) and on the
 [milestones](https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones) and the [project board](https://github.com/users/ovchinnikov-lxs/projects/4).
 

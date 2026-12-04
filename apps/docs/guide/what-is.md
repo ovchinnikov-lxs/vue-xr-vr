@@ -31,6 +31,7 @@ Vue app (DOM)                     <XrEnterButton>, useXr()
 
 ## Status
 
-Pre-1.0: the API can still change between minor versions. The
+1.0: the API is stable and follows semver, so a breaking change only comes
+with a new major version. The
 [roadmap](https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones) shows what
-is planned for 1.0.
+is planned next.

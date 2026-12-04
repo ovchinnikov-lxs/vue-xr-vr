@@ -237,7 +237,8 @@ Vue app (DOM)                     <XrEnterButton>, useXr()
 ## Roadmap
 
 0.1 Foundation → 0.2 Components → 0.3 Docs site → 0.4 Mixed reality →
-0.5 Demo app → 1.0 Release. The plan lives in
+0.5 Demo app → 1.0 Release (stable API, semver from here) → 1.x. The plan
+lives in
 [`.github/roadmap.yml`](.github/roadmap.yml) and on the
 [milestones](https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones) and the [project board](https://github.com/users/ovchinnikov-lxs/projects/4).
 

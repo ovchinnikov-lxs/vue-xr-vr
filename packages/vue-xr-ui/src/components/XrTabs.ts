@@ -20,8 +20,6 @@ export interface XrTabOption {
 const normalize = (option: string | XrTabOption): XrTabOption =>
   typeof option === 'string' ? { label: option, value: option } : option
 
-let warnedTabs = false
-
 /**
  * A row of tabs (a segmented control): `<XrTabs v-model="tab" :options="['Controls', 'List']" />`.
  *
@@ -36,8 +34,6 @@ export const XrTabs = defineComponent({
     modelValue: String,
     /** The tabs: strings, or `{ label, value, disabled? }`. */
     options: { type: Array as PropType<ReadonlyArray<string | XrTabOption>>, default: () => [] },
-    /** @deprecated Since 0.4: use `options`. Removed in 1.0. */
-    tabs: Array as PropType<ReadonlyArray<string | XrTabOption>>,
     /** Greys out every tab; none can be chosen. */
     disabled: Boolean,
     /** Stretch to the parent's width, tabs sharing it equally. */
@@ -87,13 +83,7 @@ export const XrTabs = defineComponent({
       }
       return false
     }
-    const options = () => {
-      if (props.tabs && !warnedTabs) {
-        warnedTabs = true
-        console.warn('[vue-xr-ui] <XrTabs :tabs> is now :options (since 0.4); :tabs goes away in 1.0.')
-      }
-      return (props.tabs && props.options.length === 0 ? props.tabs : props.options).map(normalize)
-    }
+    const options = () => props.options.map(normalize)
     return () =>
       render(
         options().map((option) => {

@@ -54,6 +54,8 @@ milestones:
     description: "An MR smart-home dashboard (Home Assistant) built only with the public API, deployed and recorded."
   - title: "1.0 Release"
     description: "API review, performance budget, accessibility, 1.0.0 on npm, announcement. See the definition of done in .github/roadmap.yml."
+  - title: "1.x"
+    description: "After 1.0: library work that can ship in minor releases (upstream fixes, new components, a public popup layer)."
   - title: "Unity + Meta XR SDK"
     description: "After 1.0: a small native Quest app with Unity and the Meta XR SDK, to compare with the web stack."
 
@@ -345,8 +347,9 @@ issues:
     milestone: "1.0 Release"
     labels: [release]
   - title: "Upstream: IWER forceInstall in @pmndrs/xr emulator, inputSourceStates re-announce"
-    milestone: "1.0 Release"
-    labels: [upstream]
+    # Worked around in our code; reporting upstream does not block 1.0.
+    milestone: "1.x"
+    labels: [upstream, later]
   - title: "Release 1.0.0 and announce (README, docs, video)"
     milestone: "1.0 Release"
     labels: [release, docs]
@@ -361,3 +364,15 @@ issues:
     body: |
       Found on the Quest 3: a hand out of the cameras' view hangs frozen under the head with a live ray (Quest keeps its input source and a guessed target-ray pose, the joints have no pose).
       Done when: a hand or controller whose target ray, wrist or grip has no pose is hidden and its pointers do nothing until tracking returns; e2e simulates tracking loss; confirmed on the headset.
+  - title: "Public popup layer: useXrPopupLayer for custom selects and menus"
+    milestone: "1.x"
+    labels: [component]
+    body: |
+      XrSelect's list is a layout root of its own that follows the field, so a scrolling list around it does not clip it (runtime/popup.ts usePopupLayer). The headless useXrSelect (#58) leaves the list to the app, which can only place it inline or in a dialog.
+      Done when: a public composable or component places any content as a floating layer at an XrBox template ref (placement, gap, lift, closes when the anchor hides), documented in "Build your own look", with e2e of a custom select inside an XrList.
+  - title: "Fingertip press: a captured poke lets go 3 cm from where it went down"
+    milestone: "1.x"
+    labels: [input, needs-headset]
+    body: |
+      Found with #61. @pmndrs/pointer-events' touch pointer goes down within 3 cm of a surface and, while captured, measures the distance from the original hit point moved with the finger. A finger that goes down early (3 cm out) and pushes 1 cm through the panel is released mid-press and pressed again: a double click. The e2e helper now approaches in small steps; real fingers move faster per frame.
+      Done when: on the Quest 3, a deliberate fast poke through a button counts once; if not, keep the press while the tip is behind the panel (our own up/down from the touch pointer distance), with an e2e that pushes 2 cm through.
