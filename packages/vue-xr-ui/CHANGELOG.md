@@ -1,5 +1,43 @@
 # vue-xr-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 69ecad9: API review for 1.0, so the same name means the same thing everywhere:
+
+  - `<XrTabs>` takes `options` like `<XrSelect>` and `<XrRadioGroup>`; `:tabs` still works with a warning and goes away in 1.0. `XrTabOption` is now the object form (`{ label, value, disabled? }`), and `change` also passes the chosen option. New `disabled` prop.
+  - `<XrTooltip>` and `<XrExitButton>` take `ui`. `<XrSlider>` emits `change` only when the drag ended on a new value.
+  - `ControlPointerEvent` is exported as a type; `<XrButton>`'s `click` passes one.
+  - The Core concepts guide lists the shared prop and event conventions.
+
+- bc358c2: **Breaking:** the WebXR emulator is opt-in, from its own entry. `<XrScene>` no longer injects it by default, and `iwer`, `@iwer/devui` and `@iwer/sem` are optional peer dependencies instead of dependencies, so an app that does not use it no longer bundles our copy (devui 2 with React, the synthetic rooms). (@pmndrs/xr still depends on an older iwer of its own.)
+
+  Migrate: `npm i -D iwer @iwer/devui @iwer/sem`, then
+
+  ```ts
+  import { createXrEmulator } from "vue-xr-ui/emulator";
+  const emulator = import.meta.env.DEV
+    ? createXrEmulator({ room: "kitchen" })
+    : undefined;
+  ```
+
+  and `<XrScene :emulator="emulator">`. `:emulator="false"` can go; `true` or an options object now logs a warning and does nothing.
+
+### Patch Changes
+
+- 7291863: Accessibility:
+  - Reduced motion: `useXrReducedMotion()` (and `createXrUi({ reducedMotion })`) follows `prefers-reduced-motion`. When on, `<XrFollow>` jumps instead of gliding and buttons do not grow on hover.
+  - Contrast: both themes meet WCAG AA for every text colour on its surfaces. The dark theme's accent is a little deeper (`#3d6cf2`) so white labels reach 4.5:1, its hover no longer lightens, the light theme's hover and danger are darker. `withAccent()` picks the label colour that reads better, and derives hover and pressed shades that never read worse than the accent.
+  - A new Accessibility guide.
+- 42e7643: Children shown later with `v-if`, or added to a `v-for`, now take their place in template order instead of landing after their siblings. This also fixes the keyboard Tab order for them.
+- c640f3d: Text focus and the modal dialog stack belong to one `<XrScene>`, not to the page: with two canvases on a page, an open `<XrDialog>` in one no longer stops text fields in the other from taking focus, and an `<XrKeyboard>` types only into fields of its own scene.
+- 7457980: Keyboard focus scrolls the nearest scrolling container (an `<XrList>`, a scrolling `<XrBox>`) so the focused control is in view, and Tab no longer skips rows that are scrolled out of sight.
+- 6ecba07: The Inter font atlases ship as WebP files (`dist/fonts/*.webp`) next to small JSON metrics, instead of base64 inside 250 KB JSON chunks: a third less to download per weight, and the image decodes off the main thread. Your bundler copies them like any `new URL(…, import.meta.url)` asset.
+- 5685d61: Keyboard navigation: with the canvas focused, Tab and Shift+Tab move through the scene's controls in template order (skipping disabled and hidden ones, and staying inside an open dialog), Enter and Space press, and arrows step through tabs, radio options, select options and sliders. A focus ring in the theme's `focusRing` colour shows after keyboard use and hides on any pointer press. The canvas gets `tabindex="0"`.
+- Updated dependencies [7291863]
+  - @vue-xr-ui/tokens@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
