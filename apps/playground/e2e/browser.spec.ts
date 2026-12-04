@@ -28,4 +28,14 @@ test.describe('in the browser', () => {
     await scene.click('Reset')
     await scene.expectText('Count: 0')
   })
+
+  test('draws the main window in a handful of draw calls', async ({ scene, page }) => {
+    // uikit batches each root: its panels in one or two instanced meshes, its
+    // text in one per font weight. 9 calls today (docs: guide/performance);
+    // a jump means something stopped batching.
+    await scene.expectText('Count: 0')
+    await page.waitForFunction(() => window.__xrTest!.renderStats().calls >= 9)
+    const { calls } = await page.evaluate(() => window.__xrTest!.renderStats())
+    expect(calls).toBeLessThanOrEqual(12)
+  })
 })

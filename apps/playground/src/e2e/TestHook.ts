@@ -279,6 +279,13 @@ export default defineComponent({
         gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out)
         return [out[0]!, out[1]!, out[2]!, out[3]!]
       },
+      /** Renders now (browser mode) and returns what that one frame cost. */
+      renderStats() {
+        const renderer = tres.renderer as unknown as WebGLRenderer
+        renderer.render(tres.scene.value, tres.camera.value!)
+        const { calls, triangles } = renderer.info.render
+        return { calls, triangles, textures: renderer.info.memory.textures }
+      },
       background: (label: string) => String((targetFor(label).properties.value as { backgroundColor?: unknown }).backgroundColor ?? ''),
       /** CSS pixel position of a point on a label's component (see worldPoint) on the 2D canvas. */
       screenPoint(label: string, fx = 0.5) {

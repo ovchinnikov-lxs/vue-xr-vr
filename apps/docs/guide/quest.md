@@ -26,7 +26,8 @@ Things an emulator cannot tell you:
 
 - text is crisp and readable at the panel's distance,
 - targets are easy to poke with a fingertip, not only with a ray,
-- frame rate stays smooth (72 Hz or more) while scrolling and dragging,
+- frame rate stays smooth (72 Hz or more) while scrolling and dragging
+  (see [Performance](/guide/performance)),
 - passthrough (Enter AR) shows the room and panels stay put.
 
 ## Why text looks softer than on a monitor

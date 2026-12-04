@@ -20,6 +20,7 @@ interface XrTest {
   turnRoot(label: string, yaw: number): void
   object(name: string): { inScene: boolean; position: [number, number, number] }
   pixel(x: number, y: number): [number, number, number, number]
+  renderStats(): { calls: number; triangles: number; textures: number }
   property(label: string, key: string): unknown
   screenPoint(label: string, fx?: number): { x: number; y: number }
   setInputMode(mode: 'controller' | 'hand'): Promise<void>
