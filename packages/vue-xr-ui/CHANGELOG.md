@@ -1,5 +1,30 @@
 # vue-xr-ui
 
+## 1.0.0
+
+### Major Changes
+
+- 3a0600a: 1.0: the API is stable and follows semver from here on.
+
+  **Breaking:** `<XrTabs :tabs>`, deprecated in 0.4, is gone: use `:options`.
+
+  What 1.0 covers: every component works with the mouse, a controller ray, a hand pinch and a fingertip poke, with keyboard focus; mixed reality (passthrough, planes, anchors that persist); themes, `parts` and headless composables for your own look; an emulated Quest 3 for development and tests; docs with a live demo and an API table for every component.
+
+### Minor Changes
+
+- a11fbc6: Restyling beyond the theme:
+
+  - `parts` on every component with inner parts: raw uikit properties per named part, merged after the defaults (`<XrSlider :parts="{ track: { height: 4 }, thumb: { width: 14 } }">`). The names are listed on each component's page.
+  - Headless composables keep the behaviour (mouse, ray, pinch, poke; capture; Tab, keys and the focus ring) and leave the look to you: `useXrCheckbox`, `useXrSlider`, `useXrSelect`, plus `useXrPress` and `useXrFocusable` for anything else. They take a template ref to an `<XrBox>`, which now exposes its uikit `node`.
+  - A new guide: Build your own look.
+  - `<XrSlider>` ends a drag when its pointer is lost (tracking lost) instead of keeping the dragged value.
+
+### Patch Changes
+
+- efa6c59: On PC VR in desktop Chrome (and in the emulator) the scene no longer updates and renders twice per XR frame: `useXrFrame` callbacks run once per frame, with its `XRFrame`, and the GPU does half the work.
+- Updated dependencies [3a0600a]
+  - @vue-xr-ui/tokens@1.0.0
+
 ## 0.4.0
 
 ### Minor Changes
