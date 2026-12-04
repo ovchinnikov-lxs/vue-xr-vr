@@ -323,6 +323,14 @@ issues:
   - title: "Accessibility: focus order, labels, reduced motion, readable contrast"
     milestone: "1.0 Release"
     labels: [input]
+  - title: "Keep children in template order when they mount later (v-if, v-for)"
+    milestone: "1.0 Release"
+    labels: [component, bug]
+    body: "useUikitNode appends a nested node to its parent when it mounts (runtime/node.ts TODO), so a child shown later by `v-if` or added by `v-for` lands after its siblings: wrong visual order and wrong Tab order (#21). The playground works around it (active tab content is the last child; lists keyed by filter). Done when a child mounted later is inserted at its template position, with an e2e that toggles a middle child and checks layout and Tab order."
+  - title: "Keyboard focus scrolls the focused control into view"
+    milestone: "1.0 Release"
+    labels: [input]
+    body: "Tab reaches list items that are scrolled out of an XrList (or a scrolling XrBox) and the ring is clipped out of sight. Done when key focus on a control inside a scrolling container scrolls it into view, with an e2e that tabs through a long list."
   - title: "XR loop ticks and renders twice per frame where window rAF keeps running (PC VR, emulator)"
     milestone: "1.0 Release"
     labels: [perf, bug]
