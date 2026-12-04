@@ -5,10 +5,23 @@ import { useUikitNode } from '../runtime/node'
 import { usePress } from '../runtime/press'
 import { XrText } from './XrText'
 
-export type XrTabOption = string | { value: string; label: string; disabled?: boolean }
+/** One tab of an XrTabs. A plain string is both its label and its value. */
+export interface XrTabOption {
+  /** Text on the tab. */
+  label: string
+  /** Written to `v-model` when chosen; unique within the options. */
+  value: string
+  /** Shown greyed out; cannot be chosen. */
+  disabled?: boolean
+}
+
+const normalize = (option: string | XrTabOption): XrTabOption =>
+  typeof option === 'string' ? { label: option, value: option } : option
+
+let warnedTabs = false
 
 /**
- * A row of tabs (a segmented control): `<XrTabs v-model="tab" :tabs="['Controls', 'List']" />`.
+ * A row of tabs (a segmented control): `<XrTabs v-model="tab" :options="['Controls', 'List']" />`.
  *
  * It only switches the value; show the matching content yourself
  * (`<XrBox v-if="tab === 'List'">`). Each tab is a full-size target.
@@ -20,7 +33,11 @@ export const XrTabs = defineComponent({
     /** The active tab's value (`v-model`). */
     modelValue: String,
     /** The tabs: strings, or `{ label, value, disabled? }`. */
-    tabs: { type: Array as PropType<XrTabOption[]>, required: true },
+    options: { type: Array as PropType<ReadonlyArray<string | XrTabOption>>, default: () => [] },
+    /** @deprecated Since 0.4: use `options`. Removed in 1.0. */
+    tabs: Array as PropType<ReadonlyArray<string | XrTabOption>>,
+    /** Greys out every tab; none can be chosen. */
+    disabled: Boolean,
     /** Stretch to the parent's width, tabs sharing it equally. */
     block: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
@@ -29,8 +46,8 @@ export const XrTabs = defineComponent({
   emits: {
     /** A tab was chosen (`v-model`). */
     'update:modelValue': (_value: string) => true,
-    /** A tab other than the active one was chosen. */
-    change: (_value: string) => true,
+    /** A tab other than the active one was chosen: its value and option. */
+    change: (_value: string, _option: XrTabOption) => true,
   },
   setup(props, { emit }) {
     const theme = useXrTheme()
@@ -51,22 +68,28 @@ export const XrTabs = defineComponent({
         }
       },
     )
-    const select = (value: string) => {
-      if (value === props.modelValue) return
-      emit('update:modelValue', value)
-      emit('change', value)
+    const select = (option: XrTabOption) => {
+      if (option.value === props.modelValue) return
+      emit('update:modelValue', option.value)
+      emit('change', option.value, option)
+    }
+    const options = () => {
+      if (props.tabs && !warnedTabs) {
+        warnedTabs = true
+        console.warn('[vue-xr-ui] <XrTabs :tabs> is now :options (since 0.4); :tabs goes away in 1.0.')
+      }
+      return (props.tabs && props.options.length === 0 ? props.tabs : props.options).map(normalize)
     }
     return () =>
       render(
-        props.tabs.map((tab) => {
-          const option = typeof tab === 'string' ? { value: tab, label: tab } : tab
+        options().map((option) => {
           return h(XrTab, {
             key: option.value,
             label: option.label,
             selected: option.value === props.modelValue,
-            disabled: !!option.disabled,
+            disabled: props.disabled || !!option.disabled,
             grow: props.block,
-            onSelect: () => select(option.value),
+            onSelect: () => select(option),
           })
         }),
       )
@@ -98,7 +121,7 @@ const XrTab = defineComponent({
           justifyContent: 'center',
           borderRadius: t.radius.full,
           ...(props.grow ? { flexGrow: 1, flexBasis: 0 } : {}),
-          backgroundColor: props.selected ? c.primary : 'rgba(0,0,0,0)',
+          backgroundColor: props.selected ? (props.disabled ? c.disabled : c.primary) : 'rgba(0,0,0,0)',
           color: props.disabled ? c.onDisabled : props.selected ? c.onPrimary : c.text,
           cursor: props.disabled ? 'not-allowed' : 'pointer',
           ...(props.disabled || props.selected

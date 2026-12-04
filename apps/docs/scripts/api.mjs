@@ -53,8 +53,10 @@ for (const file of readdirSync(componentsDir).filter((f) => f.endsWith('.ts'))) 
   if (props.length) {
     lines.push('| Prop | Type | Default | Description |', '| --- | --- | --- | --- |')
     for (const p of props) {
-      if (!p.description) undocumented.push(`${name} prop ${p.name}`)
-      lines.push(`| \`${p.name}\`${p.required ? ' *' : ''} | ${code(typeOf(p.type))} | ${code(p.default)} | ${cell(p.description)} |`)
+      const deprecated = p.tags?.find((t) => t.name === 'deprecated')
+      const description = deprecated ? `**Deprecated.** ${deprecated.text ?? ''}`.trim() : p.description
+      if (!description) undocumented.push(`${name} prop ${p.name}`)
+      lines.push(`| \`${p.name}\`${p.required ? ' *' : ''} | ${code(typeOf(p.type))} | ${code(p.default)} | ${cell(description)} |`)
     }
   } else lines.push('None.')
   if (meta.events.length) {

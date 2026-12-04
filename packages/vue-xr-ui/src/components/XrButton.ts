@@ -2,7 +2,7 @@ import { defineComponent, h, type PropType } from 'vue'
 import { Container } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { slotText, useUikitNode } from '../runtime/node'
-import { usePress } from '../runtime/press'
+import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { XrIcon, type XrIconSource } from './XrIcon'
 import { XrText } from './XrText'
 
@@ -43,7 +43,7 @@ export const XrButton = defineComponent({
   },
   emits: {
     /** Pressed and released on it, with any input. */
-    click: (_event: unknown) => true,
+    click: (_event: ControlPointerEvent) => true,
   },
   setup(props, { slots, emit }) {
     const theme = useXrTheme()

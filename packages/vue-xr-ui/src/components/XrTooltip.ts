@@ -24,6 +24,8 @@ export const XrTooltip = defineComponent({
     delay: { type: Number, default: 400 },
     /** Never show it (and hide it if shown). */
     disabled: Boolean,
+    /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
+    ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
   },
   setup(props, { slots }) {
     const theme = useXrTheme()
@@ -55,6 +57,7 @@ export const XrTooltip = defineComponent({
             visible.value = false
           }
         },
+        ...props.ui,
       }),
     )
     watch(

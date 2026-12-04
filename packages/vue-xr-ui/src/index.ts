@@ -41,6 +41,7 @@ export { useXrPlanes } from './composables/useXrPlanes'
 export { useXrAnchor } from './composables/useXrAnchor'
 
 export type { XrController, XrMode, FrameCallback } from './runtime/context'
+export type { ControlPointerEvent } from './runtime/press'
 export type { XrPlane, XrSnapTarget } from './runtime/planes'
 export type { XrAnchorHandle } from './runtime/anchors'
 export type { EmulatorOptions, EmulatedDevice, EmulatedRoom, XrEmulator } from './runtime/emulator'

@@ -24,6 +24,8 @@ export const XrExitButton = defineComponent({
     size: { type: String as PropType<XrButtonSize>, default: 'sm' },
     /** Stretch to the parent's width. */
     block: Boolean,
+    /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
+    ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
   },
   emits: {
     /** Pressed: the session is ending. */
@@ -38,7 +40,7 @@ export const XrExitButton = defineComponent({
     }
     return () =>
       xr.isPresenting.value
-        ? h(XrButton, { ...attrs, variant: props.variant, size: props.size, block: props.block, label: label.value, onClick })
+        ? h(XrButton, { ...attrs, variant: props.variant, size: props.size, block: props.block, ui: props.ui, label: label.value, onClick })
         : null
   },
 })

@@ -7,7 +7,7 @@ Segmented tabs that switch a value. Show the matching content with `v-if`.
 ## Usage
 
 ```vue
-<XrTabs v-model="tab" :tabs="['Controls', 'List', 'Theme']" block />
+<XrTabs v-model="tab" :options="['Controls', 'List', 'Theme']" block />
 <XrBox v-if="tab === 'Controls'">…</XrBox>
 ```
 

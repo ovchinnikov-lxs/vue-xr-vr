@@ -71,9 +71,11 @@ export const XrSlider = defineComponent({
       live.value = next
       emit('update:modelValue', next)
     }
+    let startValue = props.modelValue
     const press = usePress({
       disabled: () => props.disabled,
       onDown: (event) => {
+        startValue = props.modelValue
         dragging.value = true
         setFrom(event)
       },
@@ -84,7 +86,7 @@ export const XrSlider = defineComponent({
         dragging.value = false
         const value = live.value
         live.value = undefined
-        if (value != null && !props.disabled) emit('change', value)
+        if (value != null && value !== startValue && !props.disabled) emit('change', value)
       },
     })
 

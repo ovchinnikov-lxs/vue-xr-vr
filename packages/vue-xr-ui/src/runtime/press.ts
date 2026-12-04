@@ -2,11 +2,17 @@ import { Matrix4, Plane, Ray, Vector3 } from 'three'
 
 /** The parts of a @pmndrs/pointer-events event that controls use. */
 export interface ControlPointerEvent {
+  /** Which pointer: a mouse, a controller ray, a fingertip... Stable while it is down. */
   pointerId?: number
+  /** Where it hit, in world space (metres). */
   point?: Vector3
+  /** The hit point projected onto the hit face. */
   pointOnFace?: Vector3
+  /** Where the pointer itself is (the controller or fingertip), in world space. */
   pointerPosition?: Vector3
+  /** How the pointer hit: `ray` (controller or hand ray), `sphere` (fingertip poke or grab), `screen-ray` (mouse or touch screen) or `lines`. */
   details?: { type?: string }
+  /** The object it hit. */
   object?: { setPointerCapture?(id: number): void }
 }
 

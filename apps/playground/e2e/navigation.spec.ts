@@ -18,6 +18,17 @@ test.describe('tabs, list and tooltip in the browser', () => {
     await scene.expectText('Count: 1')
   })
 
+  test('change passes the chosen option; a disabled tab cannot be chosen', async ({ scene, page }) => {
+    await scene.click('Theme')
+    await scene.click('Light')
+    await scene.expectText('Mode changed to Light')
+    await scene.click('Auto')
+    await page.waitForTimeout(300)
+    expect(await scene.texts()).not.toContain('Mode changed to Auto')
+    await scene.click('Dark')
+    await scene.expectText('Mode changed to Dark')
+  })
+
   test('clicking a list item selects it; the wheel scrolls', async ({ scene, page }) => {
     await scene.click('List')
     await scene.click('Track 2')
@@ -47,6 +58,15 @@ test.describe('tabs, list and tooltip in the emulated Quest 3', () => {
     await scene.emulatorReady()
     await page.getByRole('button', { name: 'Enter VR' }).click()
     await expect.poll(() => scene.state()).toMatchObject({ presenting: true })
+  })
+
+  test('a ray chooses a tab but not a disabled one', async ({ scene, page }) => {
+    await scene.rayClick('right', 'Theme')
+    await scene.rayClick('right', 'Auto')
+    await page.waitForTimeout(300)
+    expect(await scene.texts()).not.toContain('Mode changed to Auto')
+    await scene.rayClick('right', 'Light')
+    await scene.expectText('Mode changed to Light')
   })
 
   test('a ray drag scrolls the list without selecting; a tap selects', async ({ scene }) => {

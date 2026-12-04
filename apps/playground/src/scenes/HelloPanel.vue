@@ -74,6 +74,9 @@ const status = computed(() => (xr.isPresenting.value ? `In session: ${xr.mode.va
 
 // The app-wide theme is built from two choices: light or dark, and one accent colour.
 const mode = ref<'Dark' | 'Light'>('Dark')
+// 'Auto' is disabled: e2e checks that a disabled tab cannot be chosen.
+const modes = ['Dark', 'Light', { label: 'Auto', value: 'Auto', disabled: true }]
+const modeChanged = ref('')
 const accents = ['#4f7cff', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7']
 const accent = ref(accents[0]!)
 watchEffect(() => {
@@ -161,7 +164,7 @@ useXrFrame((delta) => {
       Point a controller ray, pinch, or poke the buttons with your finger. Same click event for every input. Drag the bar below to move the window.
     </XrText>
 
-    <XrTabs v-model="tab" :tabs="['Controls', 'List', 'Form', 'Type', 'Theme']" block />
+    <XrTabs v-model="tab" :options="['Controls', 'List', 'Form', 'Type', 'Theme']" block />
 
     <!-- The active tab's content is the window's last child (see node.ts on v-if order). -->
     <XrBox v-if="tab === 'Controls'" :gap="4">
@@ -275,7 +278,7 @@ useXrFrame((delta) => {
       <XrText v-if="xr.systemKeyboard.value" name="keyboard-log" variant="caption" muted>
         Keyboard events: {{ keyboardLog.join(' → ') || 'none yet' }}
       </XrText>
-      <XrTabs v-if="!xr.systemKeyboard.value" v-model="languageTab" name="languages" :tabs="languages.map((l) => l.toUpperCase())" block />
+      <XrTabs v-if="!xr.systemKeyboard.value" v-model="languageTab" name="languages" :options="languages.map((l) => l.toUpperCase())" block />
       <XrPanel variant="sunken" :padding="4" :gap="2">
         <XrText v-if="sent.length === 0" muted>Nothing sent yet</XrText>
         <XrText v-for="(text, i) in sent" :key="i + text" name="sent">{{ text }}</XrText>
@@ -285,8 +288,9 @@ useXrFrame((delta) => {
     <XrBox v-else :gap="4">
       <XrBox direction="row" align="center" justify="space-between">
         <XrText variant="label">Mode</XrText>
-        <XrTabs v-model="mode" :tabs="['Dark', 'Light']" />
+        <XrTabs v-model="mode" :options="modes" @change="(_, option) => (modeChanged = option.label)" />
       </XrBox>
+      <XrText v-if="modeChanged" muted>Mode changed to {{ modeChanged }}</XrText>
       <XrBox direction="row" align="center" justify="space-between">
         <XrText variant="label">Accent</XrText>
         <XrBox direction="row" :gap="2">
