@@ -166,7 +166,6 @@ useXrFrame((delta) => {
 
     <XrTabs v-model="tab" :options="['Controls', 'List', 'Form', 'Type', 'Theme']" block />
 
-    <!-- The active tab's content is the window's last child (see node.ts on v-if order). -->
     <XrBox v-if="tab === 'Controls'" :gap="4">
       <XrPanel variant="sunken" direction="row" align="center" justify="space-between" :padding="4">
         <XrText variant="title">Count: {{ count }}</XrText>
@@ -183,6 +182,8 @@ useXrFrame((delta) => {
 
       <XrPanel variant="sunken" :padding="4" :gap="2">
         <XrToggle v-model="sound">Sound</XrToggle>
+        <!-- Mounts between its siblings when sound goes off: e2e checks it lands here, not last. -->
+        <XrText v-if="!sound" name="muted-hint" variant="caption" muted>Sound is off</XrText>
         <XrBox direction="row" align="center" :gap="4">
           <XrSlider v-model="volume" name="volume" :disabled="!sound" :ui="{ flexGrow: 1 }" />
           <XrText variant="label">{{ sound ? `Volume: ${volume}` : 'Muted' }}</XrText>

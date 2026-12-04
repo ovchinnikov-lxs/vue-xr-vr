@@ -5,6 +5,19 @@ import { expect, test } from './fixtures'
 // starting at 40.
 
 test.describe('toggle and slider in the browser', () => {
+  test('a child shown later by v-if takes its template place, not the last one', async ({ scene }) => {
+    await scene.click('Sound')
+    await scene.expectText('Sound is off')
+    const toggle = (await scene.screenPoint('Sound')).y
+    const hint = (await scene.screenPoint('#muted-hint')).y
+    const slider = (await scene.screenPoint('#volume')).y
+    // Screen y grows downwards: toggle, then the hint, then the slider row.
+    expect(hint).toBeGreaterThan(toggle)
+    expect(slider).toBeGreaterThan(hint)
+    await scene.click('Sound')
+    await expect.poll(() => scene.isShown('#muted-hint')).toBe(false)
+  })
+
   test('mouse click flips the toggle, and the slider follows it', async ({ scene }) => {
     await scene.click('Sound')
     await scene.expectText('Muted')

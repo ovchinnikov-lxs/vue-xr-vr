@@ -143,6 +143,9 @@ Re-run only the failing spec while fixing.
   pointerup of a captured press instead.
 - The pmndrs store builds input elements only for sources arriving after the
   origin is set; XrScene re-announces input sources when the origin changes.
+- uikit lays flex children out in `parent.children` order. A child mounted
+  later (`v-if`, `v-for`) is appended, so node.ts re-sorts that array into
+  template order (walking the owner's vnode tree) and requests a layout.
 - uikit's bundled fonts are Latin only: we ship Inter with Cyrillic
   (src/fonts, built by scripts/build-fonts.mjs).
 - uikit `zIndex` also moves hit tests: every step subtracts 1 cm from the

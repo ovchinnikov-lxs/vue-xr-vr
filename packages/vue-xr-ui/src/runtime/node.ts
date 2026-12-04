@@ -1,6 +1,6 @@
-import { Comment, Fragment, Text, h, inject, markRaw, onBeforeUnmount, provide, useAttrs, watch, type Slots, type VNode, type VNodeChild } from 'vue'
+import { Comment, Fragment, Text, getCurrentInstance, h, inject, isVNode, markRaw, onBeforeUnmount, onMounted, onUpdated, provide, useAttrs, watch, type ComponentInternalInstance, type Slots, type VNode, type VNodeChild } from 'vue'
 import { Container, type Component as UikitComponent } from '@pmndrs/uikit'
-import { DoubleSide, MeshBasicMaterial } from 'three'
+import { DoubleSide, MeshBasicMaterial, type Object3D } from 'three'
 import { FRAME_HUB, PRESS_HUB, UIKIT_PARENT } from './context'
 import { defaultFontFamilies } from './fonts'
 
@@ -56,6 +56,50 @@ export const ROOT_DEFAULTS: Properties = {
  * Components using this must set `inheritAttrs: false`; `render` forwards
  * attrs to the root primitive itself.
  */
+/** The uikit node each Vue component instance owns, to find children in template order. */
+const instanceNodes = new WeakMap<ComponentInternalInstance, UikitComponent>()
+/** Per uikit node with a Vue owner: re-sorts its children into template order. */
+const reorderers = new WeakMap<UikitComponent, () => void>()
+
+/**
+ * The direct uikit children of `parent`, in the order their components
+ * appear in the rendered vnode tree under `vnode`. Stops at components that
+ * own a node (their children are theirs); goes through any other component.
+ */
+function collectChildren(vnode: VNode, parent: UikitComponent, out: UikitComponent[]) {
+  const instance = vnode.component
+  if (instance) {
+    const node = instanceNodes.get(instance)
+    if (node) {
+      if (node.parent === parent) out.push(node)
+      return
+    }
+    if (instance.subTree) collectChildren(instance.subTree, parent, out)
+    return
+  }
+  if (Array.isArray(vnode.children)) for (const child of vnode.children) if (isVNode(child)) collectChildren(child, parent, out)
+}
+
+/**
+ * Children are appended as they mount: in template order on first mount,
+ * but a child shown later (`v-if`, a new `v-for` item) lands last. Put the
+ * component children back in template order. uikit sorts its flex children
+ * by `parent.children` when it lays out, so reorder that array in place and
+ * ask for a layout; anatomy nodes (a slider's track, a focus ring) keep
+ * their slots.
+ */
+function reorderChildren(parent: UikitComponent, owner: ComponentInternalInstance) {
+  const wanted: UikitComponent[] = []
+  collectChildren(owner.subTree, parent, wanted)
+  if (wanted.length < 2) return
+  const set = new Set<Object3D>(wanted)
+  const slots: number[] = []
+  parent.children.forEach((child, i) => set.has(child) && slots.push(i))
+  if (slots.length !== wanted.length || slots.every((slot, i) => parent.children[slot] === wanted[i])) return
+  slots.forEach((slot, i) => (parent.children[slot] = wanted[i]!))
+  parent.root.peek()?.requestCalculateLayout?.()
+}
+
 export function useUikitNode<T extends UikitComponent>(
   create: (initial: Properties) => T,
   properties: (ctx: { isRoot: boolean }) => Properties,
@@ -75,6 +119,16 @@ export function useUikitNode<T extends UikitComponent>(
 
   provide(UIKIT_PARENT, node)
 
+  const instance = getCurrentInstance()
+  if (instance) {
+    instanceNodes.set(instance, node)
+    const reorder = () => reorderChildren(node, instance)
+    onMounted(() => reorderers.set(node, reorder))
+    // Its own template changed (a v-if or v-for in it or in a slot it renders).
+    onUpdated(reorder)
+    onBeforeUnmount(() => reorderers.delete(node))
+  }
+
   if (isRoot) {
     const hub = inject(FRAME_HUB, undefined)
     if (!hub) throw new Error('[vue-xr-ui] vue-xr-ui components must be placed inside <XrScene>.')
@@ -83,8 +137,11 @@ export function useUikitNode<T extends UikitComponent>(
     if (presses) onBeforeUnmount(presses.addRoot(node))
   } else {
     // Setup runs in template order, so siblings are added in the right order
-    // on first mount. TODO: keep order for children inserted later (v-if, v-for).
+    // on first mount. A child mounted later is appended; once mounted, it
+    // asks the parent to put it in its template place (for a v-if inside a
+    // component of its own, which does not update the parent).
     parent.add(node)
+    onMounted(() => reorderers.get(parent)?.())
   }
 
   onBeforeUnmount(() => node.dispose())
