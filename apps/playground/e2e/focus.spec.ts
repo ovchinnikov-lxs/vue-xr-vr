@@ -96,6 +96,20 @@ test.describe('keyboard navigation', () => {
     await expect.poll(async () => (await scene.texts()).join('|')).not.toBe(first.join('|'))
   })
 
+  test('Tab scrolls a list to the focused item', async ({ scene, page }) => {
+    await scene.click('List')
+    await focusCanvas(page)
+    expect(Math.abs(await scene.inViewAt('Track 10', '#tracks'))).toBeGreaterThan(0.5)
+    await tabTo(page, scene, 'Track 10')
+    await expect.poll(async () => Math.abs(await scene.inViewAt('Track 10', '#tracks'))).toBeLessThan(0.5)
+    await tabTo(page, scene, 'Track 12')
+    await expect.poll(async () => Math.abs(await scene.inViewAt('Track 12', '#tracks'))).toBeLessThan(0.5)
+    // And back up.
+    for (let i = 0; i < 11; i++) await page.keyboard.press('Shift+Tab')
+    expect(await scene.keyFocus()).toBe('Track 1')
+    await expect.poll(async () => Math.abs(await scene.inViewAt('Track 1', '#tracks'))).toBeLessThan(0.5)
+  })
+
   test('Tab stays inside an open dialog', async ({ scene, page }) => {
     await scene.click('Type')
     await focusCanvas(page)

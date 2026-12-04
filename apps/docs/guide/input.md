@@ -30,7 +30,7 @@ scene, or Tab to it from the page. Then:
 
 | Key | Does |
 | --- | --- |
-| Tab, Shift+Tab | Next / previous control, in template order. Disabled and hidden controls are skipped; while a dialog is open, Tab goes round its own controls only. Each radio option is a stop of its own. |
+| Tab, Shift+Tab | Next / previous control, in template order; a list scrolls to show it. Disabled and hidden controls are skipped; while a dialog is open, Tab goes round its own controls only. Each radio option is a stop of its own. |
 | Enter, Space | Press the focused control (a button's `click`, a checkbox toggles, a select opens). |
 | ← → | Previous / next tab or radio option (it is chosen, and focus follows); a slider steps. |
 | ↑ ↓ | Previous / next option of a select or radio group; a slider steps. |

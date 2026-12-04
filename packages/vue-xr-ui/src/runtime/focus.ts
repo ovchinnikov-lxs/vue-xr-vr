@@ -51,16 +51,71 @@ export interface KeyFocus {
 
 export const KEY_FOCUS: InjectionKey<KeyFocus> = Symbol('vue-xr-ui:key-focus')
 
+type Signal<T> = { value: T; peek(): T }
+interface Laid {
+  parent: Object3D | null
+  size?: Signal<[number, number] | undefined>
+  relativeCenter?: Signal<[number, number] | undefined>
+  borderInset?: Signal<[number, number, number, number] | undefined>
+  maxScrollPosition?: Signal<[number?, number?]>
+  scrollPosition?: Signal<[number, number]>
+  properties?: Signal<{ overflow?: string }>
+}
+
+/** Space (dmm) left between a control scrolled into view and the container's edge. */
+const SCROLL_MARGIN = 4
+
 /**
- * Laid out and shown. uikit keeps `isVisible` per component (false under
- * `display: none`, a closed dialog, a hidden tab); its containers' own
+ * Scrolls the nearest scrolling container (an XrList, a scrolling XrBox) so
+ * `node` is inside it, as a browser does for a focused element. Works on
+ * uikit's layout: each component's `relativeCenter` and `size` (dmm).
+ */
+export function scrollIntoView(node: Object3D) {
+  let top = 0
+  let left = 0
+  let o = node as unknown as Laid
+  const size = o.size?.peek()
+  if (!size) return
+  for (let parent = o.parent as unknown as Laid | null; parent?.size; o = parent, parent = parent.parent as unknown as Laid | null) {
+    const own = o.size?.peek()
+    const center = o.relativeCenter?.peek()
+    const outer = parent.size.peek()
+    if (!own || !center || !outer) return
+    // relativeCenter is from the parent's centre, y up; turn it into the offset of the top-left corner.
+    top += outer[1] / 2 - own[1] / 2 - center[1]
+    left += center[0] + outer[0] / 2 - own[0] / 2
+    if (parent.properties?.peek().overflow !== 'scroll' || !parent.scrollPosition) continue
+    const [scrollX, scrollY] = parent.scrollPosition.peek()
+    const [maxX, maxY] = parent.maxScrollPosition?.peek() ?? []
+    const [bTop, bRight, bBottom, bLeft] = parent.borderInset?.peek() ?? [0, 0, 0, 0]
+    const viewH = outer[1] - bTop - bBottom
+    const viewW = outer[0] - bLeft - bRight
+    const fit = (start: number, length: number, view: number, scroll: number, max: number | undefined) => {
+      if (max == null) return scroll
+      let next = scroll
+      if (start - SCROLL_MARGIN < scroll) next = start - SCROLL_MARGIN
+      else if (start + length + SCROLL_MARGIN > scroll + view) next = start + length + SCROLL_MARGIN - view
+      return Math.min(max, Math.max(0, next))
+    }
+    const y = fit(top - bTop, size[1], viewH, scrollY, maxY)
+    const x = fit(left - bLeft, size[0], viewW, scrollX, maxX)
+    if (x !== scrollX || y !== scrollY) parent.scrollPosition.value = [x, y]
+    return
+  }
+}
+
+/**
+ * Laid out and shown. uikit keeps `displayed` per component (false under
+ * `display: none`: a closed dialog, a hidden tab); its containers' own
  * three.js `visible` says nothing, as their panels draw in the root's
- * instanced mesh. Other objects (a root's parent group) count by `visible`.
+ * instanced mesh. Not uikit's `isVisible`: that is also false for a row
+ * scrolled out of its list, which Tab must still reach (and scroll to).
+ * Other objects (a root's parent group) count by `visible`.
  */
 const isShown = (node: Object3D) => {
   for (let o: Object3D | null = node; o; o = o.parent) {
-    const uikit = (o as { isVisible?: { value: boolean } }).isVisible
-    if (uikit ? uikit.value === false : !o.visible) return false
+    const uikit = o as { displayed?: { value: boolean }; properties?: { value: { visibility?: string } } }
+    if (uikit.displayed ? !uikit.displayed.value || uikit.properties?.value.visibility === 'hidden' : !o.visible) return false
   }
   return true
 }
@@ -117,6 +172,7 @@ export function createKeyFocus(scene: Object3D, scope: FocusScope, focusHome: ()
         next = (next + list.length) % list.length
       }
       set(list[next]!)
+      scrollIntoView(list[next]!.node)
       visible.value = true
       return true
     },

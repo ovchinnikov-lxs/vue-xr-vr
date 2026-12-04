@@ -285,7 +285,7 @@ export default defineComponent({
         tres.scene.value.traverse((o: Object3D) => {
           if (found != null || o.name !== 'focus-ring' || !(o instanceof UikitComponent)) return
           for (let p: Object3D | null = o; p; p = p.parent) {
-            if ((p as { isVisible?: { value: boolean } }).isVisible?.value === false) return
+            if ((p as { displayed?: { value: boolean } }).displayed?.value === false) return
           }
           const control = o.parent as Object3D
           if (control.name) return void (found = `#${control.name}`)
