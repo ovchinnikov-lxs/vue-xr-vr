@@ -8,10 +8,24 @@ import type { Page } from '@playwright/test'
 /** Presses Tab until the ring is on `label` (at most `max` times). */
 async function tabTo(page: Page, scene: Scene, label: string, max = 30) {
   for (let i = 0; i < max; i++) {
-    await page.keyboard.press('Tab')
+    await tab(page, scene)
     if ((await scene.keyFocus()) === label) return
   }
   throw new Error(`Tab never reached ${label} (last: ${await scene.keyFocus()})`)
+}
+
+/**
+ * Presses a key that moves focus, and waits for the ring to move: on a slow
+ * renderer (CI) reading it at once can see the old state, and the next
+ * press would skip a control.
+ */
+async function tab(page: Page, scene: Scene, key = 'Tab') {
+  const before = await scene.keyFocus()
+  await page.keyboard.press(key)
+  await expect
+    .poll(() => scene.keyFocus(), { timeout: 2000 })
+    .not.toBe(before)
+    .catch(() => {})
 }
 
 /** Gives the canvas keyboard focus without pressing a control (a click on empty space). */
@@ -24,7 +38,7 @@ test.describe('keyboard navigation', () => {
     await scene.expectText('Count: 0')
     await focusCanvas(page)
     expect(await scene.keyFocus()).toBeNull()
-    await page.keyboard.press('Tab')
+    await tab(page, scene)
     expect(await scene.keyFocus()).toBe('Controls')
     await tabTo(page, scene, 'Increment')
     await page.keyboard.press('Enter')
@@ -32,9 +46,9 @@ test.describe('keyboard navigation', () => {
     await page.keyboard.press('Space')
     await scene.expectText('Count: 2')
     // Reset is enabled now and comes next; Shift+Tab goes back.
-    await page.keyboard.press('Tab')
+    await tab(page, scene)
     expect(await scene.keyFocus()).toBe('Reset')
-    await page.keyboard.press('Shift+Tab')
+    await tab(page, scene, 'Shift+Tab')
     expect(await scene.keyFocus()).toBe('Increment')
   })
 
@@ -43,7 +57,7 @@ test.describe('keyboard navigation', () => {
     await focusCanvas(page)
     await tabTo(page, scene, 'Increment')
     // Reset is disabled at 0: Tab goes straight to Mode.
-    await page.keyboard.press('Tab')
+    await tab(page, scene)
     expect(await scene.keyFocus()).toBe('Mode')
   })
 
@@ -52,16 +66,16 @@ test.describe('keyboard navigation', () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('ArrowRight')
     await scene.expectText('Pick a track')
-    expect(await scene.keyFocus()).toBe('List')
+    await expect.poll(() => scene.keyFocus()).toBe('List')
     await page.keyboard.press('ArrowLeft')
     await expect.poll(() => scene.isShown('Count: 0')).toBe(true)
-    expect(await scene.keyFocus()).toBe('Controls')
+    await expect.poll(() => scene.keyFocus()).toBe('Controls')
 
     await scene.click('Increment')
     await scene.expectText('Count: 1')
     expect(await scene.keyFocus()).toBeNull()
     // Tab goes on from the pressed control, as in the DOM.
-    await page.keyboard.press('Tab')
+    await tab(page, scene)
     expect(await scene.keyFocus()).toBe('Reset')
   })
 
@@ -72,7 +86,7 @@ test.describe('keyboard navigation', () => {
     await page.keyboard.press('Tab')
     // The field shows focus itself (no ring) and has the DOM focus.
     await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('INPUT')
-    await page.keyboard.press('Shift+Tab')
+    await tab(page, scene, 'Shift+Tab')
     expect(await scene.keyFocus()).toBe('#clear')
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('CANVAS')
   })
@@ -105,7 +119,7 @@ test.describe('keyboard navigation', () => {
     await tabTo(page, scene, 'Track 12')
     await expect.poll(async () => Math.abs(await scene.inViewAt('Track 12', '#tracks'))).toBeLessThan(0.5)
     // And back up.
-    for (let i = 0; i < 11; i++) await page.keyboard.press('Shift+Tab')
+    for (let i = 0; i < 11; i++) await tab(page, scene, 'Shift+Tab')
     expect(await scene.keyFocus()).toBe('Track 1')
     await expect.poll(async () => Math.abs(await scene.inViewAt('Track 1', '#tracks'))).toBeLessThan(0.5)
   })
@@ -118,7 +132,7 @@ test.describe('keyboard navigation', () => {
     await expect.poll(() => scene.isShown('#clear-dialog')).toBe(true)
     const seen = new Set<string | null>()
     for (let i = 0; i < 8; i++) {
-      await page.keyboard.press('Tab')
+      await tab(page, scene)
       seen.add(await scene.keyFocus())
     }
     // The dialog's own buttons (the note field shows focus itself: null), never the window behind.
@@ -129,7 +143,7 @@ test.describe('keyboard navigation', () => {
     expect(await page.evaluate(() => document.activeElement?.tagName)).toMatch(/CANVAS|INPUT/)
 
     // Enter on Cancel closes it; Enter again must not press the hidden button, nor #clear behind.
-    for (let i = 0; i < 8 && (await scene.keyFocus()) !== '#clear-cancel'; i++) await page.keyboard.press('Tab')
+    for (let i = 0; i < 8 && (await scene.keyFocus()) !== '#clear-cancel'; i++) await tab(page, scene)
     await page.keyboard.press('Enter')
     await expect.poll(() => scene.isShown('#clear-dialog')).toBe(false)
     await page.keyboard.press('Enter')
