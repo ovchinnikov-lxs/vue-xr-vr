@@ -89,7 +89,11 @@ export default defineComponent({
       handInput.quaternion.set(0, 0, 0, 1)
       const start = near.clone().add(new Vector3(0, 0, 0.3))
       handInput.position.set(start.x, start.y, start.z)
-      // Joint poses reach the scene a frame or two later; wait until the tip settles.
+      // Joint poses reach the scene a frame or two later (the device applies
+      // the move on its next frame, the joint objects follow the frame after),
+      // so the tip has not moved yet one frame on: wait those out first, then
+      // until it settles.
+      await frames(3)
       let tip = fingertipWorld(hand)
       for (let i = 0; i < 10; i++) {
         await frames(1)
@@ -158,7 +162,11 @@ export default defineComponent({
     const waiters: Array<{ left: number; resolve: () => void }> = []
     const frameTimes: number[] = []
     let lastFrame: XRFrame | undefined
+    // Ticks during a session that came without an XRFrame: none, since
+    // the loop runs once per XR frame (#61).
+    let framelessTicks = 0
     useXrFrame((delta, frame) => {
+      if (!frame && xr.session.value) framelessTicks++
       lastFrame = frame
       frameTimes.push(delta)
       if (frameTimes.length > 30) frameTimes.shift()
@@ -298,6 +306,10 @@ export default defineComponent({
         })
         return found
       },
+      /** Loop ticks during a session that had no XRFrame (should stay 0). */
+      framelessTicks: () => framelessTicks,
+      /** Resolves after `n` frames (XR frames in a session). */
+      frames: (n: number) => frames(n),
       /** Renders now (browser mode) and returns what that one frame cost. */
       renderStats() {
         const renderer = tres.renderer as unknown as WebGLRenderer
@@ -364,15 +376,24 @@ export default defineComponent({
         const component = targetFor(label)
         const tipOffset = await measureFingertip(hand, worldPoint(component, fromFx))
         const steps: Array<[number, number]> = [
-          ...[0.05, 0.03, 0.01, 0].map((d): [number, number] => [fromFx, d]),
+          // The touch pointer goes down within 3 cm of the surface and, while
+          // captured, lets go once the tip is 3 cm from where it went down,
+          // either way: approach in steps small enough that the press starts
+          // near the surface, so pushing 5 mm in does not release it.
+          ...[0.05, 0.035, 0.02, 0.01, 0].map((d): [number, number] => [fromFx, d]),
           ...Array.from({ length: 8 }, (_, i): [number, number] => [fromFx + ((toFx - fromFx) * (i + 1)) / 8, -0.005]),
-          ...[0, 0.02, 0.05].map((d): [number, number] => [toFx, d]),
+          // Captured, the press lasts while the tip stays within 3 cm of
+          // where it went down (about 2 cm out): pull back well past that.
+          ...[0, 0.02, 0.05, 0.08].map((d): [number, number] => [toFx, d]),
         ]
         for (const [fx, depth] of steps) {
           const p = worldPoint(component, fx).sub(tipOffset).add(new Vector3(0, 0, depth))
           handInput.position.set(p.x, p.y, p.z)
           await frames(1)
         }
+        // The pointer sees the hand a frame or two late: let the pull-back
+        // reach it (the release) before anything moves the hand again.
+        await frames(3)
       },
       /** Pinches a hand for one frame: the hand's equivalent of a trigger click. */
       async pinch(hand: 'left' | 'right') {

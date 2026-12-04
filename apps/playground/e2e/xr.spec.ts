@@ -39,6 +39,14 @@ test.describe('in the emulated Quest 3', () => {
     expect((await scene.renderState()).clearAlpha).toBe(1)
   })
 
+  test('the loop runs once per XR frame', async ({ scene, page }) => {
+    await page.getByRole('button', { name: 'Enter VR' }).click()
+    await expect.poll(() => scene.state()).toMatchObject({ presenting: true })
+    // Window rAF keeps running here (as on desktop PC VR): it must not tick the scene again.
+    await page.evaluate(() => window.__xrTest!.frames(30))
+    expect(await page.evaluate(() => window.__xrTest!.framelessTicks())).toBe(0)
+  })
+
   test('controller ray + trigger clicks a button', async ({ scene, page }) => {
     await page.getByRole('button', { name: 'Enter VR' }).click()
     await expect.poll(() => scene.state()).toMatchObject({ presenting: true })

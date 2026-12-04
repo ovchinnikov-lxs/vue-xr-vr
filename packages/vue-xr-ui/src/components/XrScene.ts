@@ -214,22 +214,29 @@ export const XrScene = defineComponent({
       if (!presenting) tick(delta * 1000, undefined)
     })
 
-    // Inside XR, window.requestAnimationFrame stops, so we take over with
-    // renderer.setAnimationLoop, which three.js runs on the XRSession's rAF.
+    // Inside XR, window.requestAnimationFrame stops, so three.js's own loop
+    // (renderer.setAnimationLoop, run on the XRSession's rAF) drives us.
+    // Set it once, here, and never during a session: three.js restarts its
+    // window-rAF loop on every setAnimationLoop call and stops it only on
+    // `sessionstart`, so a call mid-session ran everything twice per frame
+    // where window rAF keeps going (PC VR on desktop, the emulator). Outside
+    // a session that window loop calls us too: TresJS renders then, so do
+    // nothing.
+    let prev: number | undefined
+    renderer.setAnimationLoop((time, frame) => {
+      if (!presenting || !renderer.xr.isPresenting) return
+      const delta = prev == null ? 0 : time - prev
+      prev = time
+      tick(delta, frame)
+      renderer.render(scene, getCamera())
+    })
     const startXrLoop = () => {
       presenting = true
+      prev = undefined
       ctx.renderer.loop.stop()
-      let prev: number | undefined
-      renderer.setAnimationLoop((time, frame) => {
-        const delta = prev == null ? 0 : time - prev
-        prev = time
-        tick(delta, frame)
-        renderer.render(scene, getCamera())
-      })
     }
     const stopXrLoop = () => {
       presenting = false
-      renderer.setAnimationLoop(null)
       ctx.renderer.loop.start()
     }
 
@@ -289,7 +296,7 @@ export const XrScene = defineComponent({
       unsubscribe()
       detach()
       stopVoid()
-      if (presenting) renderer.setAnimationLoop(null)
+      renderer.setAnimationLoop(null)
       hideRoom()
       watchSpace(undefined)
       store.destroy()

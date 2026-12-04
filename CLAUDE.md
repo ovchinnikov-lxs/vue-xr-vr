@@ -170,10 +170,13 @@ Re-run only the failing spec while fixing.
 - Before render, three.js leaves the XR camera at the first eye's pose;
   it moves it between the eyes only while rendering. The viewer's head is
   `XR_VIEW.headPosition` (midpoint of the eyes), not `xr.getCamera()`.
-- In a session three.js also ticks our loop from window rAF without an
-  XRFrame (emulator, desktop Chrome with PC VR): per-frame XR code returns
-  early when `session && !frame`. Do not drop those ticks in XrScene: pokes
-  in the emulator depend on the extra pointer update (#61 tracks it).
+- three.js's `renderer.setAnimationLoop(cb)` also (re)starts its window-rAF
+  loop, and stops it only on `sessionstart`. Calling it mid-session ran our
+  loop twice per frame where window rAF keeps going (emulator, PC VR on
+  desktop). XrScene sets it once at setup and ignores ticks outside a
+  session (#61). E2E hand helpers count real XR frames: the pointer sees a
+  hand move one or two frames late, and a captured fingertip press lasts
+  until the tip is 3 cm from where it went down (TestHook `poke`).
 - Two concurrent `restorePersistentAnchor` calls for one handle fail (IWER
   rejects the second): share one restore per handle and session (anchors.ts).
 - A hand out of the Quest's view keeps its input source and a guessed
