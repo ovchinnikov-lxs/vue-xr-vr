@@ -108,8 +108,14 @@ foveation (the user looks through the centre), then resolution.
 
 ## Measuring
 
-In the headset, Meta's OVR Metrics Tool shows the frame rate and GPU load
-as an overlay while you use the page. On desktop,
+Add `?stats` to the playground or the demo app
+([vue-xr-vr.vercel.app/?stats](https://vue-xr-vr.vercel.app/?stats),
+[vue-xr-ui-home.vercel.app/?stats](https://vue-xr-ui-home.vercel.app/?stats)):
+a small panel under your view shows the frames per second against the
+refresh rate the session got, the average and worst frame time, missed
+frames and draw calls, once a second. The same panel is a few lines of
+`useXrFrame` in your own app. In the headset, Meta's OVR Metrics Tool
+also shows GPU load as an overlay while you use the page. On desktop,
 `renderer.info.render.calls` after a render gives the draw calls of one
 eye; the playground's e2e suite checks the main panel stays under its
 budget, so a change that breaks batching fails CI.

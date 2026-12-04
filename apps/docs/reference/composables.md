@@ -37,7 +37,7 @@ function useXrFrame(cb: (delta: number, frame: XRFrame | undefined) => void): vo
 ```
 
 Runs `cb` every frame, in the browser and in the headset; removed when the
-component unmounts. `delta` is in seconds. `frame` is the WebXR frame in a
+component unmounts. `delta` is in milliseconds. `frame` is the WebXR frame in a
 session (use it only inside the callback), `undefined` otherwise.
 
 Use it instead of TresJS's `useLoop()`: that one runs on
@@ -47,7 +47,7 @@ session.
 ```ts
 const cube = shallowRef<Mesh>()
 useXrFrame((delta) => {
-  if (cube.value) cube.value.rotation.y += delta
+  if (cube.value) cube.value.rotation.y += delta / 1000
 })
 ```
 

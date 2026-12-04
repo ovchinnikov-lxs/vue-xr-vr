@@ -4,10 +4,13 @@ import { XrEnterButton, XrScene, type EmulatedRoom } from 'vue-xr-ui'
 import { createXrEmulator } from 'vue-xr-ui/emulator'
 import { defineAsyncComponent } from 'vue'
 import HelloPanel from './scenes/HelloPanel.vue'
+import FrameStats from './components/FrameStats.vue'
 
 // Bridge for the Playwright tests in e2e/, never shipped in production builds.
 const TestHook = import.meta.env.DEV ? defineAsyncComponent(() => import('./e2e/TestHook')) : null
 const params = new URLSearchParams(location.search)
+// `?stats`: frame rate and draw calls in view, for measuring on the headset.
+const stats = params.has('stats')
 // `?scene=mr`: the mixed reality scene (passthrough, follow, planes, anchors, hand menu).
 const mr = params.get('scene') === 'mr'
 const MixedReality = defineAsyncComponent(() => import('./scenes/MixedReality.vue'))
@@ -24,6 +27,7 @@ const emulator = createXrEmulator(params.has('e2e') ? { devUI: false, room } : m
       <MixedReality v-if="mr" />
       <HelloPanel v-else />
       <component :is="TestHook" v-if="TestHook" />
+      <FrameStats v-if="stats" />
     </XrScene>
   </TresCanvas>
 

@@ -3,10 +3,13 @@ import { TresCanvas } from '@tresjs/core'
 import { XrEnterButton, XrScene } from 'vue-xr-ui'
 import { createXrEmulator } from 'vue-xr-ui/emulator'
 import Dashboard from './Dashboard.vue'
+import FrameStats from './components/FrameStats.vue'
 
 // The emulated Quest 3 runs on localhost; `?emulator` turns it on for the
 // deployed site too, for visitors without a headset.
 const params = new URLSearchParams(location.search)
+// `?stats`: frame rate and draw calls in view, for measuring on the headset.
+const stats = params.has('stats')
 const emulator = createXrEmulator({ room: 'living_room', inject: params.has('emulator') ? 'always' : 'localhost' })
 </script>
 
@@ -16,6 +19,7 @@ const emulator = createXrEmulator({ room: 'living_room', inject: params.has('emu
     <XrScene :emulator="emulator">
       <TresAmbientLight :intensity="0.8" />
       <Dashboard />
+      <FrameStats v-if="stats" />
     </XrScene>
   </TresCanvas>
 

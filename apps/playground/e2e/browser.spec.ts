@@ -39,3 +39,11 @@ test.describe('in the browser', () => {
     expect(calls).toBeLessThanOrEqual(12)
   })
 })
+
+test.describe('frame stats', () => {
+  test.use({ scenePath: '/?e2e&stats' })
+
+  test('?stats shows the frame rate and draw calls', async ({ scene }) => {
+    await expect.poll(() => scene.texts().then((t) => t.some((l) => /\d+ fps/.test(l) && /draw calls/.test(l)))).toBe(true)
+  })
+})
