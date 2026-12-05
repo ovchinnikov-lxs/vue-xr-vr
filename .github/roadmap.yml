@@ -56,8 +56,6 @@ milestones:
     description: "API review, performance budget, accessibility, 1.0.0 on npm, announcement. See the definition of done in .github/roadmap.yml."
   - title: "1.x"
     description: "After 1.0: library work that can ship in minor releases (upstream fixes, new components, a public popup layer)."
-  - title: "Unity + Meta XR SDK"
-    description: "After 1.0: a small native Quest app with Unity and the Meta XR SDK, to compare with the web stack."
 
 issues:
   # ---------------- 0.1 Foundation ----------------
@@ -330,7 +328,7 @@ issues:
     labels: [component, bug]
     body: "useUikitNode appends a nested node to its parent when it mounts (runtime/node.ts TODO), so a child shown later by `v-if` or added by `v-for` lands after its siblings: wrong visual order and wrong Tab order (#21). The playground works around it (active tab content is the last child; lists keyed by filter). Done when a child mounted later is inserted at its template position, with an e2e that toggles a middle child and checks layout and Tab order."
   - title: "Screen readers: mirror the scene's controls into an offscreen DOM tree"
-    milestone: "Unity + Meta XR SDK"
+    milestone: "1.x"
     labels: [input, later]
     body: "WebGL content is invisible to screen readers and WebXR has no accessibility tree. Mirror each focusable control (role, label, state) into hidden DOM elements kept in sync with key focus (#21), so a screen reader on the page announces them. Done when VoiceOver / NVDA reads the playground's main window controls and their state, with an e2e on the DOM mirror."
   - title: "Keyboard focus scrolls the focused control into view"
@@ -355,9 +353,6 @@ issues:
     labels: [release, docs]
 
   # ---------------- After 1.0 ----------------
-  - title: "Unity + Meta XR SDK: small Quest app with the same UI ideas"
-    milestone: "Unity + Meta XR SDK"
-    labels: [later]
   - title: "Hide a hand or controller the headset lost, and turn off its pointers"
     milestone: "0.3 Docs site"
     labels: [bug, input, needs-headset]
