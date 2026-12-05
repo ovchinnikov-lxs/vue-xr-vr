@@ -2,6 +2,7 @@ import { defineComponent, type PropType } from 'vue'
 import { Text } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { slotText, useUikitNode } from '../runtime/node'
+import { useComponentStyle } from '../runtime/style'
 
 type TextVariant = 'caption' | 'body' | 'label' | 'title' | 'headline'
 
@@ -24,6 +25,7 @@ export const XrText = defineComponent({
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
   },
   setup(props, { slots }) {
+    const styled = useComponentStyle('XrText', props)
     const theme = useXrTheme()
     // Slot text is not a reactive source the property getter can track, so
     // it is read during render (where Vue does track slot changes) and kept here.
@@ -41,7 +43,7 @@ export const XrText = defineComponent({
           ...(props.muted ? { color: t.colors.textMuted } : {}),
           ...(props.color ? { color: props.color } : {}),
           ...(props.align ? { textAlign: props.align } : {}),
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )

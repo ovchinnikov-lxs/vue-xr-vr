@@ -1,6 +1,7 @@
 import { computed, defineComponent, h, type PropType } from 'vue'
 import { useXr } from '../composables/useXr'
 import { XrButton, type XrButtonSize, type XrButtonVariant } from './XrButton'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * A button in the scene that ends the XR session: `<XrExitButton />`.
@@ -32,6 +33,7 @@ export const XrExitButton = defineComponent({
     exit: () => true,
   },
   setup(props, { emit, attrs }) {
+    const styled = useComponentStyle('XrExitButton', props)
     const xr = useXr()
     const label = computed(() => props.label ?? (xr.mode.value === 'immersive-ar' ? 'Exit AR' : 'Exit VR'))
     const onClick = () => {
@@ -40,7 +42,7 @@ export const XrExitButton = defineComponent({
     }
     return () =>
       xr.isPresenting.value
-        ? h(XrButton, { ...attrs, variant: props.variant, size: props.size, block: props.block, ui: props.ui, label: label.value, onClick })
+        ? h(XrButton, { ...attrs, variant: props.variant, size: props.size, block: props.block, ui: styled.ui, label: label.value, onClick })
         : null
   },
 })

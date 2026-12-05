@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch, watchEffect } from 'vue'
 import type { Mesh } from 'three'
 import CustomControls from '../components/CustomControls.vue'
+import DesignSwitcher, { type Design } from '../components/DesignSwitcher.vue'
 import { Bell, BellOff, Heart, RotateCcw, Share2, Trash2 } from 'lucide'
 import {
   XrBox,
@@ -29,6 +30,7 @@ import {
   XrWindow,
   darkTheme,
   lightTheme,
+  themePresets,
   useXr,
   useXrFrame,
   useXrTheme,
@@ -81,8 +83,10 @@ const modes = ['Dark', 'Light', { label: 'Auto', value: 'Auto', disabled: true }
 const modeChanged = ref('')
 const accents = ['#3d6cf2', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7']
 const accent = ref(accents[0]!)
+// A design preset replaces the whole theme; mode and accent shape the default one.
+const design = ref<Design>('default')
 watchEffect(() => {
-  theme.value = withAccent(mode.value === 'Dark' ? darkTheme : lightTheme, accent.value)
+  theme.value = design.value === 'default' ? withAccent(mode.value === 'Dark' ? darkTheme : lightTheme, accent.value) : themePresets[design.value]
 })
 function toggleTheme() {
   mode.value = mode.value === 'Dark' ? 'Light' : 'Dark'
@@ -294,6 +298,7 @@ useXrFrame((delta) => {
         <XrTabs v-model="mode" :options="modes" @change="(_, option) => (modeChanged = option.label)" />
       </XrBox>
       <XrText v-if="modeChanged" muted>Mode changed to {{ modeChanged }}</XrText>
+      <XrText v-if="design !== 'default'" variant="caption" muted>Mode and accent shape the Default design; the {{ design }} preset has its own.</XrText>
       <XrBox direction="row" align="center" justify="space-between">
         <XrText variant="label">Accent</XrText>
         <XrBox direction="row" :gap="2">
@@ -364,6 +369,9 @@ useXrFrame((delta) => {
   <XrWindow v-if="tab === 'Type' && !xr.systemKeyboard.value" name="keyboard-window" :position="[0, 1.02, -0.8]">
     <XrKeyboard v-model:layout="language" name="keyboard" :layouts="[...languages]" enter-label="Send" />
   </XrWindow>
+
+  <!-- Last, so Tab reaches the main window first. -->
+  <DesignSwitcher v-model="design" />
 
   <!-- A left palm pinch asks to leave the session. -->
   <XrSessionMenu />

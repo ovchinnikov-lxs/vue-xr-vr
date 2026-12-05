@@ -4,6 +4,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { useChildNode, useUikitNode } from '../runtime/node'
 import { RENDER_LAYER } from '../runtime/context'
 import { partsProp } from '../runtime/parts'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * Shows a short hint over (or under) whatever it wraps while a pointer
@@ -31,6 +32,7 @@ export const XrTooltip = defineComponent({
     parts: partsProp<'bubble' | 'label'>(),
   },
   setup(props, { slots }) {
+    const styled = useComponentStyle('XrTooltip', props)
     const theme = useXrTheme()
     const visible = ref(false)
     // Several pointers can hover at once (two controllers); show while any does.
@@ -60,7 +62,7 @@ export const XrTooltip = defineComponent({
             visible.value = false
           }
         },
-        ...props.ui,
+        ...styled.ui,
       }),
     )
     watch(
@@ -81,7 +83,7 @@ export const XrTooltip = defineComponent({
         borderRadius: t.radius.sm,
         backgroundColor: t.colors.text,
         color: t.colors.surface,
-        ...props.parts.bubble,
+        ...styled.parts.bubble,
         // Drawn after its neighbours (text included) and a little in front
         // of them, like XrSelect's list. Not zIndex: that also pulls hit
         // tests 1 cm per step towards the pointer. Never a pointer target.
@@ -94,7 +96,7 @@ export const XrTooltip = defineComponent({
     const label = markRaw(new Text({ text: props.text } as never))
     bubble.add(label)
     watch(
-      () => [props.text, theme.value, props.parts.label] as const,
+      () => [props.text, theme.value, styled.parts.label] as const,
       ([text, t, ui]) =>
         label.resetProperties({
           text,

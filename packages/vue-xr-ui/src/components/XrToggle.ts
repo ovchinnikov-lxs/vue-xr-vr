@@ -6,6 +6,7 @@ import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { partsProp } from '../runtime/parts'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * An on/off switch with an optional label: `<XrToggle v-model="sound">Sound</XrToggle>`.
@@ -35,6 +36,7 @@ export const XrToggle = defineComponent({
     change: (_value: boolean, _event: ControlPointerEvent) => true,
   },
   setup(props, { slots, emit }) {
+    const styled = useComponentStyle('XrToggle', props)
     const theme = useXrTheme()
     const toggle = (event: ControlPointerEvent) => {
       const next = !props.modelValue
@@ -57,7 +59,7 @@ export const XrToggle = defineComponent({
           cursor: props.disabled ? 'not-allowed' : 'pointer',
           ...(props.disabled ? {} : { hover: { backgroundColor: t.colors.ghostHover } }),
           ...press,
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -81,7 +83,7 @@ export const XrToggle = defineComponent({
         borderColor: c.border,
         // Sink back on press, like a button: the feedback for poke input.
         ...(props.disabled ? {} : { active: { transformTranslateZ: -theme.value.interaction.pressDepth } }),
-        ...props.parts.track,
+        ...styled.parts.track,
       }
     })
     useChildNode(track, () => {
@@ -92,7 +94,7 @@ export const XrToggle = defineComponent({
         height: size,
         borderRadius: theme.value.radius.full,
         backgroundColor: props.disabled ? c.onDisabled : props.modelValue ? c.onPrimary : c.textMuted,
-        ...props.parts.thumb,
+        ...styled.parts.thumb,
       }
     })
 
@@ -104,7 +106,7 @@ export const XrToggle = defineComponent({
 
     return () => {
       const text = props.label ?? slotText(slots)
-      const children = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled, ui: props.parts.label })] : slots.default?.()
+      const children = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled, ui: styled.parts.label })] : slots.default?.()
       return render(children)
     }
   },

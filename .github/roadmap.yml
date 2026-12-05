@@ -371,3 +371,9 @@ issues:
     body: |
       Found with #61. @pmndrs/pointer-events' touch pointer goes down within 3 cm of a surface and, while captured, measures the distance from the original hit point moved with the finger. A finger that goes down early (3 cm out) and pushes 1 cm through the panel is released mid-press and pressed again: a double click. The e2e helper now approaches in small steps; real fingers move faster per frame.
       Done when: on the Quest 3, a deliberate fast poke through a button counts once; if not, keep the press while the tip is behind the panel (our own up/down from the touch pointer distance), with an e2e that pushes 2 cm through.
+  - title: "Design systems: per-component styles in the theme, four presets"
+    milestone: "1.x"
+    labels: [component, docs, needs-headset]
+    body: |
+      Aleksandr asked for every component in four different designs, switchable, and obvious in the docs. A theme only carried colours, radii and type; shapes needed `parts` on each instance.
+      Done when: `theme.components` gives each component `ui` and `parts` (or a function of its props), merged under the instance's own; four presets (Neon, Glass, Brutal, Clay) restyle every component; the playground switches them for the whole scene; the docs have a Design systems page with a live switcher; e2e covers the switch with mouse, ray and poke; checked on the headset.

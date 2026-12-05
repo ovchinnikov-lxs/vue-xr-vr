@@ -10,6 +10,7 @@ import { injectAppWide } from '../runtime/app-inject'
 import { XR_CONTROLLER } from '../runtime/context'
 import type { ControlPointerEvent } from '../runtime/press'
 import { partsProp } from '../runtime/parts'
+import { useComponentStyle } from '../runtime/style'
 
 type Direction = 'forward' | 'backward' | 'none'
 type FocusRequest = [start?: number, end?: number, direction?: Direction]
@@ -67,6 +68,7 @@ export const XrTextField = defineComponent({
     blur: () => true,
   },
   setup(props, { emit, expose }) {
+    const styled = useComponentStyle('XrTextField', props)
     const { activeTextTarget, inTopModal } = useFocusScope()
     const theme = useXrTheme()
     const xr = injectAppWide(XR_CONTROLLER)
@@ -110,7 +112,7 @@ export const XrTextField = defineComponent({
           },
           onPointerUp: pressUp,
           onPointerCancel: pressCancel,
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -135,7 +137,7 @@ export const XrTextField = defineComponent({
         caretColor: c.primary,
         caretWidth: 2,
         selectionColor: c.focusRing,
-        ...props.parts.input,
+        ...styled.parts.input,
         onPointerDown: pressDown,
         onPointerUp: pressUp,
         onPointerCancel: pressCancel,

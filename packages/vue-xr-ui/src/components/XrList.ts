@@ -7,6 +7,7 @@ import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { space, type SpaceValue } from '../runtime/layout'
 import { partsProp } from '../runtime/parts'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * A vertical list that scrolls when its items do not fit in `maxHeight`.
@@ -25,6 +26,7 @@ export const XrList = defineComponent({
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
   },
   setup(props, { slots }) {
+    const styled = useComponentStyle('XrList', props)
     const theme = useXrTheme()
     const { render } = useUikitNode(
       (initial) => new Container(initial),
@@ -41,7 +43,7 @@ export const XrList = defineComponent({
           scrollbarColor: t.colors.textMuted,
           scrollbarOpacity: 0.5,
           scrollbarBorderRadius: 3,
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -75,6 +77,7 @@ export const XrListItem = defineComponent({
     click: (_event: ControlPointerEvent) => true,
   },
   setup(props, { slots, emit }) {
+    const styled = useComponentStyle('XrListItem', props)
     const theme = useXrTheme()
     // 1 cm of travel turns a tap into a scroll.
     const press = usePress({ disabled: () => props.disabled, cancelAfter: 0.01, onPress: (e) => emit('click', e) })
@@ -102,7 +105,7 @@ export const XrListItem = defineComponent({
                 active: { backgroundColor: c.ghostActive },
               }),
           ...press,
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -117,8 +120,8 @@ export const XrListItem = defineComponent({
       const children =
         label != null
           ? [
-              h(XrText, { variant: 'label', text: label, ui: props.parts.label }),
-              ...(props.description ? [h(XrText, { variant: 'caption', muted: true, text: props.description, ui: props.parts.description })] : []),
+              h(XrText, { variant: 'label', text: label, ui: styled.parts.label }),
+              ...(props.description ? [h(XrText, { variant: 'caption', muted: true, text: props.description, ui: styled.parts.description })] : []),
             ]
           : slots.default?.()
       return render(children)

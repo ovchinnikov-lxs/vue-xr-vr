@@ -45,5 +45,11 @@ export const brand = defineTheme(darkTheme, {
 })
 ```
 
+## A whole design system
+
+A theme can also style each component and its parts (`components`): borders,
+shapes, depth, letter spacing. Four complete presets come with the library.
+See [Design systems](./design-systems).
+
 `@vue-xr-ui/tokens` has the same tokens without Vue, for use in other
 renderers.

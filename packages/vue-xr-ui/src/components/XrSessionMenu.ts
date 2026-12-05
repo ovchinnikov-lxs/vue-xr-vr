@@ -6,6 +6,7 @@ import { partsProp } from '../runtime/parts'
 import { XrButton } from './XrButton'
 import { XrDialog } from './XrDialog'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /** A pinch counts as a palm pinch when the palm is at most this many degrees off the eyes. */
 const PALM_ANGLE = 50
@@ -60,6 +61,7 @@ export const XrSessionMenu = defineComponent({
     exit: () => true,
   },
   setup(props, { emit, slots, attrs }) {
+    const styled = useComponentStyle('XrSessionMenu', props)
     const xr = useXr()
     const view = inject(XR_VIEW, undefined)
     const local = ref(false)
@@ -120,6 +122,7 @@ export const XrSessionMenu = defineComponent({
         {
           ...attrs,
           name: (attrs.name as string | undefined) ?? 'session-menu',
+          ui: styled.ui,
           open: isOpen.value && xr.isPresenting.value,
           title: props.title ?? (ar.value ? 'Leave AR?' : 'Leave VR?'),
           width: 400,
@@ -128,10 +131,10 @@ export const XrSessionMenu = defineComponent({
           'onUpdate:open': (open: boolean) => setOpen(open),
         },
         {
-          default: () => slots.default?.() ?? [h(XrText, { muted: true, text: props.hint, ui: props.parts.hint })],
+          default: () => slots.default?.() ?? [h(XrText, { muted: true, text: props.hint, ui: styled.parts.hint })],
           actions: () => [
-            h(XrButton, { name: 'session-stay', variant: 'secondary', label: props.stayLabel, ui: props.parts.stay, onClick: () => setOpen(false) }),
-            h(XrButton, { name: 'session-exit', label: props.exitLabel ?? (ar.value ? 'Exit AR' : 'Exit VR'), ui: props.parts.exit, onClick: exit }),
+            h(XrButton, { name: 'session-stay', variant: 'secondary', label: props.stayLabel, ui: styled.parts.stay, onClick: () => setOpen(false) }),
+            h(XrButton, { name: 'session-exit', label: props.exitLabel ?? (ar.value ? 'Exit AR' : 'Exit VR'), ui: styled.parts.exit, onClick: exit }),
           ],
         },
       )

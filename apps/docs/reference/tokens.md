@@ -27,6 +27,13 @@ readability. See [Core concepts](../guide/concepts#units-dmm).
 | `typography`     | `{ caption, body, label, title, headline }`  | Each a `TypeStyle`: `fontSize` (dmm), `lineHeight`, `fontWeight`. 14, 18, 18, 24, 32 dmm. |
 | `interaction`    | `{ minTarget, pressDepth, hoverScale }`      | `minTarget` (48 dmm) is the smallest control that is easy to hit with a ray or poke with a finger; `pressDepth` (4 dmm) is how far a pressed control sinks; `hoverScale` (1.03). |
 | `viewingDistance`| `number`                                     | Metres at which panels are designed to be read (1). |
+| `components`     | `ComponentStyles` (optional)                 | Per component: `ui` and `parts` (raw uikit properties), or a function of the instance's props returning them. Merged under each instance's own. See [Design systems](../guide/design-systems). |
+
+### Presets
+
+`neonTheme`, `glassTheme`, `brutalTheme` and `clayTheme` (also as
+`themePresets.neon`, `.glass`, `.brutal`, `.clay`) are complete themes,
+`components` included. See them live in [Design systems](../guide/design-systems).
 
 ### Colours
 
@@ -62,12 +69,15 @@ const green = withAccent(darkTheme, '#22c55e')
 ### `defineTheme(base, overrides)`
 
 ```ts
-function defineTheme(base: ThemeTokens, overrides: DeepPartial<ThemeTokens> & { name: string }): ThemeTokens
+function defineTheme(
+  base: ThemeTokens,
+  overrides: DeepPartial<Omit<ThemeTokens, 'components'>> & { name: string; components?: ComponentStyles },
+): ThemeTokens
 ```
 
 A new theme from `base` with `overrides` merged one level deep per group
-(`colors`, `radius`, `typography`, `interaction`); `space` is replaced as a
-whole.
+(`colors`, `radius`, `typography`, `interaction`, `components`, by component
+name); `space` is replaced as a whole.
 
 ```ts
 const brand = defineTheme(lightTheme, {

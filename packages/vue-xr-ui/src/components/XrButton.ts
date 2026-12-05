@@ -8,6 +8,7 @@ import { KEYBOARD_EVENT, useFocusable } from '../runtime/focus'
 import { partsProp } from '../runtime/parts'
 import { XrIcon, type XrIconSource } from './XrIcon'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 export type XrButtonVariant = 'primary' | 'secondary' | 'ghost'
 export type XrButtonSize = 'sm' | 'md' | 'lg'
@@ -51,6 +52,7 @@ export const XrButton = defineComponent({
     click: (_event: ControlPointerEvent) => true,
   },
   setup(props, { slots, emit }) {
+    const styled = useComponentStyle('XrButton', props)
     const theme = useXrTheme()
     const reducedMotion = useXrReducedMotion()
     const press = usePress({ disabled: () => props.disabled, onPress: (event) => emit('click', event) })
@@ -97,7 +99,7 @@ export const XrButton = defineComponent({
                 active: { backgroundColor: palette.active, transformTranslateZ: -t.interaction.pressDepth },
               }),
           ...press,
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -110,9 +112,9 @@ export const XrButton = defineComponent({
 
     return () => {
       const text = props.label ?? slotText(slots)
-      const content = text != null ? [h(XrText, { variant: 'label', text, ui: props.parts.label })] : (slots.default?.() ?? [])
+      const content = text != null ? [h(XrText, { variant: 'label', text, ui: styled.parts.label })] : (slots.default?.() ?? [])
       if (props.icon == null) return render(content)
-      const icon = h(XrIcon, { icon: props.icon, size: iconSize(), ui: props.parts.icon })
+      const icon = h(XrIcon, { icon: props.icon, size: iconSize(), ui: styled.parts.icon })
       return render(props.iconEnd ? [...content, icon] : [icon, ...content])
     }
   },

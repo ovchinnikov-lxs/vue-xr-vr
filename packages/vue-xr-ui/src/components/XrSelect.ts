@@ -12,6 +12,7 @@ import { XrBox } from './XrBox'
 import { XrList, XrListItem } from './XrList'
 import { XrPanel } from './XrPanel'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /** What an XrSelect's `v-model` holds: the chosen option's `value`. */
 export type XrSelectValue = string | number
@@ -83,6 +84,7 @@ export const XrSelect = defineComponent({
     close: () => true,
   },
   setup(props, { emit, expose }) {
+    const styled = useComponentStyle('XrSelect', props)
     const theme = useXrTheme()
     const presses = inject(PRESS_HUB, undefined)
     const isOpen = ref(false)
@@ -126,7 +128,7 @@ export const XrSelect = defineComponent({
         flexDirection: 'column',
         alignSelf: 'stretch',
         flexShrink: 0,
-        ...props.ui,
+        ...styled.ui,
       }),
     )
 
@@ -215,12 +217,12 @@ export const XrSelect = defineComponent({
                   // Sink back on press: the feedback for a poke.
                   active: { transformTranslateZ: -t.interaction.pressDepth },
                 }),
-            ...props.parts.trigger,
+            ...styled.parts.trigger,
             ...press,
           },
         },
         () => [
-          h(XrText, { variant: 'body', text: label ?? props.placeholder, muted: label == null || props.disabled, ui: { flexShrink: 1, ...props.parts.value } }),
+          h(XrText, { variant: 'body', text: label ?? props.placeholder, muted: label == null || props.disabled, ui: { flexShrink: 1, ...styled.parts.value } }),
           // A chevron from two borders of a rotated square: the bundled
           // fonts have no ▾ glyph.
           h(XrBox, {
@@ -235,7 +237,7 @@ export const XrSelect = defineComponent({
               // Positive is counter-clockwise: -45 points the corner down.
               transformRotateZ: open ? 135 : -45,
               ...(open ? { marginTop: 6 } : { marginBottom: 6 }),
-              ...props.parts.chevron,
+              ...styled.parts.chevron,
             },
           }),
         ],
@@ -251,7 +253,7 @@ export const XrSelect = defineComponent({
           // Its own root (see usePopupLayer) is drawn over the content
           // around it, a little closer to the viewer, and first in line for
           // a pointer. Hidden rather than unmounted: it keeps its scroll position.
-          ui: { alignSelf: 'stretch', ...props.parts.popup, display: open ? 'flex' : 'none' },
+          ui: { alignSelf: 'stretch', ...styled.parts.popup, display: open ? 'flex' : 'none' },
         },
         () =>
           h(XrList, { maxHeight: props.maxHeight, gap: 1 }, () =>
@@ -264,7 +266,7 @@ export const XrSelect = defineComponent({
                 selected: option.value === props.modelValue,
                 disabled: option.disabled,
                 onClick: () => choose(option),
-                ui: props.parts.option,
+                ui: styled.parts.option,
               }),
             ),
           ),

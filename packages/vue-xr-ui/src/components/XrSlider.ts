@@ -5,6 +5,7 @@ import { useChildNode, useUikitNode } from '../runtime/node'
 import { fractionAlong, usePress, type ControlPointerEvent } from '../runtime/press'
 import { useFocusable } from '../runtime/focus'
 import { partsProp } from '../runtime/parts'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * Picks a number in a range: `<XrSlider v-model="volume" :min="0" :max="100" />`.
@@ -46,6 +47,7 @@ export const XrSlider = defineComponent({
     change: (_value: number) => true,
   },
   setup(props, { emit }) {
+    const styled = useComponentStyle('XrSlider', props)
     const theme = useXrTheme()
     const dragging = ref(false)
     // The value shown while dragging, so the thumb follows the pointer even
@@ -112,7 +114,7 @@ export const XrSlider = defineComponent({
           paddingX: thumbSize / 2,
           cursor: props.disabled ? 'not-allowed' : 'pointer',
           ...press,
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -126,7 +128,7 @@ export const XrSlider = defineComponent({
         backgroundColor: c.surfaceSunken,
         borderWidth: 1,
         borderColor: c.border,
-        ...props.parts.track,
+        ...styled.parts.track,
       }
     })
     // Named so tools and tests can find it: values map across the track, not the padded target.
@@ -140,7 +142,7 @@ export const XrSlider = defineComponent({
         height: '100%',
         borderRadius: theme.value.radius.full,
         backgroundColor: props.disabled ? c.disabled : c.primary,
-        ...props.parts.fill,
+        ...styled.parts.fill,
         width: `${fraction() * 100}%`,
       }
     })
@@ -150,7 +152,7 @@ export const XrSlider = defineComponent({
     fill.name = 'fill'
     const thumbNode = useChildNode(track, () => {
       const c = theme.value.colors
-      const thumb = props.parts.thumb
+      const thumb = styled.parts.thumb
       const width = size(thumb, 'width', thumbSize)
       const height = size(thumb, 'height', thumbSize)
       return {
@@ -167,7 +169,7 @@ export const XrSlider = defineComponent({
         transformTranslateZ: dragging.value ? 2 : 0,
         ...thumb,
         positionLeft: `${fraction() * 100}%`,
-        positionTop: (size(props.parts.track, 'height', trackHeight) - height) / 2,
+        positionTop: (size(styled.parts.track, 'height', trackHeight) - height) / 2,
         marginLeft: -width / 2,
       }
     })

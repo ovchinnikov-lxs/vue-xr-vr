@@ -13,6 +13,7 @@ import { XrBox } from './XrBox'
 import { XrButton } from './XrButton'
 import { XrPanel } from './XrPanel'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 type Vec3 = [number, number, number]
 
@@ -109,6 +110,7 @@ export const XrDialog = defineComponent({
     close: (_reason: 'button' | 'escape' | 'backdrop') => true,
   },
   setup(props, { slots, emit }) {
+    const styled = useComponentStyle('XrDialog', props)
     const { closeModal, modalLayers, modalStack, openModal } = useFocusScope()
     const theme = useXrTheme()
     const view = inject(XR_VIEW, undefined)
@@ -259,22 +261,22 @@ export const XrDialog = defineComponent({
     }
 
     return () => {
-      const title = slots.title?.() ?? (props.title != null ? [h(XrText, { variant: 'title', text: props.title, ui: props.parts.title })] : [])
+      const title = slots.title?.() ?? (props.title != null ? [h(XrText, { variant: 'title', text: props.title, ui: styled.parts.title })] : [])
       const header =
         title.length || props.closable
-          ? h(XrBox, { direction: 'row', align: 'center', justify: 'space-between', gap: 4, ui: { width: '100%', ...props.parts.header } }, () => [
+          ? h(XrBox, { direction: 'row', align: 'center', justify: 'space-between', gap: 4, ui: { width: '100%', ...styled.parts.header } }, () => [
               h(XrBox, { grow: 1 }, () => title),
               ...(props.closable
-                ? [h(XrButton, { name: 'close', variant: 'ghost', size: 'sm', label: '×', ui: props.parts.close, onClick: () => close('button') })]
+                ? [h(XrButton, { name: 'close', variant: 'ghost', size: 'sm', label: '×', ui: styled.parts.close, onClick: () => close('button') })]
                 : []),
             ])
           : null
       const actions = slots.actions
-        ? h(XrBox, { direction: 'row', justify: 'flex-end', gap: 3, ui: { width: '100%', ...props.parts.actions } }, () => slots.actions!())
+        ? h(XrBox, { direction: 'row', justify: 'flex-end', gap: 3, ui: { width: '100%', ...styled.parts.actions } }, () => slots.actions!())
         : null
       const panel = h(
         XrPanel,
-        { name: 'dialog', width: props.width, variant: 'raised', ui: { ...props.ui } },
+        { name: 'dialog', width: props.width, variant: 'raised', ui: { ...styled.ui } },
         () => [header, slots.default?.(), actions].filter((c) => c != null),
       )
       // `position` / `rotation` are set by `place` on open, not through attrs.

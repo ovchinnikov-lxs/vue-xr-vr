@@ -9,6 +9,7 @@ import { partsProp } from '../runtime/parts'
 import { XrBox } from './XrBox'
 import { XrIcon } from './XrIcon'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /** Side of the box, in dmm. */
 const BOX = 28
@@ -45,6 +46,7 @@ export const XrCheckbox = defineComponent({
     change: (_value: boolean, _event: ControlPointerEvent) => true,
   },
   setup(props, { slots, emit }) {
+    const styled = useComponentStyle('XrCheckbox', props)
     const theme = useXrTheme()
     const toggle = (event: ControlPointerEvent) => {
       // A press on a dash checks it, like the DOM.
@@ -70,7 +72,7 @@ export const XrCheckbox = defineComponent({
           cursor: props.disabled ? 'not-allowed' : 'pointer',
           ...(props.disabled ? {} : { hover: { backgroundColor: t.colors.ghostHover } }),
           ...press,
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -86,9 +88,9 @@ export const XrCheckbox = defineComponent({
       const c = t.colors
       const filled = props.modelValue || props.indeterminate
       const mark = props.indeterminate
-        ? h(XrBox, { name: 'mark', ui: { width: 14, height: 3, borderRadius: 2, backgroundColor: props.disabled ? c.onDisabled : c.onPrimary, ...props.parts.mark } })
+        ? h(XrBox, { name: 'mark', ui: { width: 14, height: 3, borderRadius: 2, backgroundColor: props.disabled ? c.onDisabled : c.onPrimary, ...styled.parts.mark } })
         : props.modelValue
-          ? h(XrIcon, { name: 'mark', icon: CHECK_ICON, size: 20, strokeWidth: 3, color: props.disabled ? c.onDisabled : c.onPrimary, ui: props.parts.mark })
+          ? h(XrIcon, { name: 'mark', icon: CHECK_ICON, size: 20, strokeWidth: 3, color: props.disabled ? c.onDisabled : c.onPrimary, ui: styled.parts.mark })
           : null
       const box = h(
         XrBox,
@@ -106,13 +108,13 @@ export const XrCheckbox = defineComponent({
             backgroundColor: props.disabled ? c.disabled : filled ? c.primary : c.surfaceSunken,
             // Sink back on press: the feedback for a poke.
             ...(props.disabled ? {} : { active: { transformTranslateZ: -t.interaction.pressDepth } }),
-            ...props.parts.box,
+            ...styled.parts.box,
           },
         },
         () => (mark ? [mark] : []),
       )
       const text = props.label ?? slotText(slots)
-      const label = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled, ui: props.parts.label })] : (slots.default?.() ?? [])
+      const label = text != null ? [h(XrText, { variant: 'label', text, muted: props.disabled, ui: styled.parts.label })] : (slots.default?.() ?? [])
       return render([box, ...label])
     }
   },

@@ -6,6 +6,7 @@ import { usePress } from '../runtime/press'
 import { useFocusable } from '../runtime/focus'
 import { partsProp, type XrParts } from '../runtime/parts'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /** One tab of an XrTabs. A plain string is both its label and its value. */
 export interface XrTabOption {
@@ -50,6 +51,7 @@ export const XrTabs = defineComponent({
     change: (_value: string, _option: XrTabOption) => true,
   },
   setup(props, { emit }) {
+    const styled = useComponentStyle('XrTabs', props)
     const theme = useXrTheme()
     const { render } = useUikitNode(
       (initial) => new Container(initial),
@@ -64,7 +66,7 @@ export const XrTabs = defineComponent({
           borderWidth: 1,
           borderColor: t.colors.border,
           ...(props.block ? { alignSelf: 'stretch' } : { alignSelf: 'flex-start' }),
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )
@@ -95,7 +97,7 @@ export const XrTabs = defineComponent({
             grow: props.block,
             onSelect: () => select(option),
             step: (direction: 1 | -1) => step(option, direction),
-            parts: props.parts,
+            parts: styled.parts,
           })
         }),
       )

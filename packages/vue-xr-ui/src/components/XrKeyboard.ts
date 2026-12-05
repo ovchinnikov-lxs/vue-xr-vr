@@ -10,6 +10,7 @@ import { XR_CONTROLLER } from '../runtime/context'
 import { webSpeechRecognizer, type XrSpeechHandle, type XrSpeechRecognizer } from '../runtime/speech'
 import { partsProp, type XrParts } from '../runtime/parts'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * A keyboard layout. Only the letter rows: digits, Shift, Backspace, the
@@ -141,6 +142,7 @@ export const XrKeyboard = defineComponent({
     voiceError: (_error: string) => true,
   },
   setup(props, { emit }) {
+    const styled = useComponentStyle('XrKeyboard', props)
     const focus = useFocusScope()
     const activeTextTarget = focus.activeTextTarget
     const theme = useXrTheme()
@@ -338,7 +340,7 @@ export const XrKeyboard = defineComponent({
                 borderColor: t.colors.border,
               }
             : {}),
-          ...props.ui,
+          ...styled.ui,
           ...raised(),
           ...(hidden.value ? { display: 'none' } : {}),
         }
@@ -394,7 +396,7 @@ export const XrKeyboard = defineComponent({
                   repeat: key.kind === 'backspace',
                   onPress: () => press(key),
                   onRepeat: () => send('Backspace'),
-                  parts: props.parts,
+                  parts: styled.parts,
                 }),
               ),
             ),

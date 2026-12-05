@@ -49,6 +49,7 @@ screen with a mouse.
 - **Controls you need in a headset**: windows you grab and move, lists you
   scroll with a finger, an on-screen keyboard with 6 languages and voice input.
 - **Themes**: dark and light, an accent from one colour, a theme per subtree.
+- **Design systems**: a theme can restyle every component down to its parts. Four presets ship: Neon, Glass, Brutal, Clay.
 - **Tested like a user**: 100+ end-to-end tests drive every control with the
   mouse, controller rays and hands in an emulated Quest 3 on every push.
 - **TypeScript**, tree-shakeable ES modules, Vue 3.5+, three.js, TresJS 5.
@@ -157,6 +158,14 @@ drawing to you: `useXrCheckbox`, `useXrSlider`, `useXrSelect`,
 Themes: `darkTheme`, `lightTheme`, `defineTheme(base, overrides)`, and
 `withAccent(theme, '#22c55e')`, which derives hover, pressed, text-on-accent
 (by contrast) and focus colours from one hex value.
+
+Design systems: a theme's `components` gives each component its own `ui` and
+`parts`, so one theme object changes shapes, borders and depth everywhere,
+not only colours. Four complete presets come with it: `themePresets.neon`,
+`.glass`, `.brutal` and `.clay`. See them live in
+[Design systems](https://vue-xr-ui.vercel.app/guide/design-systems).
+
+<img src="https://raw.githubusercontent.com/ovchinnikov-lxs/vue-xr-vr/main/.github/assets/design-systems.jpg" alt="The same components in four design presets: Neon, Glass, Brutal and Clay">
 
 Voice input: `<XrKeyboard>` has a microphone key that dictates in the active
 layout's language. By default it uses the browser's Web Speech API and hides

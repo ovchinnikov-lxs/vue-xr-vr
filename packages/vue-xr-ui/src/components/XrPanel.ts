@@ -5,6 +5,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { DoubleSidedPanelMaterial, useUikitNode } from '../runtime/node'
 import { SURFACE_HOST, UIKIT_PARENT } from '../runtime/context'
 import { layoutProps, layoutToUikit, space } from '../runtime/layout'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * A floating surface: background, rounded corners, padding, readable text
@@ -29,6 +30,7 @@ export const XrPanel = defineComponent({
     material: String as PropType<'glass' | 'metal' | 'plastic'>,
   },
   setup(props, { slots }) {
+    const styled = useComponentStyle('XrPanel', props)
     const theme = useXrTheme()
     // A root panel gets the double-sided plate from ROOT_DEFAULTS; so does
     // the panel that is the body of a window or a dialog.
@@ -53,7 +55,7 @@ export const XrPanel = defineComponent({
           ...(outer ? { panelMaterialClass: DoubleSidedPanelMaterial } : {}),
           ...(props.material ? { panelMaterialClass: props.material } : {}),
           ...layoutToUikit(t, props),
-          ...props.ui,
+          ...styled.ui,
         }
       },
     )

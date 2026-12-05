@@ -8,6 +8,7 @@ import { partsProp } from '../runtime/parts'
 import { XrButton } from './XrButton'
 import { XrText } from './XrText'
 import { XrTextField } from './XrTextField'
+import { useComponentStyle } from '../runtime/style'
 
 /** Holding − or + steps again after this long, then every REPEAT_MS. */
 const HOLD_MS = 450
@@ -61,6 +62,7 @@ export const XrNumberInput = defineComponent({
     change: (_value: number) => true,
   },
   setup(props, { emit }) {
+    const styled = useComponentStyle('XrNumberInput', props)
     const theme = useXrTheme()
     const decimals = computed(() => props.precision ?? decimalsOf(props.step))
     const format = (value: number | undefined) => (value == null ? '' : value.toFixed(decimals.value))
@@ -167,14 +169,14 @@ export const XrNumberInput = defineComponent({
         alignSelf: 'stretch',
         gap: theme.value.space[2],
         flexShrink: 0,
-        ...props.ui,
+        ...styled.ui,
       }),
     )
 
     return () => {
       // XrButton's own press handlers are replaced by the stepper's through `ui`.
       const button = (name: 'decrement' | 'increment', icon: typeof PLUS_ICON, press: ReturnType<typeof stepper>, blocked: boolean) =>
-        h(XrButton, { name, icon, variant: 'secondary', size: 'sm', disabled: props.disabled || blocked, ui: { ...props.parts[name], ...press } })
+        h(XrButton, { name, icon, variant: 'secondary', size: 'sm', disabled: props.disabled || blocked, ui: { ...styled.parts[name], ...press } })
       return render([
         button('decrement', MINUS_ICON, minus, atMin.value),
         h(XrTextField, {
@@ -182,7 +184,7 @@ export const XrNumberInput = defineComponent({
           modelValue: text.value,
           placeholder: props.placeholder,
           disabled: props.disabled,
-          ui: { flexGrow: 1, flexShrink: 1, minWidth: 64, alignSelf: 'auto', ...props.parts.field },
+          ui: { flexGrow: 1, flexShrink: 1, minWidth: 64, alignSelf: 'auto', ...styled.parts.field },
           'onUpdate:modelValue': (value: string) => (text.value = value),
           onFocus: () => (editing.value = true),
           onBlur: () => {
@@ -191,7 +193,7 @@ export const XrNumberInput = defineComponent({
           },
           onSubmit: commit,
         }),
-        ...(props.suffix ? [h(XrText, { variant: 'label', text: props.suffix, muted: true, ui: props.parts.suffix })] : []),
+        ...(props.suffix ? [h(XrText, { variant: 'label', text: props.suffix, muted: true, ui: styled.parts.suffix })] : []),
         button('increment', PLUS_ICON, plus, atMax.value),
       ])
     }

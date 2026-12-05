@@ -12,6 +12,9 @@ hero:
       text: Components
       link: /components/XrButton
     - theme: alt
+      text: Four design systems
+      link: /guide/design-systems
+    - theme: alt
       text: Open the playground
       link: https://vue-xr-vr.vercel.app
 features:
@@ -19,8 +22,9 @@ features:
     details: Mouse, controller ray, hand pinch and a fingertip poke all fire the same click event.
   - title: Real layout
     details: Flexbox (yoga) and crisp MSDF text from @pmndrs/uikit. A whole panel is a few draw calls.
-  - title: Themes and tokens
-    details: Dark and light themes, an accent from one colour, sizes in dmm so text reads the same at any distance.
+  - title: Any look, same behaviour
+    details: A theme is a whole design system, down to the parts of each component. Four presets (Neon, Glass, Brutal, Clay) restyle everything at once.
+    link: /guide/design-systems
   - title: Tested in an emulated Quest 3
     details: Every component is driven with rays, hands and pokes in CI, in headless Chromium.
 ---

@@ -8,6 +8,7 @@ import { space, type SpaceValue } from '../runtime/layout'
 import { partsProp, type XrParts } from '../runtime/parts'
 import { XrBox } from './XrBox'
 import { XrText } from './XrText'
+import { useComponentStyle } from '../runtime/style'
 
 /** What an XrRadioGroup's `v-model` holds: the chosen option's `value`. */
 export type XrRadioValue = string | number
@@ -159,6 +160,7 @@ export const XrRadioGroup = defineComponent({
     change: (_value: XrRadioValue, _option: XrRadioOption) => true,
   },
   setup(props, { emit }) {
+    const styled = useComponentStyle('XrRadioGroup', props)
     const theme = useXrTheme()
     const options = computed(() => props.options.map(normalize))
     const { render } = useUikitNode(
@@ -168,7 +170,7 @@ export const XrRadioGroup = defineComponent({
         flexWrap: props.direction === 'row' ? 'wrap' : 'no-wrap',
         gap: space(theme.value, props.gap),
         flexShrink: 0,
-        ...props.ui,
+        ...styled.ui,
       }),
     )
     const choose = (option: XrRadioOption) => {
@@ -197,7 +199,7 @@ export const XrRadioGroup = defineComponent({
             disabled: props.disabled || option.disabled,
             onChoose: () => choose(option),
             step: (direction: 1 | -1) => step(option, direction),
-            parts: props.parts,
+            parts: styled.parts,
           }),
         ),
       )

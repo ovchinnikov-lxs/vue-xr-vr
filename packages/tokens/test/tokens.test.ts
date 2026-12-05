@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, darkTheme, defineTheme, lightTheme, pixelSizeAt, withAccent } from '../src'
+import { contrastRatio, darkTheme, defineTheme, lightTheme, pixelSizeAt, themePresets, withAccent } from '../src'
 
 describe('contrastRatio', () => {
   it('is 21 for black on white and 1 for a colour on itself', () => {
@@ -53,6 +53,14 @@ describe('defineTheme', () => {
     expect(t.colors.text).toBe(darkTheme.colors.text)
     expect(t.space).toBe(darkTheme.space)
   })
+
+  it('merges component styles by component name', () => {
+    const base = defineTheme(darkTheme, { name: 'a', components: { XrPanel: { ui: { borderWidth: 2 } }, XrButton: { ui: { borderWidth: 1 } } } })
+    const t = defineTheme(base, { name: 'b', components: { XrButton: () => ({ ui: { borderWidth: 3 } }) } })
+    expect(t.components?.XrPanel).toEqual({ ui: { borderWidth: 2 } })
+    expect(typeof t.components?.XrButton).toBe('function')
+    expect(withAccent(t, '#22c55e').components).toBe(t.components)
+  })
 })
 
 describe('themes', () => {
@@ -66,28 +74,33 @@ describe('themes', () => {
     const bg = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16))
     return '#' + [1, 2, 3].map((i, k) => Math.round(Number(m[i]) * a + bg[k]! * (1 - a)).toString(16).padStart(2, '0')).join('')
   }
-  for (const t of [darkTheme, lightTheme]) {
+  for (const t of [darkTheme, lightTheme, ...Object.values(themePresets)]) {
     const c = t.colors
-    const surface = flatten(c.surface, t.name === 'dark' ? '#000000' : '#ffffff')
+    const light = ['light', 'brutal', 'clay'].includes(t.name)
+    const surface = flatten(c.surface, light ? '#ffffff' : '#000000')
+    // Cards, wells and secondary buttons sit on the panel.
+    const on = (color: string) => flatten(color, surface)
     const text: [string, string, string][] = [
       ['text', 'surface', surface],
-      ['text', 'surfaceRaised', c.surfaceRaised],
-      ['text', 'surfaceSunken', c.surfaceSunken],
+      ['text', 'surfaceRaised', on(c.surfaceRaised)],
+      ['text', 'surfaceSunken', on(c.surfaceSunken)],
       ['textMuted', 'surface', surface],
-      ['textMuted', 'surfaceRaised', c.surfaceRaised],
-      ['textMuted', 'surfaceSunken', c.surfaceSunken],
+      ['textMuted', 'surfaceRaised', on(c.surfaceRaised)],
+      ['textMuted', 'surfaceSunken', on(c.surfaceSunken)],
       ['onPrimary', 'primary', c.primary],
       ['onPrimary', 'primaryHover', c.primaryHover],
       ['onPrimary', 'primaryActive', c.primaryActive],
-      ['onSecondary', 'secondary', c.secondary],
+      ['onSecondary', 'secondary', on(c.secondary)],
       ['danger', 'surface', surface],
     ]
     it.each(text)(`${t.name}: %s on %s is at least 4.5:1`, (fg, _bg, bg) => {
-      expect(contrastRatio(c[fg as keyof typeof c], bg)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(flatten(c[fg as keyof typeof c], bg), bg)).toBeGreaterThanOrEqual(4.5)
     })
     it(`${t.name}: focus ring and accent stand out from the surface (3:1)`, () => {
       expect(contrastRatio(c.focusRing, surface)).toBeGreaterThanOrEqual(3)
-      expect(contrastRatio(c.primary, surface)).toBeGreaterThanOrEqual(3)
+      // Brutal and Clay set their accent off with ink borders or a raised
+      // edge (their component styles), not with colour alone.
+      if (!['brutal', 'clay'].includes(t.name)) expect(contrastRatio(flatten(c.primary, surface), surface)).toBeGreaterThanOrEqual(3)
     })
   }
 

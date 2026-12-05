@@ -6,6 +6,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useUikitNode } from '../runtime/node'
+import { useComponentStyle } from '../runtime/style'
 
 /**
  * An icon as Lucide ships it (`import { Heart } from 'lucide'`): a list of
@@ -147,6 +148,7 @@ export const XrIcon = defineComponent({
     ui: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
   },
   setup(props) {
+    const styled = useComponentStyle('XrIcon', props)
     const theme = useXrTheme()
     const boundingBox = signal<{ center: Vector3; size: Vector3 } | undefined>(undefined)
     const { node, render } = useUikitNode(
@@ -158,7 +160,7 @@ export const XrIcon = defineComponent({
         // Clicks go to the control around it, never to the icon's mesh.
         pointerEvents: 'none',
         ...(props.color ? { color: props.color } : props.muted ? { color: theme.value.colors.textMuted } : {}),
-        ...props.ui,
+        ...styled.ui,
       }),
     )
 

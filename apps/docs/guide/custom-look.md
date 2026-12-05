@@ -10,8 +10,10 @@ small to total.
 
 ## 1. A theme
 
-Colours, radius, spacing and type for everything at once. See
-[Theming](./theming).
+Colours, radius, spacing and type for everything at once, and through its
+`components` styles, the shape of every component and its parts. A theme
+alone gives four looks as different as Neon and Brutal: see
+[Design systems](./design-systems) and [Theming](./theming).
 
 ## 2. `ui` and `parts`
 

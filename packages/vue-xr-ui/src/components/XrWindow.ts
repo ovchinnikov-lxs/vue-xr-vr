@@ -12,6 +12,7 @@ import { useChildNode, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { partsProp, type XrParts } from '../runtime/parts'
 import { XrPanel } from './XrPanel'
+import { useComponentStyle } from '../runtime/style'
 
 type Vec3 = [number, number, number]
 
@@ -71,6 +72,7 @@ export const XrWindow = defineComponent({
     place: (_placement: { position: Vec3; yaw: number }) => true,
   },
   setup(props, { slots, emit, attrs }) {
+    const styled = useComponentStyle('XrWindow', props)
     const theme = useXrTheme()
     const view = inject(XR_VIEW, undefined)
 
@@ -192,8 +194,8 @@ export const XrWindow = defineComponent({
         if (!placed || placed.some((v, i) => v !== seen[i])) placed = undefined
       }
       const { position: _p, movable: _m, distance: _d, parts: _parts, ...panelProps } = props
-      const children = [h(XrPanel, panelProps, slots)]
-      if (props.movable) children.push(h(XrWindowHandle, { dragging: dragging.value, parts: props.parts, onDown, onMove, onRelease }))
+      const children = [h(XrPanel, { ...panelProps, ui: styled.ui }, slots)]
+      if (props.movable) children.push(h(XrWindowHandle, { dragging: dragging.value, parts: styled.parts, onDown, onMove, onRelease }))
       return render(children, {
         ...attrs,
         position: placed ?? props.position,
