@@ -1,22 +1,33 @@
 <script setup lang="ts">
-// Five complete looks for every component in the scene. A preset is only a
-// theme object (colours, radii, type, per-component styles), so switching
-// one restyles everything without touching a single component.
-import { XrPanel, XrRadioGroup, XrText } from 'vue-xr-ui'
+// Four complete looks for every component in the scene. A preset is only a
+// theme object (colours, shaders, ornaments, motion, per-component styles),
+// so switching one restyles everything without touching a single component.
+import { onBeforeUnmount, ref } from 'vue'
+import { XrPanel, XrRadioGroup, XrTabs, XrText } from 'vue-xr-ui'
 
-export type Design = 'default' | 'neon' | 'glass' | 'brutal' | 'clay'
+export type Design = 'default' | 'aurora' | 'holo' | 'riso'
 const design = defineModel<Design>({ required: true })
 const options = [
   { label: 'Default', value: 'default', description: 'Built-in dark or light' },
-  { label: 'Neon', value: 'neon', description: 'Outlines and glow' },
-  { label: 'Glass', value: 'glass', description: 'Frosted, pill-shaped' },
-  { label: 'Brutal', value: 'brutal', description: 'Ink, paper, hard shadows' },
-  { label: 'Clay', value: 'clay', description: 'Soft, raised, deep press' },
+  { label: 'Liquid Aurora', value: 'aurora', description: 'Flowing light, rippling glow' },
+  { label: 'Holo HUD', value: 'holo', description: 'Scanlines, brackets, glitch' },
+  { label: 'Riso Print', value: 'riso', description: 'Paper grain, offset inks' },
 ]
+const short = options.map((o) => ({ label: o.value === 'default' ? 'Default' : o.label.split(' ')[o.value === 'aurora' ? 1 : 0]!, value: o.value }))
+
+// A phone held upright sees only the window: the switcher then becomes a
+// strip of tabs under it instead of a panel off to the side.
+const portrait = ref(innerWidth < innerHeight)
+const onResize = () => (portrait.value = innerWidth < innerHeight)
+addEventListener('resize', onResize)
+onBeforeUnmount(() => removeEventListener('resize', onResize))
 </script>
 
 <template>
-  <XrPanel name="design-panel" :position="[-0.58, 1.45, -0.95]" :rotation="[0, 0.5, 0]" :width="260" :gap="3">
+  <XrPanel v-if="portrait" name="design-panel" :position="[0, 1.05, -0.98]" :width="480" :padding="3">
+    <XrTabs v-model="design" name="design-tabs" :options="short" block />
+  </XrPanel>
+  <XrPanel v-else name="design-panel" :position="[-0.62, 1.45, -0.95]" :rotation="[0, 0.5, 0]" :width="290" :gap="3">
     <XrText variant="title">Design</XrText>
     <XrText variant="caption" muted>Same components, another theme.</XrText>
     <XrRadioGroup v-model="design" name="design" :options="options" />

@@ -2,11 +2,13 @@
 
 The components carry the behaviour (input, focus, states, layout). The look
 is data: a theme. The scene below is the same set of components, untouched,
-under five themes. Pick one at the top.
+under four themes. Pick one at the top. They differ in more than colour:
+each has its own light (a shader in the panels), its own ornaments, shapes
+and type, and its own way of appearing.
 
 <LiveDemo demo="design-systems" :height="560" />
 
-Neon, Glass, Brutal and Clay ship with the library as `themePresets`. They
+Liquid Aurora, Holo HUD and Riso Print ship with the library as `themePresets`. They
 are not special: each is a plain `ThemeTokens` object, written with
 `defineTheme`, that you can copy and change. The playground has the same
 switcher for every component it shows: [open it](https://vue-xr-vr.vercel.app).
@@ -19,7 +21,8 @@ switcher for every component it shows: [open it](https://vue-xr-vr.vercel.app).
 | `radius` | Corner radii, from square to pill | `{ sm: 0, md: 0, lg: 0, full: 0 }` |
 | `typography` | Sizes, line heights and weights per text style | Bold labels |
 | `interaction` | Target size, how far a press sinks, hover scale | `pressDepth: 12` for a deep press |
-| `components` | Raw uikit properties per component and per part | Thick borders, a diamond slider thumb, raised buttons |
+| `components` | Raw uikit properties per component and per part, a panel shader, ornaments | Brackets instead of borders, a segmented slider, a sticker |
+| `motion` | How root panels and windows appear | `{ enter: 'glitch', duration: 750 }` |
 
 `components` is what turns a palette into a design system. For each
 component it takes `ui` (its outer element) and `parts` (its named inner
@@ -29,16 +32,16 @@ passes:
 ```ts
 import { darkTheme, defineTheme } from 'vue-xr-ui'
 
-export const neon = defineTheme(darkTheme, {
-  name: 'neon',
-  colors: { surface: '#0a0518', border: '#ff2bd6', primary: '#22e8ff', onPrimary: '#06030f' },
-  radius: { sm: 2, md: 3, lg: 4, full: 4 },
+export const hud = defineTheme(darkTheme, {
+  name: 'hud',
+  colors: { surface: 'rgba(0, 28, 40, 0.7)', primary: '#3ff2ff', onPrimary: '#001a20' },
+  radius: { sm: 0, md: 0, lg: 0, full: 0 },
   components: {
     XrPanel: { ui: { borderWidth: 2 } },
     XrSlider: {
       parts: {
-        track: { height: 4, borderWidth: 0 },
-        thumb: { width: 18, height: 18, backgroundColor: '#ff2bd6', transformRotateZ: 45 },
+        track: { height: 16, panelMaterialClass: 'segments' },
+        thumb: { width: 8, height: 40, backgroundColor: '#ffb000' },
       },
     },
   },
@@ -75,32 +78,104 @@ Two things to keep in mind when writing one:
   theme entry for `XrBox` or `XrText` reaches those too, so keep layout
   (padding, sizes) out of those two and style the parts instead.
 
+## Panel shaders
+
+`panelMaterialClass` in a `ui` or a part takes the name of a panel effect: a
+piece of GLSL run on every pixel of the panel, after uikit has drawn its
+corners, border and colour. The GPU animates it, nothing runs per frame in
+JavaScript. uikit draws the panels of one effect together, so each effect
+costs about one draw call per root panel; with reduced motion the shaders
+stand still.
+
+| Name | What it draws |
+| --- | --- |
+| `aurora` | Slow colour flowing through the panel, an iridescent rim that shifts as you move |
+| `holo` | Scanlines, a bright band sweeping down, a faint grid, glowing edges, flicker |
+| `grain` | Living paper grain and a faint halftone |
+| `segments` | Cuts a bar into blocks (meters, sliders) |
+
+Register your own with `defineXrPanelEffect`:
+
+```ts
+import { defineXrPanelEffect } from 'vue-xr-ui'
+
+// Reads and writes outgoingLight (rgb) and diffuseColor.a; also has
+// transition (1 inside, 0 on the border), vUv, vEffectWorld (metres), uTime (s).
+defineXrPanelEffect('pulse', 'outgoingLight *= 0.85 + 0.15 * sin(uTime * 3.0);')
+
+// theme: components: { XrPanel: { ui: { panelMaterialClass: 'pulse' } } }
+```
+
+## Ornaments
+
+`decor` adds nodes to a component: corner brackets, a ring, a label, a
+sticker. Each is placed absolutely in the component's box (`positionTop`,
+`positionRight`, ...), never takes pointer events, and can loop numeric
+properties:
+
+```ts
+components: {
+  XrPanel: {
+    decor: [
+      // A ring that keeps rippling out.
+      {
+        ui: { positionTop: -4, positionLeft: -4, positionRight: -4, positionBottom: -4, borderWidth: 3, borderColor: '#7cf5e1', borderRadius: 999 },
+        animate: [
+          { property: 'transformScale', from: 1, to: 1.3, period: 2.4, ease: 'linear' },
+          { property: 'opacity', from: 0.9, to: 0, period: 2.4, ease: 'linear' },
+        ],
+      },
+      // A blinking status tag above the top edge.
+      {
+        text: 'SYS.ONLINE',
+        ui: { positionTop: -26, positionRight: 18, fontSize: 12, color: '#ffb000' },
+        animate: [{ property: 'opacity', from: 1, to: 0.25, period: 1.4, ease: 'blink' }],
+      },
+    ],
+  },
+}
+```
+
+`layer: 'behind'` puts an ornament under the whole layout root, for a
+shadow or a second plate behind a root panel. Ornaments fade in with their
+panel's entrance; with reduced motion (`useXrReducedMotion`) they show but
+hold still. Animate transforms and opacity: a size or position (`width`,
+`positionTop`, also `unit: '%'`) lays the panel out again every frame.
+Components made only of other components (`XrExitButton`, `XrSessionMenu`)
+carry no decor of their own: style the `XrButton` or `XrDialog` inside.
+
+## Motion
+
+`motion.enter` is how every root panel, window and dialog appears (each
+time a dialog opens): `rise`
+(fades in, floats up), `unfold` (opens from a line), `glitch` (flickers in)
+or `none`, over `duration` ms. Reduced motion skips it.
+
 ## Using one
 
 For the whole app:
 
 ```ts
 import { createXrUi, themePresets } from 'vue-xr-ui'
-app.use(createXrUi({ theme: themePresets.brutal }))
+app.use(createXrUi({ theme: themePresets.riso }))
 ```
 
 Switch at runtime, as the demo above does:
 
 ```ts
 const theme = useXrTheme()
-theme.value = themePresets.glass
+theme.value = themePresets.holo
 ```
 
-Or for one part of the scene, with `<XrThemeProvider :theme="themePresets.clay">`.
+Or for one part of the scene, with `<XrThemeProvider :theme="themePresets.aurora">`.
 
-## The four presets
+## The three presets
 
 | Preset | Look | Built with |
 | --- | --- | --- |
-| `neonTheme` | Near-black, cyan and magenta outlines, sharp corners, spaced headings | Colours, small radii, borders on panels and controls, a diamond slider thumb, `letterSpacing` on titles |
-| `glassTheme` | Translucent smoked panels, bright bent edges, pills, white selection | Translucent colours, large radii, `borderBend` on edges |
-| `brutalTheme` | Cream paper, black ink, square corners, hard offset shadows | Square radii, bold type, thick right and bottom borders as shadows |
-| `clayTheme` | Soft pastels, very round, controls raised off the panel that sink deep | `transformTranslateZ` on buttons and tabs, `pressDepth: 12`, a soft bottom edge |
+| `auroraTheme` | Night glass with colour flowing inside, iridescent rims, light type, pill controls with rippling rings, panels rise in | `aurora` shader on panels, buttons and the selected tab; ring `decor` on primary buttons; a glowing orb thumb; `motion.enter: 'rise'` |
+| `holoTheme` | A hologram: no plate edges, corner brackets, scanlines and a sweep, block meters, wide-tracked labels, panels glitch in | `holo` shader; bracket, scan-line and status `decor`; `segments` on sliders and progress; square radii; `motion.enter: 'glitch'` |
+| `risoTheme` | A risograph zine: paper grain, pink and blue inks printed off register, huge heavy type, a sticker, panels unfold | `grain` shader; an offset ink plate behind panels and an overprint on buttons (`decor`); a turning sticker; `motion.enter: 'unfold'` |
 
 ## Further than a theme
 

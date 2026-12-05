@@ -11,6 +11,8 @@ import type { XrEmulator } from '../runtime/emulator'
 import { createFocusScope, FOCUS_SCOPE } from '../runtime/modal'
 import { createKeyFocus, KEY_FOCUS } from '../runtime/focus'
 import { createPlaneTracker } from '../runtime/planes'
+import { EFFECT_EPOCH, effectTime } from '../runtime/effects'
+import { useXrReducedMotion } from '../composables/useXrReducedMotion'
 import { createTrackingGuard } from '../runtime/tracking'
 
 /**
@@ -108,6 +110,13 @@ export const XrScene = defineComponent({
       },
     }
     provide(FRAME_HUB, hub)
+    // Panel effects (runtime/effects.ts) animate on the GPU from one clock. Set from wall time, not summed per scene,
+    // so two scenes on a page do not run it twice as fast; with reduced
+    // motion it stands still.
+    const reducedMotion = useXrReducedMotion()
+    hub.add(() => {
+      if (!reducedMotion.value) effectTime.value = (performance.now() - EFFECT_EPOCH) / 1000
+    })
     const focusScope = createFocusScope()
     provide(FOCUS_SCOPE, focusScope)
     // Tab, arrows, Enter and Space drive the scene's controls while the

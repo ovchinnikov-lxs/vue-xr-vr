@@ -260,6 +260,16 @@ export default defineComponent({
       /** A component's resolved background colour. */
       /** A uikit property of a label's component, as uikit resolved it (JSON-safe values only). */
       property: (label: string, key: string) => (targetFor(label).properties.value as Record<string, unknown>)[key] ?? null,
+      /** The panel shader of a label's component: an effect name (`holo`), or null for uikit's own. */
+      panelEffect(label: string) {
+        const material = (targetFor(label).properties.value as { panelMaterialClass?: unknown }).panelMaterialClass
+        if (typeof material !== 'function') return null
+        const key = (new (material as new () => { customProgramCacheKey(): string })()).customProgramCacheKey()
+        // vue-xr-ui-effect-<name>-<hash of the code>
+        return key.match(/^vue-xr-ui-effect-(.+)-[a-z0-9]+$/)?.[1] ?? null
+      },
+      /** How many theme ornaments (decor) a label's component carries. */
+      decorCount: (label: string) => targetFor(label).children.filter((c) => c.userData.xrDecor).length,
       /** A plain three.js object by name: whether it is in the scene, and its world position. */
       object(name: string) {
         const found = tres.scene.value.getObjectByName(name)

@@ -3,6 +3,7 @@ import { Container } from '@pmndrs/uikit'
 import { pixelSizeAt } from '@vue-xr-ui/tokens'
 import { useXrTheme } from '../composables/useXrTheme'
 import { DoubleSidedPanelMaterial, useUikitNode } from '../runtime/node'
+import { resolveEffects } from '../runtime/effects'
 import { SURFACE_HOST, UIKIT_PARENT } from '../runtime/context'
 import { layoutProps, layoutToUikit, space } from '../runtime/layout'
 import { useComponentStyle } from '../runtime/style'
@@ -41,7 +42,7 @@ export const XrPanel = defineComponent({
       ({ isRoot }) => {
         const t = theme.value
         const background = { surface: t.colors.surface, raised: t.colors.surfaceRaised, sunken: t.colors.surfaceSunken }[props.variant]
-        return {
+        const properties = {
           ...(isRoot ? { pixelSize: pixelSizeAt(props.distance ?? t.viewingDistance) } : {}),
           backgroundColor: background,
           borderRadius: t.radius.lg,
@@ -57,6 +58,9 @@ export const XrPanel = defineComponent({
           ...layoutToUikit(t, props),
           ...styled.ui,
         }
+        // The body of a window or dialog is its plate: a theme shader on it
+        // shows from behind too, like a root's.
+        return outer ? resolveEffects(properties, true) : properties
       },
     )
     return () => render(slots.default?.())

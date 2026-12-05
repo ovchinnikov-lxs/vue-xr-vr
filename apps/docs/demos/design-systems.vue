@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// The same components, untouched, under five themes. Each preset is only a
-// theme object: colours, radii, type and per-component styles.
+// The same components, untouched, under four themes. Each preset is only a
+// theme object: colours, type, panel shaders, ornaments, motion and
+// per-component styles.
 import { computed, ref } from 'vue'
 import {
   XrBox,
@@ -23,9 +24,9 @@ import {
   themePresets,
 } from 'vue-xr-ui'
 
-const designs = { Default: darkTheme, Neon: themePresets.neon, Glass: themePresets.glass, Brutal: themePresets.brutal, Clay: themePresets.clay }
+const designs = { Default: darkTheme, Aurora: themePresets.aurora, Holo: themePresets.holo, Riso: themePresets.riso }
 type Design = keyof typeof designs
-const design = ref<Design>('Neon')
+const design = ref<Design>('Holo')
 const theme = computed(() => designs[design.value])
 
 const power = ref(true)
@@ -55,7 +56,7 @@ const selected = ref('Aurora Lane')
           <XrBox direction="row" :gap="3" wrap>
             <XrButton>Primary</XrButton>
             <XrButton variant="secondary">Secondary</XrButton>
-            <XrTooltip text="Same component, five looks">
+            <XrTooltip text="Same component, four looks">
               <XrButton variant="ghost">Ghost</XrButton>
             </XrTooltip>
           </XrBox>

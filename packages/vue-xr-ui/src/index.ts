@@ -51,6 +51,7 @@ export {
   type XrFocusOptions,
   type XrSelectChoice,
 } from './composables/useXrControls'
+export { defineXrPanelEffect } from './runtime/effects'
 export type { XrParts } from './runtime/parts'
 
 export type { XrController, XrMode, FrameCallback } from './runtime/context'

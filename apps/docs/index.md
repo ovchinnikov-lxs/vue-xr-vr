@@ -12,7 +12,7 @@ hero:
       text: Components
       link: /components/XrButton
     - theme: alt
-      text: Four design systems
+      text: Three design systems
       link: /guide/design-systems
     - theme: alt
       text: Open the playground
@@ -23,7 +23,7 @@ features:
   - title: Real layout
     details: Flexbox (yoga) and crisp MSDF text from @pmndrs/uikit. A whole panel is a few draw calls.
   - title: Any look, same behaviour
-    details: A theme is a whole design system, down to the parts of each component. Four presets (Neon, Glass, Brutal, Clay) restyle everything at once.
+    details: A theme is a whole design system, down to the parts of each component. Three presets (Liquid Aurora, Holo HUD, Riso Print) restyle everything at once, with their own shaders, ornaments and motion.
     link: /guide/design-systems
   - title: Tested in an emulated Quest 3
     details: Every component is driven with rays, hands and pokes in CI, in headless Chromium.

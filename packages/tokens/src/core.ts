@@ -67,6 +67,19 @@ export interface ThemeTokens {
    * whole design system: borders, shapes, depth, letter spacing.
    */
   components?: ComponentStyles
+  /** How UI moves: the entrance of windows and panels as they appear. */
+  motion?: MotionTokens
+}
+
+/** Motion of a theme. */
+export interface MotionTokens {
+  /**
+   * How a root panel, window or dialog appears: `rise` (fades in, floats up),
+   * `unfold` (opens from a line), `glitch` (flickers in, jittering), or `none`.
+   */
+  enter?: 'none' | 'rise' | 'unfold' | 'glitch'
+  /** Length of the entrance, ms. */
+  duration?: number
 }
 
 /** The named inner parts of each component, as its `parts` prop takes them. */
@@ -101,10 +114,52 @@ export type XrComponentName = keyof ComponentParts
 /** Raw uikit properties: a plain object, as a component's `ui` prop takes it. */
 export type UiProps = Record<string, unknown>
 
-/** What a theme gives one component: its `ui` and its `parts`. */
+/** A property that loops between two values. */
+export interface DecorAnimation {
+  /** A numeric uikit property: `opacity`, `transformRotateZ`, `positionLeft`, `transformScale`... */
+  property: string
+  /** Value at the start of a loop. */
+  from: number
+  /** Value at the middle (`sine`), the end (`linear`) or the first half (`blink`) of a loop. */
+  to: number
+  /** Seconds for one loop. */
+  period: number
+  /** `sine` (there and back, smooth), `linear` (from `from` to `to`, then jumps back: spins, sweeps), `blink` (`to` for the first half of a period, `from` for the second). */
+  ease?: 'sine' | 'linear' | 'blink'
+  /** Fraction of a period to start at, 0..1: staggers decor using one animation. */
+  offset?: number
+  /** `%` animates a percentage (`positionTop` from 0% to 100%: a line sweeping down). */
+  unit?: '%'
+}
+
+/**
+ * An ornament a theme adds to a component: corner brackets, a glow behind
+ * it, a sticker, a label. Placed absolutely in the component's box (give
+ * `positionTop` / `positionLeft` / ... in `ui`), never takes pointer
+ * events, can loop an animation.
+ */
+export interface Decor {
+  /** Raw uikit properties of the ornament. */
+  ui: UiProps
+  /** Makes it a text instead of a box. */
+  text?: string
+  /**
+   * `front` (default) draws it over the component's background; an ornament
+   * using the component's own panel shader stays under its content.
+   * `behind` draws it under the whole layout root (a shadow, a second ink
+   * plate): for root panels and windows, since a nested one would hide
+   * under the panel it sits on.
+   */
+  layer?: 'front' | 'behind'
+  /** Properties to loop. Reduced motion holds them still. */
+  animate?: DecorAnimation[]
+}
+
+/** What a theme gives one component: its `ui`, its `parts` and ornaments. */
 export interface ComponentStyle<Part extends string = string> {
   ui?: UiProps
   parts?: Partial<Record<Part, UiProps>>
+  decor?: Decor[]
 }
 
 /**
@@ -198,12 +253,13 @@ export function pixelSizeAt(distance: number): number {
 /** Shallow-merge overrides into a theme, one level deep per group. */
 export function defineTheme(
   base: ThemeTokens,
-  overrides: DeepPartial<Omit<ThemeTokens, 'components'>> & { name: string; components?: ComponentStyles },
+  overrides: DeepPartial<Omit<ThemeTokens, 'components' | 'motion'>> & { name: string; components?: ComponentStyles; motion?: MotionTokens },
 ): ThemeTokens {
   return {
     ...base,
     ...overrides,
     components: { ...base.components, ...overrides.components },
+    motion: { ...base.motion, ...overrides.motion },
     colors: { ...base.colors, ...overrides.colors },
     radius: { ...base.radius, ...overrides.radius },
     typography: { ...base.typography, ...overrides.typography } as ThemeTokens['typography'],

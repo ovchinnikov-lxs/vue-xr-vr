@@ -24,6 +24,8 @@ interface XrTest {
   framelessTicks(): number
   keyFocus(): string | null
   property(label: string, key: string): unknown
+  panelEffect(label: string): string | null
+  decorCount(label: string): number
   screenPoint(label: string, fx?: number): { x: number; y: number }
   setInputMode(mode: 'controller' | 'hand'): Promise<void>
   aim(hand: Hand, label: string, fx?: number): void
@@ -108,6 +110,16 @@ export class Scene {
 
   background(label: string) {
     return this.page.evaluate((l) => window.__xrTest!.background(l), label)
+  }
+
+  /** The panel shader of a label's component (`holo`, `aurora`…), or null. */
+  panelEffect(label: string) {
+    return this.page.evaluate((l) => window.__xrTest!.panelEffect(l), label)
+  }
+
+  /** How many theme ornaments a label's component carries. */
+  decorCount(label: string) {
+    return this.page.evaluate((l) => window.__xrTest!.decorCount(l), label)
   }
 
   /** A uikit property of a label's component (`transformRotateZ`, `positionLeft`…). */

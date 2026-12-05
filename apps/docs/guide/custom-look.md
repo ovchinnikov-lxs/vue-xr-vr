@@ -12,7 +12,7 @@ small to total.
 
 Colours, radius, spacing and type for everything at once, and through its
 `components` styles, the shape of every component and its parts. A theme
-alone gives four looks as different as Neon and Brutal: see
+alone gives looks as different as Holo HUD and Riso Print: see
 [Design systems](./design-systems) and [Theming](./theming).
 
 ## 2. `ui` and `parts`

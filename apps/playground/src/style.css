@@ -16,6 +16,32 @@ body,
   gap: 12px;
 }
 
+.xr-enter-button,
+.docs-link {
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+/* Phones: one row of equal buttons across the bottom, sized to fit. */
+@media (max-width: 560px) {
+  .overlay {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: none;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  /* Two per row; an odd one out takes the whole row. */
+  .overlay > * {
+    flex: 1 1 40%;
+    box-sizing: border-box;
+    padding: 12px 10px;
+    font-size: 15px;
+    text-align: center;
+  }
+}
+
 .xr-enter-button {
   padding: 12px 22px;
   border: 0;

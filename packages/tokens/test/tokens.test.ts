@@ -76,7 +76,7 @@ describe('themes', () => {
   }
   for (const t of [darkTheme, lightTheme, ...Object.values(themePresets)]) {
     const c = t.colors
-    const light = ['light', 'brutal', 'clay'].includes(t.name)
+    const light = ['light', 'riso'].includes(t.name)
     const surface = flatten(c.surface, light ? '#ffffff' : '#000000')
     // Cards, wells and secondary buttons sit on the panel.
     const on = (color: string) => flatten(color, surface)
@@ -98,9 +98,9 @@ describe('themes', () => {
     })
     it(`${t.name}: focus ring and accent stand out from the surface (3:1)`, () => {
       expect(contrastRatio(c.focusRing, surface)).toBeGreaterThanOrEqual(3)
-      // Brutal and Clay set their accent off with ink borders or a raised
-      // edge (their component styles), not with colour alone.
-      if (!['brutal', 'clay'].includes(t.name)) expect(contrastRatio(flatten(c.primary, surface), surface)).toBeGreaterThanOrEqual(3)
+      // Riso sets its accent off with ink borders (its component styles),
+      // not with colour alone.
+      if (t.name !== 'riso') expect(contrastRatio(flatten(c.primary, surface), surface)).toBeGreaterThanOrEqual(3)
     })
   }
 

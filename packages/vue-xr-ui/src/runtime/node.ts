@@ -2,6 +2,11 @@ import { Comment, Fragment, Text, getCurrentInstance, h, inject, isVNode, markRa
 import { Container, type Component as UikitComponent } from '@pmndrs/uikit'
 import { DoubleSide, MeshBasicMaterial, type Object3D } from 'three'
 import { FRAME_HUB, PRESS_HUB, UIKIT_PARENT } from './context'
+import { resolveEffects } from './effects'
+import { ENTER_OPACITY, attachDecor } from './decor'
+import { useEnterMotion } from './motion'
+import { useXrTheme } from '../composables/useXrTheme'
+import { useXrReducedMotion } from '../composables/useXrReducedMotion'
 import { defaultFontFamilies } from './fonts'
 
 /**
@@ -107,7 +112,21 @@ export function useUikitNode<T extends UikitComponent>(
   const parent = inject(UIKIT_PARENT, undefined)
   const isRoot = parent == null
   const attrs = useAttrs()
-  const getProperties = () => (isRoot ? { ...ROOT_DEFAULTS, ...properties({ isRoot }) } : properties({ isRoot }))
+  const hub = inject(FRAME_HUB, undefined)
+  // The theme's entrance plays on layout roots only: a whole window or panel
+  // comes in, its contents with it.
+  const theme = isRoot ? useXrTheme() : undefined
+  const reduced = useXrReducedMotion()
+  const enter = isRoot
+    ? useEnterMotion(() => theme!.value.motion, hub, () => reduced.value, () => properties({ isRoot }).display !== 'none')
+    : undefined
+  // A root's plate shows from behind, so its shader does too (effects.ts).
+  const getProperties = () =>
+    isRoot ? resolveEffects({ ...ROOT_DEFAULTS, ...properties({ isRoot }), ...enter!.value }, true) : resolveEffects(properties({ isRoot }))
+  // uikit's opacity is inherited, not multiplied: ornaments that set their
+  // own scale it by the entrance's, so they fade in with their root.
+  const enterOpacity = enter ? () => enter.value.opacity ?? 1 : inject(ENTER_OPACITY, () => 1)
+  if (enter) provide(ENTER_OPACITY, enterOpacity)
   const node = markRaw(create(getProperties()))
 
   // The getter rebuilds the object whenever any reactive input changes.
@@ -118,6 +137,7 @@ export function useUikitNode<T extends UikitComponent>(
   watch(() => attrs.name, (name) => (node.name = typeof name === 'string' ? name : ''), { immediate: true })
 
   provide(UIKIT_PARENT, node)
+  attachDecor(node, hub, enterOpacity, () => reduced.value)
 
   const instance = getCurrentInstance()
   if (instance) {
@@ -130,7 +150,6 @@ export function useUikitNode<T extends UikitComponent>(
   }
 
   if (isRoot) {
-    const hub = inject(FRAME_HUB, undefined)
     if (!hub) throw new Error('[vue-xr-ui] vue-xr-ui components must be placed inside <XrScene>.')
     onBeforeUnmount(hub.add((delta) => node.update(delta)))
     const presses = inject(PRESS_HUB, undefined)
@@ -159,8 +178,9 @@ export function useUikitNode<T extends UikitComponent>(
  * Children are added in call order.
  */
 export function useChildNode(parent: UikitComponent, properties: () => Properties): Container {
-  const node = markRaw(new Container(properties() as never))
-  watch(properties, (next) => node.resetProperties(next as never))
+  const resolved = () => resolveEffects(properties())
+  const node = markRaw(new Container(resolved() as never))
+  watch(resolved, (next) => node.resetProperties(next as never))
   parent.add(node)
   onBeforeUnmount(() => node.dispose())
   return node

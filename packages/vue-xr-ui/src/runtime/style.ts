@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import type { ComponentParts, ComponentStyle, UiProps, XrComponentName } from '@vue-xr-ui/tokens'
 import { useXrTheme } from '../composables/useXrTheme'
 import type { XrParts } from './parts'
+import { registerDecor } from './decor'
 
 /**
  * A component's `ui` and `parts`, with the theme's styles for it
@@ -18,6 +19,7 @@ export function useComponentStyle<Name extends XrComponentName>(
     const entry = theme.value.components?.[name]
     return (typeof entry === 'function' ? entry(props as Readonly<Record<string, unknown>>) : entry) ?? {}
   })
+  registerDecor(() => themed.value.decor)
   const ui = computed(() => {
     const base = themed.value.ui
     return base ? { ...base, ...props.ui } : (props.ui ?? {})

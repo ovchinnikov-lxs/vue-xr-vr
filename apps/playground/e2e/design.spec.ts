@@ -2,31 +2,49 @@ import { expect, test } from './fixtures'
 
 // The Design panel (src/components/DesignSwitcher.vue) swaps the app theme
 // for a preset (themePresets in @vue-xr-ui/tokens). A preset carries
-// per-component styles (`components`), so every component changes shape,
-// not only colour, and keeps working with every input.
+// per-component styles, panel shaders, ornaments and an entrance, so every
+// component changes its whole look, not only colour, and keeps working with
+// every input.
 
 test.describe('design presets, in the browser', () => {
-  test('a preset restyles components and their parts, and back', async ({ scene }) => {
+  test('a preset restyles components, their shaders and ornaments, and back', async ({ scene }) => {
     expect(await scene.background('Increment')).toBe('#3d6cf2')
+    expect(await scene.decorCount('#design-panel')).toBe(0)
 
-    await scene.click('Brutal')
-    // Colours from the preset's tokens, a hard shadow from its XrButton style.
-    await expect.poll(() => scene.background('Increment')).toBe('#ffd23f')
-    expect(await scene.property('Increment', 'borderRightWidth')).toBe(6)
-    expect(await scene.property('#design-panel', 'borderRightWidth')).toBe(9)
+    await scene.click('Holo HUD')
+    // Colour from the tokens, the hologram shader, brackets instead of a border.
+    await expect.poll(() => scene.background('Increment')).toBe('#3ff2ff')
+    expect(await scene.panelEffect('Increment')).toBe('holo')
+    expect(await scene.panelEffect('#design-panel')).toBe('holo')
+    expect(await scene.property('#design-panel', 'borderRightWidth')).toBe(0)
+    // Four corner brackets and a status tag on the panel; brackets on the button.
+    expect(await scene.decorCount('#design-panel')).toBe(5)
+    expect(await scene.decorCount('Increment')).toBe(4)
+    // A part: the slider becomes a segmented meter with a bar thumb.
+    expect(await scene.panelEffect('#volume.track')).toBe('segments')
+    expect(await scene.property('#volume.track.thumb', 'width')).toBe(8)
 
-    await scene.click('Neon')
-    // A part: the slider thumb turns into a diamond.
-    await expect.poll(() => scene.property('#volume.track.thumb', 'transformRotateZ')).toBe(45)
-    expect(await scene.property('#volume.track', 'height')).toBe(4)
+    await scene.click('Riso Print')
+    await expect.poll(() => scene.background('Increment')).toBe('#ff48b0')
+    expect(await scene.panelEffect('#design-panel')).toBe('grain')
+    // An ink plate behind the panel and a sticker (disc and text); an overprint on the button.
+    expect(await scene.decorCount('#design-panel')).toBe(3)
+    expect(await scene.decorCount('Increment')).toBe(1)
+
+    await scene.click('Liquid Aurora')
+    await expect.poll(() => scene.panelEffect('#design-panel')).toBe('aurora')
+    // Two rippling rings around the primary button.
+    expect(await scene.decorCount('Increment')).toBe(2)
 
     await scene.click('Default')
     await expect.poll(() => scene.background('Increment')).toBe('#3d6cf2')
-    expect(await scene.property('#volume.track.thumb', 'transformRotateZ')).not.toBe(45)
+    expect(await scene.panelEffect('Increment')).toBeNull()
+    expect(await scene.decorCount('#design-panel')).toBe(0)
+    expect(await scene.decorCount('Increment')).toBe(0)
   })
 
   test('controls keep working under a preset', async ({ scene }) => {
-    await scene.click('Neon')
+    await scene.click('Holo HUD')
     await scene.click('Increment')
     await scene.expectText('Count: 1')
     await scene.click('Sound')
@@ -34,6 +52,13 @@ test.describe('design presets, in the browser', () => {
     await scene.click('Sound')
     await scene.click('#volume.track', 0.9)
     await scene.expectText('Volume: 90')
+  })
+
+  test('ornaments never catch the pointer', async ({ scene }) => {
+    await scene.click('Riso Print')
+    // The button's overprint covers most of it: the click still lands.
+    await scene.click('Increment', 0.8)
+    await scene.expectText('Count: 1')
   })
 })
 
@@ -45,16 +70,15 @@ test.describe('design presets, in the emulated Quest 3', () => {
   })
 
   test('a controller ray picks a preset and presses a button', async ({ scene }) => {
-    await scene.rayClick('right', 'Glass')
-    await expect.poll(() => scene.background('Increment')).toBe('#f4f6fb')
+    await scene.rayClick('right', 'Liquid Aurora')
+    await expect.poll(() => scene.background('Increment')).toBe('#c9b8ff')
     await scene.rayClick('right', 'Increment')
     await scene.expectText('Count: 1')
   })
 
-  test('a fingertip presses the raised Clay controls', async ({ scene }) => {
-    await scene.rayClick('right', 'Clay')
-    // Clay buttons stand 8 dmm off the panel: the poke has to meet them there.
-    await expect.poll(() => scene.property('Increment', 'transformTranslateZ')).toBe(8)
+  test('a fingertip presses buttons under the Riso preset', async ({ scene }) => {
+    await scene.rayClick('right', 'Riso Print')
+    await expect.poll(() => scene.background('Increment')).toBe('#ff48b0')
     await scene.setInputMode('hand')
     await scene.poke('right', 'Increment')
     await scene.expectText('Count: 1')
