@@ -21,10 +21,15 @@ CHANGELOG. Every task should move one of those forward.
 
 - Aleksandr writes in Russian: answer in Russian. Code, comments, commits and
   docs are in English.
-- **Push straight to `main`.** No PRs, no feature branches (unless he asks).
-  Claude reviews its own diff before pushing (use the `reviewer` agent for
-  anything non-trivial). Aleksandr only tests on the headset.
-- Every push to `main` deploys the playground to https://vue-xr-vr.vercel.app
+- **Work goes to `develop`; `main` moves only by release.** No PRs, no
+  feature branches (unless he asks). Claude reviews its own diff before
+  pushing (use the `reviewer` agent for anything non-trivial). To ship,
+  run the `Release` workflow (`.github/workflows/release.yml`, `core:release`
+  skill): dry run first, then ask Aleksandr in plain words and run it for
+  real only after his yes; it fast-forwards `main` to a green `develop`
+  commit. A push hook blocks direct pushes to `main`. Aleksandr only tests
+  on the headset.
+- Every release to `main` deploys the playground to https://vue-xr-vr.vercel.app
   (Vercel project `vue-xr-vr`) and the docs to https://vue-xr-ui.vercel.app
   (Vercel project `vue-xr-ui-docs`, domain vue-xr-ui.vercel.app, root `apps/docs`).
   Things only a headset can show get the `needs-headset` label; tell

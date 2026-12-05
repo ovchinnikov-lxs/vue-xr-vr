@@ -1,0 +1,77 @@
+name: Release
+
+# The only way the production branch moves. A session starts it only after the owner said yes:
+# first with dry_run (checks and the list of commits, nothing changes), then for real. It checks
+# that the commit is on the work branch and its CI is green, fast-forwards the production branch
+# to it (never a force-push) and tags the version.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit of the work branch to release (sha, or the branch name for its head)'
+        required: true
+        default: develop
+        type: string
+      version:
+        description: 'Optional tag, vX.Y.Z. Leave empty: npm releases are tagged by ci.yml (vue-xr-ui@X.Y.Z)'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Dry run: checks and release notes only, nothing changes'
+        required: true
+        default: true
+        type: boolean
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      checks: read
+      statuses: read
+    env:
+      WORK: develop
+      PROD: main
+      REF: ${{ inputs.ref }}
+      VERSION: ${{ inputs.version }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # GITHUB_TOKEN cannot push commits that change .github/workflows; a RELEASE_TOKEN secret
+          # (fine-grained PAT: contents + workflows on this repo) can.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - name: Check and release
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+          if [ -n "$VERSION" ]; then
+            [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version must look like v1.2.3, got: $VERSION"
+            git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null && fail "tag $VERSION already exists"
+          fi
+          sha=$(git rev-parse -q --verify "origin/$REF^{commit}" || git rev-parse -q --verify "$REF^{commit}") || fail "commit not found: $REF"
+          git merge-base --is-ancestor "$sha" "origin/$WORK" || fail "$sha is not on $WORK"
+          git merge-base --is-ancestor "origin/$PROD" "$sha" || fail "$PROD has commits that $sha lacks: a fast-forward is impossible"
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "release")]')
+          [ "$(jq length <<<"$runs")" -gt 0 ] || fail "no CI runs on $sha"
+          bad=$(jq -r '.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped")) | "\(.name): \(.status)/\(.conclusion)"' <<<"$runs")
+          [ -z "$bad" ] || fail "CI is not green on $sha: $bad"
+          # commit statuses too (for example an E2E status set by another workflow); none at all is fine
+          read -r state count < <(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status" --jq '"\(.state) \(.total_count)"')
+          [ "$count" = 0 ] || [ "$state" = success ] || fail "commit statuses are not green on $sha: $state"
+          { echo "### ${VERSION:-$PROD} = \`$sha\`"; echo; git log --format='- %s' "origin/$PROD..$sha"; } >> "$GITHUB_STEP_SUMMARY"
+          git log --oneline "origin/$PROD..$sha"
+          if [ "$DRY_RUN" = true ]; then echo "Dry run: checks passed, $PROD and tags untouched."; exit 0; fi
+          if [ -z "$VERSION" ]; then git push origin "$sha:refs/heads/$PROD"; exit 0; fi
+          git tag "$VERSION" "$sha"
+          git push --atomic origin "$sha:refs/heads/$PROD" "refs/tags/$VERSION"

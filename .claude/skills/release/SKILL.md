@@ -24,13 +24,13 @@ XrSlider: a poke at the very end of the track now reaches `max`.
 
 ## Cutting a release
 
-1. `git pull`, make sure CI on main is green (GitHub MCP `actions_list`).
+1. `git pull`, make sure CI on develop is green (GitHub MCP `actions_list`).
 2. `pnpm changeset status` to see what goes out; pick the moment with
    Aleksandr if it is a minor.
 3. `pnpm changeset version` → bumps package.json versions, writes
    `packages/*/CHANGELOG.md`, deletes the changesets.
 4. `pnpm install` (lockfile), `pnpm build`, check `CHANGELOG.md` reads well.
-5. Commit `Release vX.Y.Z`, push to main.
+5. Commit `Release vX.Y.Z`, push to develop, then run the Release workflow (dry run, Aleksandr's yes, real run) so main fast-forwards and CI publishes.
 6. CI (`release` job in ci.yml, after check and e2e) runs
    `changeset publish`: publishes versions that are not on npm, pushes tags
    `vue-xr-ui@X.Y.Z`, then `scripts/github-release.mjs` adds `vX.Y.Z` and a

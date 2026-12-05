@@ -4,7 +4,7 @@ name: Roadmap
 # board. Additive only: it never closes, reopens or deletes anything.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths: ['.github/roadmap.yml', 'scripts/roadmap-sync.mjs']
   workflow_dispatch:
     inputs:

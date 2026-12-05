@@ -14,7 +14,7 @@ changes; a pure question with no work needs no wrap-up.
 - `git log --oneline $(git log -1 --format=%H -- journal)..HEAD` — commits
   since the last journal entry (the Stop hook lists them too).
 - Uncommitted work? Commit and push it first, or write down why it stays.
-- CI on main for those commits (GitHub MCP `actions_list`); a red run is a
+- CI on develop for those commits (GitHub MCP `actions_list`); a red run is a
   finding, not something to leave out.
 
 ## 2. Sync the plan (GitHub is the truth for issues)
@@ -64,6 +64,6 @@ Keep it short and factual: it is the project's memory between sessions
 
 ## 4. Commit and report
 
-- Commit `Journal: <task>` (journal + roadmap.yml), push to main.
+- Commit `Journal: <task>` (journal + roadmap.yml), push to develop.
 - Tell Aleksandr in Russian, 3-5 lines: what is done, what changed in the
   plan (closed / new issues), what he needs to check or decide.

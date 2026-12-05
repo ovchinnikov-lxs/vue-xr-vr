@@ -41,6 +41,6 @@ done from CLAUDE.md.
    ```
    (minor for new API before 1.0; patch for fixes).
 10. `pnpm typecheck && pnpm build`, then the `reviewer` agent, then commit
-    `Add XrDialog` with `Closes #N`, push to main.
+    `Add XrDialog` with `Closes #N`, push to develop.
 11. Tell Aleksandr in Russian what to try on the Quest at
     https://vue-xr-vr.vercel.app (skill `headset-check`).
