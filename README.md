@@ -20,16 +20,35 @@ screen with a mouse.
 
 </div>
 
+<!--
+  Demo video slot. When the Quest recording is ready, put it here:
+  - GitHub: drag the .mp4 into a README edit on github.com, it gives a
+    https://github.com/user-attachments/assets/... URL; paste that URL alone
+    on a line and GitHub renders a player.
+  - Or a GIF: .github/assets/demo.gif, ~1200 px wide, under 10 MB:
+    <p align="center"><img src=".github/assets/demo.gif" alt="vue-xr-ui on a Meta Quest 3" width="900"></p>
+-->
+
 <table>
   <tr>
-    <td><img src=".github/assets/controller-rays.jpg" alt="Controller rays pointing at a panel in VR"></td>
-    <td><img src=".github/assets/hand-poke.jpg" alt="A fingertip poking a toggle"></td>
+    <td width="50%"><img src=".github/assets/controller-rays.jpg" alt="Controller rays pointing at a panel in VR"><br><sub>Controller rays: hover, press, drag</sub></td>
+    <td width="50%"><img src=".github/assets/hand-poke.jpg" alt="A fingertip poking a toggle"><br><sub>Hand tracking: poke a toggle with a fingertip</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/assets/keyboard.jpg" alt="On-screen keyboard with a Cyrillic layout, typed with hands"></td>
-    <td><img src=".github/assets/theme.jpg" alt="Light theme with a green accent"></td>
+    <td><img src=".github/assets/window-carry.jpg" alt="A window carried by its handle bar with a controller"><br><sub>Windows you grab by the bar and carry; they turn to face you</sub></td>
+    <td><img src=".github/assets/list-scroll.jpg" alt="A list scrolled with a controller ray"><br><sub>Lists that scroll with a ray or a finger; a drag never selects</sub></td>
+  </tr>
+  <tr>
+    <td><img src=".github/assets/keyboard-hands.jpg" alt="On-screen keyboard with a Cyrillic layout, typed with hands"><br><sub>On-screen keyboard, typed with hands</sub></td>
+    <td><img src=".github/assets/keyboard-languages.jpg" alt="Keyboard with a Ukrainian layout and a language switch"><br><sub>6 layouts (EN RU UK DE FR ES), your own, and voice input</sub></td>
+  </tr>
+  <tr>
+    <td><img src=".github/assets/theme.jpg" alt="Light theme with a green accent"><br><sub>Themes: dark, light, an accent from one colour</sub></td>
+    <td><img src=".github/assets/tooltip.jpg" alt="A tooltip over a control in VR"><br><sub>Tooltips, dialogs, selects that float over scrolling content</sub></td>
   </tr>
 </table>
+
+<p align="center"><i>Screenshots: the <a href="https://vue-xr-vr.vercel.app">playground</a> in an emulated Quest 3 and on a desktop screen. Open it in the Quest browser to try it in the headset.</i></p>
 
 ```vue
 <XrPanel :position="[0, 1.45, -1]" :width="440">
@@ -52,9 +71,19 @@ screen with a mouse.
   to your walls and tables and stay there across sessions (persistent
   anchors), a menu on your hand.
 - **Themes**: dark and light, an accent from one colour, a theme per subtree.
-- **Tested like a user**: 76 end-to-end tests drive every control with the
+- **Tested like a user**: 100+ end-to-end tests drive every control with the
   mouse, controller rays and hands in an emulated Quest 3 on every push.
 - **TypeScript**, tree-shakeable ES modules, Vue 3.5+, three.js, TresJS 5.
+
+## How it is built
+
+A write-up of the architecture and the hard parts: one press model for
+mouse, rays, pinch and poke; binding a flexbox UI engine to Vue's renderer;
+an on-screen keyboard; e2e tests that drive an emulated Quest 3; and the bugs
+only the headset showed.
+
+**[Building a WebXR UI kit on Vue and TresJS](https://vue-xr-ui.vercel.app/articles/building-a-webxr-ui-kit)**
+([по-русски](https://vue-xr-ui.vercel.app/articles/ru/building-a-webxr-ui-kit))
 
 ## Install
 
