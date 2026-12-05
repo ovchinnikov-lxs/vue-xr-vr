@@ -1,5 +1,11 @@
 # @vue-xr-ui/tokens
 
+## 1.0.1
+
+### Patch Changes
+
+- Published from GitHub Actions with npm trusted publishing (OIDC) and provenance; no long-lived npm token is involved any more.
+
 ## 1.0.0
 
 ### Major Changes
