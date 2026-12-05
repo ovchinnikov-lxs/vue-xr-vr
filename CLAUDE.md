@@ -8,7 +8,7 @@ same commit.
 
 `vue-xr-ui`: a Vue 3 component library for WebXR (VR + mixed reality) on
 TresJS / three.js, for the Meta Quest 3 browser, PC VR and desktop.
-It is Aleksandr's portfolio project on the way to becoming an XR engineer.
+It is Aleksandr's portfolio project.
 
 **The end result is a library, not a playground.** 1.0 is done when the
 definition of done at the top of [`.github/roadmap.yml`](.github/roadmap.yml)
