@@ -42,14 +42,14 @@ XrSlider: a poke at the very end of the track now reaches `max`.
 
 - npm organization `vue-xr-ui` (for the `@vue-xr-ui` scope).
 - Trusted publishing (OIDC) on npmjs.com, per package (`vue-xr-ui` and
-  `@vue-xr-ui/tokens`): Settings → Trusted publisher → GitHub Actions,
-  user `ovchinnikov-lxs`, repository `vue-xr-vr`, workflow `ci.yml`,
-  environment empty. No `NPM_TOKEN` secret: the release job publishes with
-  the job's OIDC token (npm >= 11.5.1, installed in the job). npm checks
-  `repository.url` in package.json against the repo. A wrong form shows
-  only at publish time (E404 / ENEEDAUTH). Once a publish has worked:
-  Publishing access → "Require 2FA and disallow tokens", delete the
-  `NPM_TOKEN` secret and revoke the token on npmjs.com.
+  `@vue-xr-ui/tokens`), set up 2026-12-05: GitHub Actions, user
+  `ovchinnikov-lxs`, repository `vue-xr-vr`, workflow `ci.yml`, environment
+  empty, "Allow npm publish". There is no npm token anywhere: the release job
+  publishes with the job's OIDC token (npm >= 11.5.1, installed in the job).
+  npm checks `repository.url` in package.json against the repo. A wrong form
+  shows only at publish time (E404 / ENEEDAUTH). Renaming ci.yml breaks
+  publishing until both trusted publishers are edited on npmjs.com. Every
+  change there asks for Aleksandr's security key.
 
 ## Check the package before releasing something big
 

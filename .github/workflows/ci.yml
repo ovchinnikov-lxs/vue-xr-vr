@@ -118,14 +118,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Publish new versions to npm
         id: publish
-        # Auth: npm trusted publishing when npmjs.com trusts this workflow
-        # (ci.yml), npm swaps the job's OIDC token for a short-lived publish
-        # token. Until that is set up on npmjs.com, the NPM_TOKEN secret
-        # (a granular token, valid until January 2027) is the fallback.
-        # Remove it once trusted publishing has worked once (#46).
+        # Auth: npm trusted publishing. npmjs.com trusts this workflow (ci.yml
+        # in ovchinnikov-lxs/vue-xr-vr) for both packages, and npm swaps the
+        # job's OIDC token for a short-lived publish token. No npm token
+        # exists in the repo (#46). Renaming this file breaks publishing until
+        # the trusted publisher on npmjs.com is updated.
         env:
           NPM_CONFIG_PROVENANCE: true
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           pnpm changeset publish
           # GITHUB_TOKEN may not push tags on commits that touch workflows;
