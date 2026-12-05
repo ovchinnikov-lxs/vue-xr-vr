@@ -30,12 +30,12 @@ import {
   XrWindow,
   darkTheme,
   lightTheme,
-  themePresets,
   useXr,
   useXrFrame,
   useXrTheme,
   withAccent,
 } from 'vue-xr-ui'
+import { designs } from '../designs'
 
 const xr = useXr()
 const theme = useXrTheme()
@@ -83,10 +83,10 @@ const modes = ['Dark', 'Light', { label: 'Auto', value: 'Auto', disabled: true }
 const modeChanged = ref('')
 const accents = ['#3d6cf2', '#22c55e', '#f59e0b', '#f43f5e', '#a855f7']
 const accent = ref(accents[0]!)
-// A design preset replaces the whole theme; mode and accent shape the default one.
+// An example design (src/designs) replaces the whole theme; mode and accent shape the default one.
 const design = ref<Design>('default')
 watchEffect(() => {
-  theme.value = design.value === 'default' ? withAccent(mode.value === 'Dark' ? darkTheme : lightTheme, accent.value) : themePresets[design.value]
+  theme.value = design.value === 'default' ? withAccent(mode.value === 'Dark' ? darkTheme : lightTheme, accent.value) : designs[design.value]
 })
 function toggleTheme() {
   mode.value = mode.value === 'Dark' ? 'Light' : 'Dark'
@@ -298,7 +298,7 @@ useXrFrame((delta) => {
         <XrTabs v-model="mode" :options="modes" @change="(_, option) => (modeChanged = option.label)" />
       </XrBox>
       <XrText v-if="modeChanged" muted>Mode changed to {{ modeChanged }}</XrText>
-      <XrText v-if="design !== 'default'" variant="caption" muted>Mode and accent shape the Default design; the {{ design }} preset has its own.</XrText>
+      <XrText v-if="design !== 'default'" variant="caption" muted>Mode and accent shape the Default design; the {{ design }} design has its own.</XrText>
       <XrBox direction="row" align="center" justify="space-between">
         <XrText variant="label">Accent</XrText>
         <XrBox direction="row" :gap="2">

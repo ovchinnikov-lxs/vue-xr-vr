@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The same components, untouched, under four themes. Each preset is only a
-// theme object: colours, type, panel shaders, ornaments, motion and
-// per-component styles.
+// The same components, untouched, under four themes. The three example
+// designs are only theme objects, built with vue-xr-ui's own tools:
+// colours, type, panel shaders, ornaments, motion and per-component styles.
 import { computed, ref } from 'vue'
 import {
   XrBox,
@@ -21,10 +21,11 @@ import {
   XrToggle,
   XrTooltip,
   darkTheme,
-  themePresets,
 } from 'vue-xr-ui'
+// The example designs live in the playground; see its src/designs.
+import { auroraTheme, holoTheme, risoTheme } from '../../playground/src/designs'
 
-const designs = { Default: darkTheme, Aurora: themePresets.aurora, Holo: themePresets.holo, Riso: themePresets.riso }
+const designs = { Default: darkTheme, Aurora: auroraTheme, Holo: holoTheme, Riso: risoTheme }
 type Design = keyof typeof designs
 const design = ref<Design>('Holo')
 const theme = computed(() => designs[design.value])

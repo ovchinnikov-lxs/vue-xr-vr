@@ -1,13 +1,14 @@
 import { expect, test } from './fixtures'
 
 // The Design panel (src/components/DesignSwitcher.vue) swaps the app theme
-// for a preset (themePresets in @vue-xr-ui/tokens). A preset carries
+// for an example design (src/designs, built with the public theme API). A
+// design carries
 // per-component styles, panel shaders, ornaments and an entrance, so every
 // component changes its whole look, not only colour, and keeps working with
 // every input.
 
-test.describe('design presets, in the browser', () => {
-  test('a preset restyles components, their shaders and ornaments, and back', async ({ scene }) => {
+test.describe('example designs, in the browser', () => {
+  test('a design restyles components, their shaders and ornaments, and back', async ({ scene }) => {
     expect(await scene.background('Increment')).toBe('#3d6cf2')
     expect(await scene.decorCount('#design-panel')).toBe(0)
 
@@ -43,7 +44,7 @@ test.describe('design presets, in the browser', () => {
     expect(await scene.decorCount('Increment')).toBe(0)
   })
 
-  test('controls keep working under a preset', async ({ scene }) => {
+  test('controls keep working under a design', async ({ scene }) => {
     await scene.click('Holo HUD')
     await scene.click('Increment')
     await scene.expectText('Count: 1')
@@ -62,21 +63,21 @@ test.describe('design presets, in the browser', () => {
   })
 })
 
-test.describe('design presets, in the emulated Quest 3', () => {
+test.describe('example designs, in the emulated Quest 3', () => {
   test.beforeEach(async ({ scene, page }) => {
     await scene.emulatorReady()
     await page.getByRole('button', { name: 'Enter VR' }).click()
     await expect.poll(() => scene.state()).toMatchObject({ presenting: true })
   })
 
-  test('a controller ray picks a preset and presses a button', async ({ scene }) => {
+  test('a controller ray picks a design and presses a button', async ({ scene }) => {
     await scene.rayClick('right', 'Liquid Aurora')
     await expect.poll(() => scene.background('Increment')).toBe('#c9b8ff')
     await scene.rayClick('right', 'Increment')
     await scene.expectText('Count: 1')
   })
 
-  test('a fingertip presses buttons under the Riso preset', async ({ scene }) => {
+  test('a fingertip presses buttons under the Riso design', async ({ scene }) => {
     await scene.rayClick('right', 'Riso Print')
     await expect.poll(() => scene.background('Increment')).toBe('#ff48b0')
     await scene.setInputMode('hand')

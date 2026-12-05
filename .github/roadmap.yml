@@ -377,9 +377,9 @@ issues:
     body: |
       Aleksandr asked for every component in four different designs, switchable, and obvious in the docs. A theme only carried colours, radii and type; shapes needed `parts` on each instance.
       Done when: `theme.components` gives each component `ui` and `parts` (or a function of its props), merged under the instance's own; four presets (Neon, Glass, Brutal, Clay) restyle every component; the playground switches them for the whole scene; the docs have a Design systems page with a live switcher; e2e covers the switch with mouse, ray and poke; checked on the headset.
-  - title: "Design languages: panel shaders, ornaments and motion; Aurora, Holo, Riso presets"
+  - title: "Design languages: panel shaders, ornaments and motion; example looks"
     milestone: "1.x"
     labels: [component, docs, needs-headset]
     body: |
       Aleksandr found the four presets of #73 too alike (colours and radii only) and asked for radically different design languages, with animation, like showcase sites. Also the playground and docs buttons looked broken at phone width.
-      Done when: a theme can give panels an animated shader (`panelMaterialClass: '<effect>'`, `defineXrPanelEffect`), add animated ornaments (`decor`) and an entrance (`motion.enter`); three presets (Liquid Aurora, Holo HUD, Riso Print) replace the four; reduced motion holds them still; the playground overlay and design switcher and the docs demos fit a 375 px screen; e2e covers shaders, decor, mouse, ray and poke; checked on the headset (look, frame rate, ornaments fading in).
+      Done when: a theme can give panels an animated shader (`panelMaterialClass: '<effect>'`, `defineXrPanelEffect`), add animated ornaments (`decor`) and an entrance (`motion.enter`); the four presets are removed: the library ships only the tools, and three example looks (Liquid Aurora, Holo HUD, Riso Print) live in the playground as sample code, shown in the guide as what the tools can build; reduced motion holds them still; the playground overlay and design switcher and the docs demos fit a 375 px screen; e2e covers shaders, decor, mouse, ray and poke; checked on the headset (look, frame rate, ornaments fading in).

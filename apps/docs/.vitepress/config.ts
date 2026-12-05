@@ -37,7 +37,7 @@ export default defineConfig({
             { text: 'Core concepts', link: '/guide/concepts' },
             { text: 'Input', link: '/guide/input' },
             { text: 'Theming', link: '/guide/theming' },
-            { text: 'Design systems', link: '/guide/design-systems' },
+            { text: 'Your own design language', link: '/guide/design-systems' },
             { text: 'Build your own look', link: '/guide/custom-look' },
             { text: 'Text and voice input', link: '/guide/text-input' },
             { text: 'Mixed reality', link: '/guide/mixed-reality' },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, darkTheme, defineTheme, lightTheme, pixelSizeAt, themePresets, withAccent } from '../src'
+import { contrastRatio, darkTheme, defineTheme, lightTheme, pixelSizeAt, withAccent } from '../src'
 
 describe('contrastRatio', () => {
   it('is 21 for black on white and 1 for a colour on itself', () => {
@@ -74,9 +74,9 @@ describe('themes', () => {
     const bg = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16))
     return '#' + [1, 2, 3].map((i, k) => Math.round(Number(m[i]) * a + bg[k]! * (1 - a)).toString(16).padStart(2, '0')).join('')
   }
-  for (const t of [darkTheme, lightTheme, ...Object.values(themePresets)]) {
+  for (const t of [darkTheme, lightTheme]) {
     const c = t.colors
-    const light = ['light', 'riso'].includes(t.name)
+    const light = t.name === 'light'
     const surface = flatten(c.surface, light ? '#ffffff' : '#000000')
     // Cards, wells and secondary buttons sit on the panel.
     const on = (color: string) => flatten(color, surface)
@@ -98,9 +98,7 @@ describe('themes', () => {
     })
     it(`${t.name}: focus ring and accent stand out from the surface (3:1)`, () => {
       expect(contrastRatio(c.focusRing, surface)).toBeGreaterThanOrEqual(3)
-      // Riso sets its accent off with ink borders (its component styles),
-      // not with colour alone.
-      if (t.name !== 'riso') expect(contrastRatio(flatten(c.primary, surface), surface)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(flatten(c.primary, surface), surface)).toBeGreaterThanOrEqual(3)
     })
   }
 

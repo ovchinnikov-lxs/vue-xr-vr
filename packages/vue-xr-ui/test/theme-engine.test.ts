@@ -36,22 +36,23 @@ describe('enter motion', () => {
 })
 
 describe('panel effects', () => {
+  defineXrPanelEffect('test-scan', 'outgoingLight *= 0.8;')
   it('maps a registered name to its material class and leaves others alone', () => {
     const Pulse = defineXrPanelEffect('test-pulse', 'outgoingLight *= 0.9;')
     expect(panelEffect('test-pulse')).toBe(Pulse)
     expect(resolveEffects({ panelMaterialClass: 'test-pulse' }).panelMaterialClass).toBe(Pulse)
     expect(resolveEffects({ panelMaterialClass: 'glass' }).panelMaterialClass).toBe('glass')
-    for (const name of ['aurora', 'holo', 'grain', 'segments']) expect(panelEffect(name)).toBeDefined()
+    expect(panelEffect('not-registered')).toBeUndefined()
   })
   it('keys its program by name and code', () => {
-    const material = new (panelEffect('holo')!)()
-    expect(material.customProgramCacheKey()).toMatch(/^vue-xr-ui-effect-holo-/)
+    const material = new (panelEffect('test-scan')!)()
+    expect(material.customProgramCacheKey()).toMatch(/^vue-xr-ui-effect-test-scan-/)
   })
   it('only the double-sided variant (for root plates) draws from behind', () => {
-    const front = new (panelEffect('holo')!)()
+    const front = new (panelEffect('test-scan')!)()
     front.side = 0
     expect(front.side).toBe(0)
-    const both = new (panelEffect('holo', true)!)()
+    const both = new (panelEffect('test-scan', true)!)()
     both.side = 0
     expect(both.side).toBe(2)
     expect(both.customProgramCacheKey()).toBe(front.customProgramCacheKey())

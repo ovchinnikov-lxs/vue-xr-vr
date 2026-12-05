@@ -71,7 +71,7 @@ screen with a mouse.
   to your walls and tables and stay there across sessions (persistent
   anchors), a menu on your hand.
 - **Themes**: dark and light, an accent from one colour, a theme per subtree.
-- **Design systems**: a theme can restyle every component down to its parts, with animated panel shaders, ornaments and entrance motion. Three presets ship: Liquid Aurora, Holo HUD, Riso Print.
+- **Your own design language**: a theme can restyle every component down to its parts, with your own animated panel shaders, ornaments and entrance motion.
 - **Tested like a user**: 100+ end-to-end tests drive every control with the
   mouse, controller rays and hands in an emulated Quest 3 on every push.
 - **TypeScript**, tree-shakeable ES modules, Vue 3.5+, three.js, TresJS 5.
@@ -191,15 +191,15 @@ Themes: `darkTheme`, `lightTheme`, `defineTheme(base, overrides)`, and
 `withAccent(theme, '#22c55e')`, which derives hover, pressed, text-on-accent
 (by contrast) and focus colours from one hex value.
 
-Design systems: a theme's `components` gives each component its own `ui` and
-`parts`, a panel shader (`panelMaterialClass: 'holo'`, or your own via
-`defineXrPanelEffect`), animated ornaments (`decor`) and an entrance
+Your own design language: a theme's `components` gives each component its own `ui` and
+`parts`, a panel shader of your own (`defineXrPanelEffect`, then
+`panelMaterialClass: '<name>'`), animated ornaments (`decor`) and an entrance
 (`motion`), so one theme object changes the whole design language, not only
-colours. Three complete presets come with it: `themePresets.aurora`,
-`.holo` and `.riso`. See them live in
-[Design systems](https://vue-xr-ui.vercel.app/guide/design-systems).
+colours. Three example looks built only that way (sample code in the
+playground, not part of the package) are live in
+[Your own design language](https://vue-xr-ui.vercel.app/guide/design-systems).
 
-<img src=".github/assets/design-systems.jpg" alt="The same components in three design presets: Liquid Aurora, Holo HUD and Riso Print">
+<img src=".github/assets/design-systems.jpg" alt="The same components under three example themes built with vue-xr-ui: Liquid Aurora, Holo HUD and Riso Print">
 
 Voice input: `<XrKeyboard>` has a microphone key that dictates in the active
 layout's language. By default it uses the browser's Web Speech API and hides

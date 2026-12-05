@@ -48,7 +48,7 @@ export const brand = defineTheme(darkTheme, {
 ## A whole design system
 
 A theme can also style each component and its parts (`components`): borders,
-shapes, depth, letter spacing. Three complete presets (Liquid Aurora, Holo HUD, Riso Print) come with the library, with their own panel shaders, ornaments and motion.
+shapes, depth, letter spacing. Panel shaders, ornaments and motion go further: see [Your own design language](./design-systems), with three example looks built that way.
 See [Design systems](./design-systems).
 
 `@vue-xr-ui/tokens` has the same tokens without Vue, for use in other

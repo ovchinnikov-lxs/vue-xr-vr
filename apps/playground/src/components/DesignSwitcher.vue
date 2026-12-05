@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Four complete looks for every component in the scene. A preset is only a
-// theme object (colours, shaders, ornaments, motion, per-component styles),
-// so switching one restyles everything without touching a single component.
+// Four complete looks for every component in the scene. Each example design
+// (src/designs) is only a theme object built with vue-xr-ui's own tools
+// (colours, shaders, ornaments, motion, per-component styles), so switching
+// one restyles everything without touching a single component.
 import { onBeforeUnmount, ref } from 'vue'
 import { XrPanel, XrRadioGroup, XrTabs, XrText } from 'vue-xr-ui'
 

@@ -27,13 +27,13 @@ readability. See [Core concepts](../guide/concepts#units-dmm).
 | `typography`     | `{ caption, body, label, title, headline }`  | Each a `TypeStyle`: `fontSize` (dmm), `lineHeight`, `fontWeight`. 14, 18, 18, 24, 32 dmm. |
 | `interaction`    | `{ minTarget, pressDepth, hoverScale }`      | `minTarget` (48 dmm) is the smallest control that is easy to hit with a ray or poke with a finger; `pressDepth` (4 dmm) is how far a pressed control sinks; `hoverScale` (1.03). |
 | `viewingDistance`| `number`                                     | Metres at which panels are designed to be read (1). |
-| `components`     | `ComponentStyles` (optional)                 | Per component: `ui` and `parts` (raw uikit properties), or a function of the instance's props returning them. Merged under each instance's own. A style may also name a panel shader (`panelMaterialClass: 'holo'`) and add `decor`. See [Design systems](../guide/design-systems). |
+| `components`     | `ComponentStyles` (optional)                 | Per component: `ui` and `parts` (raw uikit properties), or a function of the instance's props returning them. Merged under each instance's own. A style may also name a panel shader registered with `defineXrPanelEffect` (`panelMaterialClass: 'scan'`) and add `decor`. See [Your own design language](../guide/design-systems). |
 | `motion`         | `MotionTokens` (optional)                    | `enter` (`'none' \| 'rise' \| 'unfold' \| 'glitch'`) and `duration` (ms): how root panels, windows and dialogs appear. |
 
-### Presets
+### Building your own
 
-`auroraTheme`, `holoTheme` and `risoTheme` (also as `themePresets.aurora`,
-`.holo`, `.riso`) are complete themes, `components` and `motion` included. See them live in [Design systems](../guide/design-systems).
+`darkTheme` and `lightTheme` are the only themes in the library. How far a
+theme of your own can go, with live examples: [Your own design language](../guide/design-systems).
 
 ### Colours
 

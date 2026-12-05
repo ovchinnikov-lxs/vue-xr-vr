@@ -12,8 +12,8 @@ small to total.
 
 Colours, radius, spacing and type for everything at once, and through its
 `components` styles, the shape of every component and its parts. A theme
-alone gives looks as different as Holo HUD and Riso Print: see
-[Design systems](./design-systems) and [Theming](./theming).
+alone can build looks as different as a hologram HUD and a risograph print: see
+[Your own design language](./design-systems) and [Theming](./theming).
 
 ## 2. `ui` and `parts`
 
