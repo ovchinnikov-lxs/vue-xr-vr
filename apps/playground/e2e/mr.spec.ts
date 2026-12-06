@@ -30,6 +30,8 @@ test.describe('a lazy follow panel', () => {
   })
 
   test('starts in front of the viewer and comes back after a turn', async ({ scene }) => {
+    // On a slow CI renderer the session's first frames can still be gliding it in.
+    await expect.poll(async () => (await scene.seenAt('#hud')).distance, { timeout: 10_000 }).toBeCloseTo(0.9, 1)
     const start = await scene.seenAt('#hud')
     expect(start.angle).toBeLessThan(2)
     expect(start.distance).toBeCloseTo(0.9, 1)

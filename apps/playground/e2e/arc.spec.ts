@@ -39,7 +39,7 @@ test('browser: panels and a window side by side on the arc; a new one re-arrange
   expect((await scene.worldCenter('#arc-a'))[1]).toBeCloseTo(1.4, 2)
   await scene.click('#arc-add')
   await expect.poll(() => scene.isShown('#arc-d')).toBe(true)
-  await expect.poll(async () => flat(await scene.worldCenter('#arc-d'))).toBeCloseTo(1.2, 2)
+  await expect.poll(() => scene.worldCenter('#arc-d').then(flat, () => 0)).toBeCloseTo(1.2, 2)
   const after = await expectOnArc(scene, ['#arc-a', '#arc-b', '#arc-c', '#arc-window', '#arc-d'])
   // Re-centred: the first panel moved over by half a slot.
   expect(Math.abs(angle(after[0]!) - angle(before[0]!))).toBeGreaterThan(0.05)
@@ -56,7 +56,7 @@ test.describe('in the emulated Quest 3', () => {
     const before = await expectOnArc(scene, ['#arc-a', '#arc-b', '#arc-c', '#arc-window'])
     await scene.rayClick('right', '#arc-add')
     await expect.poll(() => scene.isShown('#arc-d')).toBe(true)
-    await expect.poll(async () => flat(await scene.worldCenter('#arc-d'))).toBeCloseTo(1.2, 2)
+    await expect.poll(() => scene.worldCenter('#arc-d').then(flat, () => 0)).toBeCloseTo(1.2, 2)
     const after = await expectOnArc(scene, ['#arc-a', '#arc-b', '#arc-c', '#arc-window', '#arc-d'])
     expect(Math.abs(angle(after[0]!) - angle(before[0]!))).toBeGreaterThan(0.05)
   })

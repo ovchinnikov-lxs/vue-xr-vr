@@ -28,10 +28,10 @@ async function useWindows(scene: Scene, press: (label: string) => Promise<void>)
   await press('#open-mail')
   await expect.poll(() => scene.isShown('#mail')).toBe(true)
   await scene.expectText(status('mail'))
-  const mail = await scene.worldCenter('#mail')
   const player = await scene.worldCenter('#player')
   // Each is ~0.33 m wide: centres further apart than that do not overlap.
-  expect(Math.abs(mail[0]! - player[0]!)).toBeGreaterThan(0.33)
+  // Polled: it moves to its free place once laid out, a few frames after it opens.
+  await expect.poll(() => scene.worldCenter('#mail').then((m) => Math.abs(m[0]! - player[0]!), () => 0)).toBeGreaterThan(0.33)
 }
 
 test.describe('workspace in the browser', () => {
