@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { House, Settings } from 'lucide'
-import { XrBox, XrButton, XrExitButton, XrFollow, XrHandMenu, XrPanel, XrPlanes, XrSessionMenu, XrText, XrToggle, useXr } from 'vue-xr-ui'
+import { XrBox, XrButton, XrExitButton, XrFollow, XrHandMenu, XrNotificationCenter, XrPanel, XrPlanes, XrSessionMenu, XrText, XrToaster, XrToggle, useXr, useXrNotify } from 'vue-xr-ui'
 import AreaWindow from './panels/AreaWindow.vue'
 import ConnectWindow from './panels/ConnectWindow.vue'
 import { home } from './home/context'
@@ -11,6 +11,27 @@ const xr = useXr()
 const showConnect = ref(false)
 const showSurfaces = ref(false)
 const menuOpen = ref(false)
+
+// A failed call (a bulb out of range) stays as a toast with Retry until the
+// user deals with it, even if they were looking at another room; the hand
+// menu keeps the history. One toast per device: a second failure replaces it.
+const { notify } = useXrNotify()
+onBeforeUnmount(
+  home.onCallFailed((failure) =>
+    notify({
+      id: `call-${failure.entityId}`,
+      type: 'error',
+      title: 'Not done',
+      text: failure.message,
+      action: {
+        label: 'Retry',
+        onPress: async () => {
+          if (await failure.retry()) notify({ id: `call-${failure.entityId}`, type: 'success', title: 'Done', text: 'It worked this time.' })
+        },
+      },
+    }),
+  ),
+)
 
 // Start where the user left off: the demo home, or their Home Assistant.
 onMounted(async () => {
@@ -63,7 +84,9 @@ const statusLine = computed(() => {
       <XrButton variant="secondary" size="sm" block @click="showConnect = true">Connection…</XrButton>
       <XrExitButton block />
     </XrPanel>
+    <XrNotificationCenter name="notifications" :width="320" :max-height="200" :padding="3" :position="[0, 0.13, 0]" :ui="{ anchorY: 'bottom' }" />
   </XrHandMenu>
+  <XrToaster />
   <XrSessionMenu :gesture="!menuOpen" />
 
   <!-- While placing panels: where the walls and tables are. -->

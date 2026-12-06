@@ -6,8 +6,11 @@ import type { EntityState, HomeBackend, HomeHandlers, HomeLayout } from './types
  * `state_changed`). The thermostat drifts toward its target and the track
  * plays on, so the dashboard has something to show without a server.
  */
-export function demoHome(options: { latency?: number; tick?: number } = {}): HomeBackend {
+export function demoHome(options: { latency?: number; tick?: number; flaky?: readonly string[] } = {}): HomeBackend {
   const latency = options.latency ?? 120
+  // Devices whose first command times out, like a Zigbee bulb out of range:
+  // the dashboard shows the failure with Retry, and Retry works.
+  const flaky = new Set(options.flaky ?? ['light.kitchen_pendant'])
   const tickMs = options.tick ?? 1000
   let states = new Map<string, EntityState>()
   let handlers: HomeHandlers | undefined
@@ -80,8 +83,10 @@ export function demoHome(options: { latency?: number; tick?: number } = {}): Hom
     call(domain, service, entityId, data = {}) {
       const run = services[`${domain}.${service}`]
       if (!run) return Promise.reject(new Error(`The demo home has no ${domain}.${service}.`))
-      return new Promise((resolve) =>
+      const fails = flaky.delete(entityId)
+      return new Promise((resolve, reject) =>
         setTimeout(() => {
+          if (fails) return reject(new Error(`${String(states.get(entityId)?.attributes.friendly_name ?? entityId)} did not answer.`))
           run(entityId, data)
           resolve()
         }, latency),

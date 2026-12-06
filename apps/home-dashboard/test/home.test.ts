@@ -27,6 +27,20 @@ describe('demo home', () => {
     backend.stop()
   })
 
+  it('a flaky device fails its first command, then answers', async () => {
+    vi.useFakeTimers()
+    const backend = demoHome({ latency: 10, flaky: ['light.bedside'] })
+    await backend.start({ states() {}, changed() {}, lost() {} })
+    const first = backend.call('light', 'turn_on', 'light.bedside')
+    const failed = expect(first).rejects.toThrow('Bedside did not answer.')
+    await vi.advanceTimersByTimeAsync(10)
+    await failed
+    const second = backend.call('light', 'turn_on', 'light.bedside')
+    await vi.advanceTimersByTimeAsync(10)
+    await expect(second).resolves.toBeUndefined()
+    backend.stop()
+  })
+
   it('rejects a service it does not have', async () => {
     const backend = demoHome()
     await backend.start({ states() {}, changed() {}, lost() {} })

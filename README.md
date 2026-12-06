@@ -165,6 +165,8 @@ Full guide: [Getting started](https://vue-xr-ui.vercel.app/guide/getting-started
 | `<XrAnchor>` | Keeps content at a spot in the room across sessions and reloads (persistent WebXR anchors on Quest): `id`, slot `place()` / `forget()`. `useXrAnchor(id)` in code. |
 | `<XrHandMenu>` | A menu above the palm when you turn it toward your face (tracked hands); poke it with the other hand. `hand`, `angle`, `offset`, `open` / `close`. |
 | `<XrPlanes>` | Draws the walls, tables and floor the headset found (plane detection), filtered by `labels`. `useXrPlanes()` gives the planes. |
+| `<XrToaster>` | Toasts for `useXrNotify().notify({ type, title, text, action, persistent })`, kept in view (lazy follow). `info` / `success` close after `duration` counted only while in view; errors, warnings and toasts with an action stay until dismissed or acted on. |
+| `<XrNotificationCenter>` | The notification history: unread count, mark read, actions (Retry) still there, remove, clear. Fits a hand menu or a HUD. |
 | `<XrThemeProvider>` | A theme for everything inside it: `theme` and/or `accent`. |
 | `<XrEnterButton>` | DOM button to enter/exit VR or AR. |
 | `<XrExitButton>` | Button in the scene that ends the session (shown only in one); works with hands alone. |

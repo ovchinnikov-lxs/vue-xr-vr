@@ -149,6 +149,48 @@ useXrFrame(() => {
 
 See [Mixed reality](../guide/mixed-reality#anchors-staying-put-in-the-room).
 
+## `useXrNotify()`
+
+```ts
+function useXrNotify(): XrNotifier
+```
+
+The scene's notifications: post a toast and keep a history. Each
+`<XrScene>` has its own queue; call it in a component inside the scene.
+[`<XrToaster>`](../components/XrToaster) shows the toasts and
+[`<XrNotificationCenter>`](../components/XrNotificationCenter) the history.
+
+```ts
+const { notify, unread } = useXrNotify()
+notify({ type: 'success', title: 'Saved' })
+notify({ id: 'save', type: 'error', title: 'Save failed', text: 'Offline', action: { label: 'Retry', onPress: save } })
+```
+
+`notify(options)` takes:
+
+| Option       | Type                                          | Description |
+| ------------ | --------------------------------------------- | ----------- |
+| `title`      | `string`                                      | One short line. |
+| `text`       | `string`                                      | More detail, under the title. |
+| `type`       | `'info' \| 'success' \| 'warning' \| 'error'` | Colour and icon. `info` by default. |
+| `action`     | `{ label, onPress }`                          | A button on the toast and in the centre. |
+| `persistent` | `boolean`                                     | Stay until dismissed. Errors, warnings and toasts with an action always do. |
+| `duration`   | `number`                                      | Milliseconds in view before it closes, instead of the toaster's. |
+| `id`         | `string`                                      | Replaces the notification with this id ("Saving…" → "Saved"). |
+
+| Member          | Type                                    | Description |
+| --------------- | --------------------------------------- | ----------- |
+| `notify(o)`     | `string`                                | Posts one; returns its id. |
+| `history`       | `ComputedRef<XrNotification[]>`         | Everything kept, newest first: `read`, `toast` (still shown), `time`. |
+| `toasts`        | `ComputedRef<XrNotification[]>`         | The ones still shown as toasts. |
+| `unread`        | `ComputedRef<number>`                   | How many are not read. |
+| `max`           | `Ref<number>`                           | How many the history keeps (50). |
+| `dismiss(id)`   | `void`                                  | Closes its toast, marks it read. |
+| `act(id)`       | `void`                                  | Runs its action, closes its toast, marks it read. |
+| `markRead(id?)` | `void`                                  | Marks one, or all, read. |
+| `remove(id)`    | `void`                                  | Drops one from the history. |
+| `clear()`       | `void`                                  | Empties the history. |
+
 ## Headless controls
 
 The behaviour of the built-in controls without their look. See

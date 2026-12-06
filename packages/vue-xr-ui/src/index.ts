@@ -33,6 +33,8 @@ export { webSpeechRecognizer, recordingRecognizer, type XrSpeechRecognizer, type
 export { XrEnterButton } from './components/XrEnterButton'
 export { XrExitButton } from './components/XrExitButton'
 export { XrSessionMenu } from './components/XrSessionMenu'
+export { XrToaster } from './components/XrToaster'
+export { XrNotificationCenter } from './components/XrNotificationCenter'
 
 export { useXr } from './composables/useXr'
 export { useXrFrame } from './composables/useXrFrame'
@@ -40,6 +42,8 @@ export { useXrTheme } from './composables/useXrTheme'
 export { useXrReducedMotion } from './composables/useXrReducedMotion'
 export { useXrPlanes } from './composables/useXrPlanes'
 export { useXrAnchor } from './composables/useXrAnchor'
+export { useXrNotify } from './composables/useXrNotify'
+export type { XrNotifier, XrNotification, XrNotificationAction, XrNotificationType, XrNotifyOptions } from './runtime/notify'
 export {
   useXrPress,
   useXrFocusable,

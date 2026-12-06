@@ -27,6 +27,10 @@ export interface ColorTokens {
   ghostHover: ColorToken
   ghostActive: ColorToken
   danger: ColorToken
+  /** Good news: a saved change, a finished task (notifications). Falls back to `primary`. */
+  success?: ColorToken
+  /** Needs attention but nothing failed (notifications). Falls back to `danger`. */
+  warning?: ColorToken
   focusRing: ColorToken
   disabled: ColorToken
   onDisabled: ColorToken
@@ -102,10 +106,14 @@ export interface ComponentParts {
   XrTextField: 'input'
   XrNumberInput: 'decrement' | 'increment' | 'field' | 'suffix'
   XrKeyboard: 'key' | 'accent' | 'label'
-  XrWindow: 'handle' | 'bar'
+  XrWindow: 'handle' | 'bar' | 'close' | 'inactive'
   XrDialog: 'header' | 'title' | 'close' | 'actions'
   XrSessionMenu: 'hint' | 'stay' | 'exit'
   XrExitButton: never
+  XrToaster: 'toast' | 'icon' | 'title' | 'text' | 'action' | 'close'
+  XrNotificationCenter: 'header' | 'badge' | 'item' | 'empty'
+  XrOrnament: never
+  XrPopover: 'popover'
 }
 
 /** A component that takes styles from the theme. */
@@ -205,6 +213,8 @@ export const darkTheme: ThemeTokens = {
     ghostHover: 'rgba(255, 255, 255, 0.08)',
     ghostActive: 'rgba(255, 255, 255, 0.14)',
     danger: '#ff5a5f',
+    success: '#3ccf7a',
+    warning: '#f5b23d',
     focusRing: '#9db5ff',
     disabled: '#2a2d36',
     onDisabled: '#6b7080',
@@ -238,6 +248,8 @@ export const lightTheme: ThemeTokens = {
     ghostHover: 'rgba(15, 20, 30, 0.06)',
     ghostActive: 'rgba(15, 20, 30, 0.12)',
     danger: '#cf353c',
+    success: '#1f9d55',
+    warning: '#b7791f',
     focusRing: '#2f5ff0',
     disabled: '#e3e7ef',
     onDisabled: '#9aa1b0',

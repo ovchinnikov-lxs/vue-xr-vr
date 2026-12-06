@@ -1,7 +1,7 @@
 import { defineComponent, markRaw, onBeforeUnmount, watch, type PropType } from 'vue'
 import { Content } from '@pmndrs/uikit'
 import { signal } from '@preact/signals-core'
-import { DoubleSide, Mesh, MeshBasicMaterial, ShapeGeometry, Vector3, type BufferGeometry } from 'three'
+import { DoubleSide, Matrix4, Mesh, MeshBasicMaterial, Plane, ShapeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { useXrTheme } from '../composables/useXrTheme'
@@ -96,6 +96,37 @@ function parse(svg: string): Parsed | undefined {
   return { geometry, center, size }
 }
 
+const NO_CLIP = new Plane(new Vector3(-1, 0, 0), Number.MAX_SAFE_INTEGER)
+const toWorld = new Matrix4()
+const scratch = new Plane()
+
+/**
+ * The world-space planes of the scroll / overflow clip around a Content.
+ * uikit's own (createGlobalClippingPlanes) map the clip rect, which is in
+ * the layout root's space, with the root's parent matrix only, leaving out
+ * the root's own position and rotation: inside an XrList of a panel that is
+ * not at the origin the icon was clipped away entirely. Text and panels clip
+ * in their shaders and are not affected.
+ */
+function contentClippingPlanes(content: Content): Plane[] {
+  return [0, 1, 2, 3].map((i) => {
+    const compute = () => {
+      const local = content.parentContainer.peek()?.clippingRect.value?.planes[i]
+      const root = (content.root.peek() as { component?: Object3D } | undefined)?.component
+      if (!local || !root) return scratch.copy(NO_CLIP)
+      root.updateMatrix()
+      if (root.parent) toWorld.multiplyMatrices(root.parent.matrixWorld, root.matrix)
+      else toWorld.copy(root.matrix)
+      return scratch.copy(local).applyMatrix4(toWorld)
+    }
+    // three.js reads `normal` and `constant` when it uploads the planes.
+    return Object.defineProperties(new Plane(), {
+      normal: { get: () => compute().normal },
+      constant: { get: () => compute().constant },
+    })
+  })
+}
+
 /**
  * Parsed icons, shared: thirty checked checkboxes triangulate the check once
  * and share one geometry buffer (each keeps its own material, for colour).
@@ -152,7 +183,12 @@ export const XrIcon = defineComponent({
     const theme = useXrTheme()
     const boundingBox = signal<{ center: Vector3; size: Vector3 } | undefined>(undefined)
     const { node, render } = useUikitNode(
-      (initial) => new Content(initial, undefined, { boundingBox, depthWriteDefault: false, remeasureOnChildrenChange: false }),
+      (initial) => {
+        const content = new Content(initial, undefined, { boundingBox, depthWriteDefault: false, remeasureOnChildrenChange: false })
+        // Handed to the mesh by notifyAncestorsChanged below.
+        ;(content as { clippingPlanes: Plane[] }).clippingPlanes = contentClippingPlanes(content)
+        return content
+      },
       () => ({
         width: props.size,
         height: props.size,

@@ -14,6 +14,7 @@ import { createPlaneTracker } from '../runtime/planes'
 import { EFFECT_EPOCH, effectTime } from '../runtime/effects'
 import { useXrReducedMotion } from '../composables/useXrReducedMotion'
 import { createTrackingGuard } from '../runtime/tracking'
+import { createNotifier, XR_NOTIFIER } from '../runtime/notify'
 
 /**
  * Turns a <TresCanvas> into an XR-capable scene. Place it directly inside
@@ -119,6 +120,8 @@ export const XrScene = defineComponent({
     })
     const focusScope = createFocusScope()
     provide(FOCUS_SCOPE, focusScope)
+    // Toasts and their history (useXrNotify), per scene like focus.
+    provide(XR_NOTIFIER, createNotifier())
     // Tab, arrows, Enter and Space drive the scene's controls while the
     // canvas has focus (a click on it, or Tab from the page). At the last
     // control Tab leaves the canvas for the page; in a session it wraps.

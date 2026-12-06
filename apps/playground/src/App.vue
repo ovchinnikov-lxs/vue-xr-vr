@@ -14,6 +14,9 @@ const stats = params.has('stats')
 // `?scene=mr`: the mixed reality scene (passthrough, follow, planes, anchors, hand menu).
 const mr = params.get('scene') === 'mr'
 const MixedReality = defineAsyncComponent(() => import('./scenes/MixedReality.vue'))
+// `?scene=patterns`: notifications, contextual panels, a window workspace, an arc of panels.
+const patterns = params.get('scene') === 'patterns'
+const Patterns = defineAsyncComponent(() => import('./scenes/Patterns.vue'))
 // Tests open `/?e2e`: the emulator runs headless and is driven from code.
 // `&room=<id>` loads a synthetic room for MR tests (planes, passthrough).
 const room: EmulatedRoom | false = (params.get('room') as EmulatedRoom | null) ?? false
@@ -25,6 +28,7 @@ const emulator = createXrEmulator(params.has('e2e') ? { devUI: false, room } : m
     <TresPerspectiveCamera :position="[0, 1.5, 0.1]" :look-at="[0, 1.3, -1]" :fov="60" />
     <XrScene :emulator="emulator">
       <MixedReality v-if="mr" />
+      <Patterns v-else-if="patterns" />
       <HelloPanel v-else />
       <component :is="TestHook" v-if="TestHook" />
       <FrameStats v-if="stats" />
@@ -40,6 +44,8 @@ const emulator = createXrEmulator(params.has('e2e') ? { devUI: false, room } : m
       <XrEnterButton mode="vr" />
       <XrEnterButton mode="ar" />
       <a class="docs-link" href="?scene=mr">Mixed reality</a>
+      <a v-if="!patterns" class="docs-link" href="?scene=patterns">Patterns</a>
+      <a v-else class="docs-link" href="?">Components</a>
     </template>
     <a class="docs-link" href="https://vue-xr-ui.vercel.app" target="_blank" rel="noopener">Docs</a>
   </div>

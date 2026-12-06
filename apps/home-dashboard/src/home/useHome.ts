@@ -32,6 +32,16 @@ export function saveConnection(connection: Connection) {
   }
 }
 
+/** A service call that failed. */
+export interface CallFailure {
+  domain: string
+  service: string
+  entityId: string
+  message: string
+  /** Makes the same call again. */
+  retry: () => Promise<boolean>
+}
+
 export interface AreaView extends Area {
   entities: EntityState[]
 }
@@ -116,16 +126,27 @@ export function createHome() {
     status.value = 'idle'
   }
 
-  /** Calls a service; a failure shows as the error line and does not throw. */
-  async function call(domain: string, service: string, entityId: string, data?: Record<string, unknown>) {
+  const failureListeners = new Set<(failure: CallFailure) => void>()
+  /** Hears every failed service call, with a way to try it again (the scene shows it as a toast). */
+  function onCallFailed(listener: (failure: CallFailure) => void) {
+    failureListeners.add(listener)
+    return () => failureListeners.delete(listener)
+  }
+
+  /** Calls a service; a failure goes to the error line and the failure listeners, and does not throw. */
+  async function call(domain: string, service: string, entityId: string, data?: Record<string, unknown>): Promise<boolean> {
     try {
       await backend?.call(domain, service, entityId, data)
+      return true
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e)
+      const failure: CallFailure = { domain, service, entityId, message: error.value, retry: () => call(domain, service, entityId, data) }
+      for (const listener of failureListeners) listener(failure)
+      return false
     }
   }
 
-  return { status, error, source, states, rooms, connect, disconnect, call }
+  return { status, error, source, states, rooms, connect, disconnect, call, onCallFailed }
 }
 
 export type Home = ReturnType<typeof createHome>
