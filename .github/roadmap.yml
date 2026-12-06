@@ -422,3 +422,9 @@ issues:
     body: |
       The Codecov badge read 8% because Codecov's default branch was `main`, still on an old release, and components had only e2e tests.
       Done when: a Node harness (test/helpers/mount.ts) mounts every component over real uikit nodes; unit tests cover components, runtime, headless composables, XrScene and the emulator entry; `pnpm test:coverage` fails below statements 95 / branches 90 / functions 94 / lines 96; codecov.yml sets `develop` as the default branch and the README badge points at it.
+  - title: "XrSlider: the fill covers the thumb"
+    milestone: "1.x"
+    labels: [bug]
+    body: |
+      The blue fill bar draws over the left half of the round thumb (flat and VR). Fill and thumb are sibling uikit panels with the same draw order.
+      Done when: the thumb is always drawn over the fill; a unit test and an e2e pixel check cover it.

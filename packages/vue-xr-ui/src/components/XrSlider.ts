@@ -167,6 +167,10 @@ export const XrSlider = defineComponent({
         // sign that the slider has it.
         transformScale: dragging.value ? 1.2 : 1,
         transformTranslateZ: dragging.value ? 2 : 0,
+        // Fill and thumb are sibling panels with the same uikit draw order, so
+        // the fill could cover the thumb. A positive offset draws the thumb
+        // later in the same instanced batch; unlike zIndex it leaves hit tests alone.
+        zIndexOffset: 1,
         ...thumb,
         positionLeft: `${fraction() * 100}%`,
         positionTop: (size(styled.parts.track, 'height', trackHeight) - height) / 2,

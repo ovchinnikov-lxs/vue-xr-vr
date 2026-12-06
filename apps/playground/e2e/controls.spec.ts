@@ -41,6 +41,17 @@ test.describe('toggle and slider in the browser', () => {
     await scene.mouseDrag('#volume.track', 0.75, 0)
     await scene.expectText('Volume: 0')
   })
+
+  test('the thumb is drawn over the fill', async ({ scene, page }) => {
+    // Left of the thumb's centre the fill runs under it, right of it only the
+    // track: both halves must show the thumb's own colour.
+    const pixel = async (fx: number) => {
+      const at = await scene.screenPoint('#volume.thumb', fx)
+      return page.evaluate(({ x, y }) => window.__xrTest!.pixel(x, y), at)
+    }
+    const [left, right] = [await pixel(0.3), await pixel(0.7)]
+    for (let i = 0; i < 3; i++) expect(Math.abs(left[i]! - right[i]!)).toBeLessThan(10)
+  })
 })
 
 test.describe('toggle and slider in the emulated Quest 3', () => {

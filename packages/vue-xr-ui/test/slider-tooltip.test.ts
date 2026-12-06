@@ -51,6 +51,24 @@ describe('XrSlider', () => {
     expect(p(r.t.byName('thumb')).transformTranslateZ).toBe(0)
   })
 
+  it('draws the thumb over the fill, even when a part style overrides it', async () => {
+    // Fill and thumb are sibling panels: uikit gives them the same draw order
+    // unless told otherwise, and the fill then covered half the thumb.
+    // uikit's draw order: zIndex, then depth, then element type, then patch.
+    const order = (node: UikitComponent) => {
+      const o = node.orderInfo.value!
+      return [o.majorIndex, o.minorIndex, o.elementType, o.patchIndex]
+    }
+    const drawnAfter = (a: number[], b: number[]) => {
+      const i = a.findIndex((v, k) => v !== b[k])
+      return i >= 0 && a[i] > b[i]
+    }
+    for (const parts of [undefined, { thumb: { backgroundColor: 'red' } }]) {
+      const r = await slider(parts ? { parts } : {}, 50)
+      expect(drawnAfter(order(r.t.byName('thumb')), order(r.t.byName('fill')))).toBe(true)
+    }
+  })
+
   it('keeps decimal steps exact and clamps to min and max', async () => {
     const r = await slider({ min: 0, max: 1, step: 0.1 }, 0)
     r.at(0.3)
