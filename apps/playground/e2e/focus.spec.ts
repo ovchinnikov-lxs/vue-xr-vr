@@ -113,7 +113,8 @@ test.describe('keyboard navigation', () => {
   test('Tab scrolls a list to the focused item', async ({ scene, page }) => {
     await scene.click('List')
     await focusCanvas(page)
-    expect(Math.abs(await scene.inViewAt('Track 10', '#tracks'))).toBeGreaterThan(0.5)
+    // The tab's list lays out a few frames later on a slow CI renderer.
+    await expect.poll(() => scene.inViewAt('Track 10', '#tracks').then(Math.abs, () => 0)).toBeGreaterThan(0.5)
     await tabTo(page, scene, 'Track 10')
     await expect.poll(async () => Math.abs(await scene.inViewAt('Track 10', '#tracks'))).toBeLessThan(0.5)
     await tabTo(page, scene, 'Track 12')

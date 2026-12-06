@@ -12,6 +12,10 @@ const angle = (p: V) => Math.atan2(p[0]!, p[2]!)
 
 /** On the circle, at panel height, side by side without overlapping, facing the centre. */
 async function expectOnArc(scene: Scene, labels: string[]) {
+  // Behind the viewer, out of the first frames' work: a slow CI renderer lays them out late.
+  await expect
+    .poll(() => Promise.all(labels.map((l) => scene.worldCenter(l))).then((ps) => ps.every((p) => Math.abs(flat(p) - 1.2) < 0.005), () => false))
+    .toBe(true)
   const points = await Promise.all(labels.map((l) => scene.worldCenter(l)))
   for (const p of points) {
     expect(flat(p)).toBeCloseTo(1.2, 2)
