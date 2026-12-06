@@ -48,6 +48,15 @@ test.describe('in the emulated Quest 3', () => {
     await expect.poll(() => scene.state()).toMatchObject({ presenting: true })
   })
 
+  test('controller ray: Arc +1 adds a panel behind, and the arc re-centres', async ({ scene }) => {
+    const before = await expectOnArc(scene, ['#arc-a', '#arc-b', '#arc-c', '#arc-window'])
+    await scene.rayClick('right', '#arc-add')
+    await expect.poll(() => scene.isShown('#arc-d')).toBe(true)
+    await expect.poll(async () => flat(await scene.worldCenter('#arc-d'))).toBeCloseTo(1.2, 2)
+    const after = await expectOnArc(scene, ['#arc-a', '#arc-b', '#arc-c', '#arc-window', '#arc-d'])
+    expect(Math.abs(angle(after[0]!) - angle(before[0]!))).toBeGreaterThan(0.05)
+  })
+
   test('hands: a window pinched off the arc stays where it was put', async ({ scene }) => {
     await expectOnArc(scene, ['#arc-a', '#arc-b', '#arc-c', '#arc-window'])
     await scene.setInputMode('hand')

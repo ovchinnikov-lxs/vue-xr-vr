@@ -64,4 +64,23 @@ describe('createHome', () => {
     ])
     home.disconnect()
   })
+
+  it('a failed command reaches the failure listeners with a Retry that works', async () => {
+    const home = createHome()
+    await home.connect({ source: 'demo', url: '', token: '' })
+    const failures: Array<{ entityId: string; message: string; retry: () => Promise<boolean> }> = []
+    const stop = home.onCallFailed((f) => failures.push(f))
+    const before = home.states.value.get('light.kitchen_pendant')?.state
+    // The demo's kitchen pendant misses its first command (see demoHome `flaky`).
+    expect(await home.call('light', 'toggle', 'light.kitchen_pendant')).toBe(false)
+    expect(failures).toHaveLength(1)
+    expect(failures[0]).toMatchObject({ entityId: 'light.kitchen_pendant', message: expect.stringContaining('did not answer') })
+    expect(await failures[0]!.retry()).toBe(true)
+    await vi.waitFor(() => expect(home.states.value.get('light.kitchen_pendant')?.state).not.toBe(before))
+    stop()
+    expect(await home.call('light', 'nope', 'light.kitchen_pendant')).toBe(false)
+    expect(failures).toHaveLength(1)
+    home.disconnect()
+  })
 })
+

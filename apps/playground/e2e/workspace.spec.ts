@@ -72,6 +72,21 @@ test.describe('workspace in the emulated Quest 3', () => {
     await expect.poll(() => scene.isShown('#mail')).toBe(false)
   })
 
+  test('controller ray: save a layout, recenter, restore', async ({ scene }) => {
+    await scene.rayClick('right', '#save-layout')
+    await scene.expectText(status('arc-window', 'Layout saved'))
+    const before = await scene.worldCenter('#player')
+    await scene.rayClick('right', '#recenter')
+    await expect.poll(async () => distance(before, await scene.worldCenter('#player'))).toBeGreaterThan(0.1)
+    // Every open window in front of the viewer (-z), the arc's window too.
+    for (const label of ['#player', '#notes', '#arc-window']) expect((await scene.worldCenter(label))[2]!).toBeLessThan(0)
+    await scene.rayClick('right', '#restore-layout')
+    await scene.expectText(status('arc-window', 'Layout restored'))
+    await expect.poll(async () => distance(before, await scene.worldCenter('#player'))).toBeLessThan(0.005)
+    // The arc's window went back behind the viewer.
+    expect((await scene.worldCenter('#arc-window'))[2]!).toBeGreaterThan(0)
+  })
+
   test('hands: poke close and open', async ({ scene }) => {
     await scene.setInputMode('hand')
     await useWindows(scene, (l) => scene.poke('right', l))
