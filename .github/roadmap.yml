@@ -383,3 +383,9 @@ issues:
     body: |
       Aleksandr found the four presets of #73 too alike (colours and radii only) and asked for radically different design languages, with animation, like showcase sites. Also the playground and docs buttons looked broken at phone width.
       Done when: a theme can give panels an animated shader (`panelMaterialClass: '<effect>'`, `defineXrPanelEffect`), add animated ornaments (`decor`) and an entrance (`motion.enter`); the four presets are removed: the library ships only the tools, and three example looks (Liquid Aurora, Holo HUD, Riso Print) live in the playground as sample code, shown in the guide as what the tools can build; reduced motion holds them still; the playground overlay and design switcher and the docs demos fit a 375 px screen; e2e covers shaders, decor, mouse, ray and poke; checked on the headset (look, frame rate, ornaments fading in).
+  - title: "XrKeyboard: a hide key, and keys that fit a narrower panel"
+    milestone: "1.x"
+    labels: [bug, component, needs-headset]
+    body: |
+      Found on the Quest 3 in the demo app's Connect window: the keyboard had no way to close it (the headset's own keyboard has a hide key), and inside the 560 dmm window it was wider than the window: it spilled over the edges and its keys were squeezed unevenly, which looked broken.
+      Done when: a hide key at the end of the bottom row emits `close`, and a keyboard without v-model hides itself until a text field is focused again (`closable`); inside a narrower panel the keys shrink to fit, keeping their shape; the Connect window is wide enough for full-size keys; e2e covers the hide key with mouse, ray and poke and the narrow fit; checked on the headset.

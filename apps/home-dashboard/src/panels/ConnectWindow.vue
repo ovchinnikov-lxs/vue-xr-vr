@@ -22,7 +22,7 @@ async function connect() {
 </script>
 
 <template>
-  <XrWindow name="connect" :position="[0, 1.35, -0.9]" :width="560" :padding="5" :gap="4">
+  <XrWindow name="connect" :position="[0, 1.35, -0.9]" :width="720" :padding="5" :gap="4">
     <XrText variant="headline">Connect your home</XrText>
     <XrRadioGroup v-model="form.source" name="source" :options="sources" />
     <template v-if="form.source === 'home-assistant'">

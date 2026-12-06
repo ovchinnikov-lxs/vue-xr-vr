@@ -71,6 +71,35 @@ test.describe('text field and keyboard in the browser', () => {
     await scene.expectText('Español')
   })
 
+  test('the hide key closes the keyboard; focusing a field opens it again', async ({ scene }) => {
+    await scene.click(field)
+    await scene.click('#key-h')
+    await scene.click('#key-close')
+    await expect.poll(() => scene.isShown('#key-q')).toBe(false)
+    await expect.poll(async () => (await scene.inputState(field)).focused).toBe(false)
+    // The same field again brings it back, still typing into it.
+    await scene.click(field)
+    await expect.poll(() => scene.isShown('#key-q')).toBe(true)
+    await scene.click('#key-i')
+    await expect.poll(async () => (await scene.inputState(field)).value).toBe('hi')
+  })
+
+  test('in a narrow window the keys shrink to fit instead of spilling out', async ({ scene }) => {
+    const full = (await scene.size('#key-q'))!
+    const fullBoard = (await scene.size('#keyboard'))!
+    await scene.click('#narrow-keyboard')
+    await expect.poll(async () => (await scene.size('#keyboard'))![0]).toBeLessThan(fullBoard[0])
+    const narrow = (await scene.size('#keyboard'))!
+    const key = (await scene.size('#key-q'))!
+    // The widest row (Shift … Backspace) fills the keyboard and no more.
+    const shift = (await scene.size('#key-shift'))!
+    expect(narrow[0]).toBeLessThanOrEqual(600)
+    expect(key[0]).toBeLessThan(full[0])
+    // Keys keep their shape: the height shrinks with the width.
+    expect(key[1] / key[0]).toBeCloseTo(full[1] / full[0], 1)
+    expect(shift[0]).toBeGreaterThan(key[0])
+  })
+
   test('holding Backspace keeps deleting', async ({ scene, page }) => {
     await scene.click(field)
     await expect.poll(async () => (await scene.inputState(field)).focused).toBe(true)
@@ -203,6 +232,17 @@ test.describe('keyboard in the emulated Quest 3', () => {
     for (const key of ['#key-y', '#key-o']) await scene.poke('right', key)
     await scene.poke('left', '#key-u')
     await expect.poll(async () => (await scene.inputState(field)).value).toBe('you')
+  })
+
+  test('a ray and a fingertip press the hide key', async ({ scene }) => {
+    await scene.rayClick('right', field)
+    await scene.rayClick('right', '#key-close')
+    await expect.poll(() => scene.isShown('#key-q')).toBe(false)
+    await scene.rayClick('right', field)
+    await expect.poll(() => scene.isShown('#key-q')).toBe(true)
+    await scene.setInputMode('hand')
+    await scene.poke('right', '#key-close')
+    await expect.poll(() => scene.isShown('#key-q')).toBe(false)
   })
 })
 

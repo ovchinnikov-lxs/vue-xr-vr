@@ -56,7 +56,7 @@ export type XrKeyboardKey = string | 'Backspace' | 'Enter'
 type Shift = 'off' | 'once' | 'lock'
 type Key =
   | { kind: 'char'; char: string; width: number }
-  | { kind: 'shift' | 'backspace' | 'enter' | 'layout' | 'symbols' | 'voice' | 'space'; width: number }
+  | { kind: 'shift' | 'backspace' | 'enter' | 'layout' | 'symbols' | 'voice' | 'space' | 'close'; width: number }
 
 /** Two Shift taps closer than this lock capitals on. */
 const DOUBLE_TAP_MS = 400
@@ -79,8 +79,14 @@ const REPEAT_MS = 70
  * The layout key (shown with more than one layout) cycles through
  * `layouts`; ?123 opens a page of symbols.
  *
- * Inside a panel or window it is a borderless block; on its own at the top
- * level of the scene it is a floating keyboard with its own background.
+ * Inside a panel or window it is a borderless block that keeps to the
+ * panel's width: in a narrower panel every key shrinks to fit. On its own at
+ * the top level of the scene it is a floating keyboard with its own
+ * background.
+ *
+ * The hide key (bottom right, as on the headset's keyboard) emits `close`.
+ * A keyboard without v-model also hides itself and lets go of the field,
+ * and comes back when a text field is focused again.
  *
  * In a session with a system keyboard (Meta Quest Browser) the headset's
  * own keyboard opens when a field is focused, so a keyboard without v-model
@@ -116,6 +122,11 @@ export const XrKeyboard = defineComponent({
      * `recordingRecognizer(transcribe)`. `false` hides the key.
      */
     voice: { type: [Boolean, Object] as PropType<boolean | XrSpeechRecognizer>, default: true },
+    /**
+     * A hide key at the end of the bottom row. Shown by default without
+     * v-model; with v-model, set it and close the keyboard yourself on `close`.
+     */
+    closable: { type: Boolean, default: undefined },
     /** Only for a root keyboard: reading distance in metres. */
     distance: Number,
     /**
@@ -138,6 +149,8 @@ export const XrKeyboard = defineComponent({
     key: (_key: XrKeyboardKey) => true,
     /** Enter was pressed. */
     enter: () => true,
+    /** The hide key was pressed. */
+    close: () => true,
     /** Voice input failed, e.g. "not-allowed" (no microphone permission) or "network". */
     voiceError: (_error: string) => true,
   },
@@ -147,8 +160,14 @@ export const XrKeyboard = defineComponent({
     const activeTextTarget = focus.activeTextTarget
     const theme = useXrTheme()
     const xr = injectAppWide(XR_CONTROLLER)
+    const closable = computed(() => props.closable ?? props.modelValue === undefined)
+    // Hidden by its own hide key until a text field takes focus again.
+    const dismissed = ref(false)
+    watch(focus.textFocusCount, () => (dismissed.value = false))
     const hidden = computed(
-      () => props.preferSystemKeyboard && props.modelValue === undefined && Boolean(xr?.systemKeyboard.value),
+      () =>
+        (props.modelValue === undefined && dismissed.value) ||
+        (props.preferSystemKeyboard && props.modelValue === undefined && Boolean(xr?.systemKeyboard.value)),
     )
     const shift = ref<Shift>('off')
     let lastShiftTap = 0
@@ -193,7 +212,8 @@ export const XrKeyboard = defineComponent({
     const columns = computed(() => {
       const pages = [...layouts.value.map(letterRows), ...(props.symbols ? [symbolPage()] : [])]
       // The bottom row's fixed keys need room for a space bar of at least 4.
-      const bottom = (layouts.value.length > 1 ? 1.5 : 0) + (props.symbols ? 1.5 : 0) + (recognizer.value ? 1 : 0) + 4 + 4
+      const bottom =
+        (layouts.value.length > 1 ? 1.5 : 0) + (props.symbols ? 1.5 : 0) + (recognizer.value ? 1 : 0) + (closable.value ? 1 : 0) + 4 + 4
       return Math.max(10, bottom, ...pages.flatMap((rows) => [...rows.map(length), length(rows.at(-1)!) + 3]))
     })
 
@@ -211,6 +231,7 @@ export const XrKeyboard = defineComponent({
         { kind: 'space', width: 0 },
         { kind: 'char', char: right, width: 1 },
         { kind: 'enter', width: 2 },
+        ...(closable.value ? [{ kind: 'close', width: 1 } as Key] : []),
       ]
       const space = bottom.find((k) => k.kind === 'space')!
       space.width = columns.value - bottom.reduce((sum, k) => sum + k.width, 0)
@@ -312,8 +333,21 @@ export const XrKeyboard = defineComponent({
         case 'voice':
           toggleVoice()
           break
+        case 'close':
+          stopListening()
+          if (props.modelValue === undefined) {
+            dismissed.value = true
+            activeTextTarget.value?.blur?.()
+          }
+          emit('close')
+          break
       }
     }
+
+    const unit = () => props.keySize ?? theme.value.interaction.minTarget
+    /** Width of a full row at full key size, in dmm. */
+    const fullWidth = () => columns.value * unit() + (columns.value - 1) * theme.value.space[1]!
+    const percent = (dmm: number) => `${+((dmm / fullWidth()) * 100).toFixed(4)}%` as const
 
     // Typing into a field inside an open dialog: draw and take rays above
     // the dialog's backdrop, which otherwise covers the keyboard.
@@ -330,6 +364,10 @@ export const XrKeyboard = defineComponent({
           flexDirection: 'column',
           alignItems: 'center',
           gap: t.space[1],
+          // Full size where there is room; in a narrower panel the body and
+          // its keys (sized in % of it) shrink rather than spill out of it.
+          width: isRoot ? fullWidth() + 2 * t.space[3]! + 2 : fullWidth(),
+          ...(isRoot ? {} : { maxWidth: '100%', flexShrink: 1 }),
           ...(isRoot
             ? {
                 pixelSize: pixelSizeAt(props.distance ?? t.viewingDistance),
@@ -363,6 +401,7 @@ export const XrKeyboard = defineComponent({
         case 'symbols':
           return page.value === 'letters' ? '?123' : 'ABC'
         case 'voice':
+        case 'close':
           return ''
         case 'space':
           if (voiceError.value) return voiceErrorText(voiceError.value)
@@ -373,26 +412,27 @@ export const XrKeyboard = defineComponent({
 
     return () => {
       const t = theme.value
-      const unit = props.keySize ?? t.interaction.minTarget
+      const size = unit()
       const gap = t.space[1]!
       // Keyed by layout: switching layouts rebuilds the rows instead of
       // patching keys in place (children added later would land at the end).
       return render(
         h(XrKeyboardBody, { key: `${layoutIndex.value}-${page.value}`, gap }, () =>
           rows.value.map((row, r) =>
-            h(XrKeyboardRow, { key: r, gap }, () =>
+            h(XrKeyboardRow, { key: r, gap: percent(gap) }, () =>
               row.map((key, k) =>
                 h(XrKey, {
                   key: k,
                   name: key.kind === 'char' ? `key-${key.char}` : `key-${key.kind}`,
                   label: label(key),
-                  width: key.width * unit + (key.width - 1) * gap,
-                  height: unit,
+                  width: percent(key.width * size + (key.width - 1) * gap),
+                  aspectRatio: (key.width * size + (key.width - 1) * gap) / size,
+                  height: size,
                   tone: key.kind === 'char' ? 'char' : key.kind === 'space' ? 'space' : key.kind === 'enter' ? 'accent' : 'action',
                   active:
                     (key.kind === 'shift' && shift.value !== 'off' && page.value === 'letters') ||
                     (key.kind === 'voice' && listening.value),
-                  icon: key.kind === 'voice' ? MIC_ICON : undefined,
+                  icon: key.kind === 'voice' ? MIC_ICON : key.kind === 'close' ? HIDE_ICON : undefined,
                   repeat: key.kind === 'backspace',
                   onPress: () => press(key),
                   onRepeat: () => send('Backspace'),
@@ -413,7 +453,7 @@ const XrKeyboardBody = defineComponent({
   setup(props, { slots }) {
     const { render } = useUikitNode(
       (initial) => new Container(initial),
-      () => ({ flexDirection: 'column', alignItems: 'center', gap: props.gap }),
+      () => ({ flexDirection: 'column', alignItems: 'center', width: '100%', gap: props.gap }),
     )
     return () => render(slots.default?.())
   },
@@ -421,11 +461,11 @@ const XrKeyboardBody = defineComponent({
 
 const XrKeyboardRow = defineComponent({
   name: 'XrKeyboardRow',
-  props: { gap: { type: Number, required: true } },
+  props: { gap: { type: String as PropType<`${number}%`>, required: true } },
   setup(props, { slots }) {
     const { render } = useUikitNode(
       (initial) => new Container(initial),
-      () => ({ flexDirection: 'row', gap: props.gap }),
+      () => ({ flexDirection: 'row', justifyContent: 'center', width: '100%', gapColumn: props.gap }),
     )
     return () => render(slots.default?.())
   },
@@ -438,7 +478,11 @@ const XrKey = defineComponent({
   inheritAttrs: false,
   props: {
     label: { type: String, required: true },
-    width: { type: Number, required: true },
+    /** Share of the keyboard's width, so keys shrink with a narrow panel. */
+    width: { type: String as PropType<`${number}%`>, required: true },
+    /** Width / height: the height follows the width. */
+    aspectRatio: { type: Number, required: true },
+    /** Full height in dmm: sizes the label and icon. */
     height: { type: Number, required: true },
     tone: { type: String as PropType<'char' | 'space' | 'action' | 'accent'>, required: true },
     active: Boolean,
@@ -489,7 +533,8 @@ const XrKey = defineComponent({
             : { bg: c.secondary, hover: c.secondaryHover, active: c.secondaryActive, fg: c.onSecondary }
         return {
           width: props.width,
-          height: props.height,
+          aspectRatio: props.aspectRatio,
+          flexShrink: 0,
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: t.radius.sm,
@@ -529,6 +574,10 @@ const XrKeyIcon = defineComponent({
 
 const MIC_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#fff" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'
+
+/** Keyboard-hide: a chevron pointing down. Filled, since uikit's Svg only fills. */
+const HIDE_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#fff" d="M4.6 8.2 12 15.6l7.4-7.4 1.6 1.6-9 9-9-9z"/></svg>'
 
 /** A short message on the space bar for a voice input error. */
 function voiceErrorText(error: string): string {

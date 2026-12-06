@@ -69,7 +69,7 @@ export const XrTextField = defineComponent({
   },
   setup(props, { emit, expose }) {
     const styled = useComponentStyle('XrTextField', props)
-    const { activeTextTarget, inTopModal } = useFocusScope()
+    const { activeTextTarget, textFocusCount, inTopModal } = useFocusScope()
     const theme = useXrTheme()
     const xr = injectAppWide(XR_CONTROLLER)
     const focused = ref(false)
@@ -152,6 +152,7 @@ export const XrTextField = defineComponent({
           focused.value = hasFocus
           if (hasFocus) {
             activeTextTarget.value = target
+            textFocusCount.value++
             noteFocus()
             emit('focus')
           } else if (was) emit('blur')

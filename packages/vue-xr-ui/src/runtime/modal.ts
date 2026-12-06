@@ -16,6 +16,11 @@ export interface FocusScope {
    */
   readonly activeTextTarget: ShallowRef<TextTarget | undefined>
   /**
+   * Counts every time a text field takes focus, the same field again
+   * included. A keyboard closed with its hide key opens again on the next.
+   */
+  readonly textFocusCount: ShallowRef<number>
+  /**
    * Open modal dialogs, oldest first. While one is open, only what is inside
    * the topmost one may take text focus, and Escape is for the topmost only.
    */
@@ -56,6 +61,7 @@ const isShown = (node: Object3D) => (node as { isVisible?: { value: boolean } })
 
 export function createFocusScope(): FocusScope {
   const activeTextTarget = shallowRef<TextTarget>()
+  const textFocusCount = shallowRef(0)
   const modalStack = shallowRef<readonly Object3D[]>([])
   const modalLayers = new WeakMap<Object3D, number>()
   const returns = new Map<Object3D, FocusReturn>()
@@ -67,6 +73,7 @@ export function createFocusScope(): FocusScope {
 
   return {
     activeTextTarget,
+    textFocusCount,
     modalStack,
     modalLayers,
     inTopModal,
