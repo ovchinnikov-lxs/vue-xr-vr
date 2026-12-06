@@ -103,7 +103,10 @@ export const XrToaster = defineComponent({
       if (session && session.visibilityState !== 'visible') return false
       view.headPosition(head)
       view.headDirection(forward)
-      node.getWorldPosition(at).sub(head)
+      // Its placement: uikit keeps a root's anchor offset in its own matrix.
+      at.copy(node.position)
+      node.parent?.localToWorld(at)
+      at.sub(head)
       if (at.lengthSq() < 1e-6) return true
       return at.angleTo(forward) <= (props.viewAngle * Math.PI) / 180
     }

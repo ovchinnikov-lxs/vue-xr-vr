@@ -4,6 +4,8 @@ import { Matrix4, Vector3 } from 'three'
 import { FRAME_HUB, PRESS_HUB, RENDER_LAYER, UIKIT_PARENT } from './context'
 import { ROOT_DEFAULTS } from './node'
 
+export type PopupPlacement = 'top' | 'bottom' | 'left' | 'right'
+
 const placement = new Matrix4()
 const corner = new Vector3()
 const normal = new Vector3()
@@ -30,7 +32,10 @@ export function usePopupLayer(
   anchor: UikitComponent,
   options: {
     open: () => boolean
-    placement: () => 'top' | 'bottom'
+    /** Which side of the anchor it opens on. */
+    placement: () => PopupPlacement
+    /** Above or below: as wide as the anchor (a select's list), else its own width, centred. Default true. */
+    matchWidth?: () => boolean
     gap: () => number
     lift: () => number
     /** The anchor stopped being shown while open (scrolled out, its dialog or tab hidden). */
@@ -46,11 +51,7 @@ export function usePopupLayer(
     new Container({ ...ROOT_DEFAULTS, flexDirection: 'column', renderOrder: order(), pointerEventsOrder: order(), display: 'none' } as never),
   )
   let shown = false
-  let lastTop: boolean | undefined
-  let lastWidth = 0
-  let lastPixelSize = 0
-  let lastGap = 0
-  let lastOrder = order()
+  let lastKey = ''
 
   const follow = (delta: number) => {
     const base = layoutRootOf(anchor)
@@ -73,35 +74,38 @@ export function usePopupLayer(
       root.name = anchor.name ? `${anchor.name}-popup` : 'popup'
     }
     if (root.parent !== parent) parent.add(root)
-    const top = options.placement() === 'top'
+    const side = options.placement()
+    const vertical = side === 'top' || side === 'bottom'
+    const match = vertical && (options.matchWidth?.() ?? true)
     const pixelSize = (base.properties.value as { pixelSize?: number }).pixelSize ?? 0.01
     const gap = options.gap()
     // Only touch uikit properties when they change: a reset re-runs layout.
     const nowOrder = order()
-    if (!shown || top !== lastTop || size[0] !== lastWidth || pixelSize !== lastPixelSize || gap !== lastGap || nowOrder !== lastOrder) {
+    const key = `${side}|${match}|${match ? size[0] : 0}|${pixelSize}|${gap}|${nowOrder}`
+    if (!shown || key !== lastKey) {
       root.setProperties({
         display: 'flex',
         renderOrder: nowOrder,
         pointerEventsOrder: nowOrder,
-        width: size[0],
+        width: match ? size[0] : 'auto',
         pixelSize,
-        anchorX: 'left',
-        anchorY: top ? 'bottom' : 'top',
-        paddingTop: top ? 0 : gap,
-        paddingBottom: top ? gap : 0,
+        anchorX: side === 'left' ? 'right' : side === 'right' ? 'left' : match ? 'left' : 'center',
+        anchorY: side === 'top' ? 'bottom' : side === 'bottom' ? 'top' : 'center',
+        paddingTop: side === 'bottom' ? gap : 0,
+        paddingBottom: side === 'top' ? gap : 0,
+        paddingLeft: side === 'right' ? gap : 0,
+        paddingRight: side === 'left' ? gap : 0,
       } as never)
       shown = true
-      lastTop = top
-      lastWidth = size[0]
-      lastPixelSize = pixelSize
-      lastGap = gap
-      lastOrder = nowOrder
+      lastKey = key
     }
     // The anchor's panel corner in the parent's space: the base root's own
     // placement (uikit keeps the panel transform out of position/rotation)
     // times the anchor's panel, which maps a unit square onto it.
     placement.compose(base.position, base.quaternion, base.scale).multiply(panel)
-    corner.set(-0.5, top ? 0.5 : -0.5, 0).applyMatrix4(placement)
+    if (vertical) corner.set(match ? -0.5 : 0, side === 'top' ? 0.5 : -0.5, 0)
+    else corner.set(side === 'left' ? -0.5 : 0.5, 0, 0)
+    corner.applyMatrix4(placement)
     normal.set(0, 0, 1).applyQuaternion(base.quaternion).multiplyScalar(options.lift() * pixelSize * base.scale.z)
     root.position.copy(corner).add(normal)
     root.quaternion.copy(base.quaternion)

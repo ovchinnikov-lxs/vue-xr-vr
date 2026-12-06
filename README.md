@@ -165,6 +165,8 @@ Full guide: [Getting started](https://vue-xr-ui.vercel.app/guide/getting-started
 | `<XrAnchor>` | Keeps content at a spot in the room across sessions and reloads (persistent WebXR anchors on Quest): `id`, slot `place()` / `forget()`. `useXrAnchor(id)` in code. |
 | `<XrHandMenu>` | A menu above the palm when you turn it toward your face (tracked hands); poke it with the other hand. `hand`, `angle`, `offset`, `open` / `close`. |
 | `<XrPlanes>` | Draws the walls, tables and floor the headset found (plane detection), filtered by `labels`. `useXrPlanes()` gives the planes. |
+| `<XrOrnament>` | Controls on an edge of a window or root panel (`edge`, `align`, `offset`, `depth`), floating in front of it; moves with the window, does not scroll with it. |
+| `<XrPopover>` | Floating panel at what it wraps or at a 3D object (`target`), `v-model:open`, `placement`; closes on a press outside and Escape. Context menus. |
 | `<XrToaster>` | Toasts for `useXrNotify().notify({ type, title, text, action, persistent })`, kept in view (lazy follow). `info` / `success` close after `duration` counted only while in view; errors, warnings and toasts with an action stay until dismissed or acted on. |
 | `<XrNotificationCenter>` | The notification history: unread count, mark read, actions (Retry) still there, remove, clear. Fits a hand menu or a HUD. |
 | `<XrThemeProvider>` | A theme for everything inside it: `theme` and/or `accent`. |

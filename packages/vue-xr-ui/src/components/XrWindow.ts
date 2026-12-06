@@ -1,11 +1,11 @@
-import { defineComponent, h, inject, onBeforeUnmount, provide, ref, watch, type PropType } from 'vue'
+import { defineComponent, h, inject, onBeforeUnmount, provide, ref, shallowRef, watch, type PropType } from 'vue'
 import { Container } from '@pmndrs/uikit'
 import { Quaternion, Vector3 } from 'three'
 import { pixelSizeAt } from '@vue-xr-ui/tokens'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useXrAnchor } from '../composables/useXrAnchor'
 import { useXrFrame } from '../composables/useXrFrame'
-import { SURFACE_HOST, XR_PLANES, XR_VIEW } from '../runtime/context'
+import { SURFACE_HOST, WINDOW_BOTTOM_ROOM, XR_PLANES, XR_VIEW } from '../runtime/context'
 import { snapToPlanes, type XrSnapTarget } from '../runtime/planes'
 import { layoutProps } from '../runtime/layout'
 import { useChildNode, useUikitNode } from '../runtime/node'
@@ -90,6 +90,21 @@ export const XrWindow = defineComponent({
     )
 
     provide(SURFACE_HOST, node)
+    // Bottom ornaments push the handle down (largest wins).
+    const bottomRooms = shallowRef(new Map<object, number>())
+    const bottomRoom = () => Math.max(0, ...bottomRooms.value.values())
+    provide(WINDOW_BOTTOM_ROOM, {
+      set(owner, dmm) {
+        if (bottomRooms.value.get(owner) === dmm) return
+        bottomRooms.value = new Map(bottomRooms.value).set(owner, dmm)
+      },
+      remove(owner) {
+        if (!bottomRooms.value.has(owner)) return
+        const next = new Map(bottomRooms.value)
+        next.delete(owner)
+        bottomRooms.value = next
+      },
+    })
 
     // Where the window was moved to by hand. Kept outside Vue's reactivity:
     // it is applied to the object directly every move, and re-renders read it.
@@ -195,7 +210,7 @@ export const XrWindow = defineComponent({
       }
       const { position: _p, movable: _m, distance: _d, parts: _parts, ...panelProps } = props
       const children = [h(XrPanel, { ...panelProps, ui: styled.ui }, slots)]
-      if (props.movable) children.push(h(XrWindowHandle, { dragging: dragging.value, parts: styled.parts, onDown, onMove, onRelease }))
+      if (props.movable) children.push(h(XrWindowHandle, { dragging: dragging.value, room: bottomRoom(), parts: styled.parts, onDown, onMove, onRelease }))
       return render(children, {
         ...attrs,
         position: placed ?? props.position,
@@ -210,6 +225,8 @@ const XrWindowHandle = defineComponent({
   name: 'XrWindowHandle',
   props: {
     dragging: Boolean,
+    /** Extra space above it, for a bottom ornament. */
+    room: { type: Number, default: 0 },
     parts: { type: Object as PropType<XrParts<'handle' | 'bar'>>, default: () => ({}) },
     onDown: { type: Function as PropType<(e: ControlPointerEvent) => void>, required: true },
     onMove: { type: Function as PropType<(e: ControlPointerEvent) => void>, required: true },
@@ -238,6 +255,7 @@ const XrWindowHandle = defineComponent({
           // UI ignores grab pointers (see runtime/node.ts), but a handle is
           // exactly what a pinch should grab.
           pointerEventsType: 'all',
+          ...(props.room > 0 ? { marginTop: props.room } : {}),
           ...props.parts.handle,
           ...press,
         }

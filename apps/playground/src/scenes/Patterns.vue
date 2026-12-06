@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { XrBox, XrButton, XrHandMenu, XrNotificationCenter, XrPanel, XrSessionMenu, XrText, XrToaster, XrToggle, useXrNotify } from 'vue-xr-ui'
+import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import type { Mesh } from 'three'
+import { Ellipsis, Pause, Play, SkipBack, SkipForward } from 'lucide'
+import { XrBox, XrButton, XrHandMenu, XrListItem, XrNotificationCenter, XrOrnament, XrPanel, XrPopover, XrSessionMenu, XrText, XrToaster, XrToggle, XrWindow, useXrNotify } from 'vue-xr-ui'
 
 // Notifications (#76): a save that can fail, with Retry in the toast and in the history.
 const { notify, unread } = useXrNotify()
@@ -21,6 +23,30 @@ function failSave() {
 }
 const followToasts = ref(true)
 const menuOpen = ref(false)
+
+// Contextual panels (#77): an ornament under a window, a menu at a button, a popover at a 3D object.
+// The cube opens it on pointerup: pointer-events' `click` needs the release within 300 ms, a slow poke is not one.
+const playing = ref(false)
+const track = ref(1)
+const menu = ref(false)
+const lastAction = ref('No action yet')
+function act(action: string, close: () => void) {
+  lastAction.value = action
+  close()
+}
+const cube = shallowRef<Mesh>()
+const cubeOpen = ref(false)
+const cubeColor = ref('#4f7cff')
+function paint(color: string, close: () => void) {
+  cubeColor.value = color
+  close()
+}
+const openCube = () => (cubeOpen.value = true)
+watch(cube, (mesh, old) => {
+  old?.removeEventListener('pointerup' as never, openCube)
+  mesh?.addEventListener('pointerup' as never, openCube)
+})
+onBeforeUnmount(() => cube.value?.removeEventListener('pointerup' as never, openCube))
 </script>
 
 <template>
@@ -40,6 +66,40 @@ const menuOpen = ref(false)
   </XrPanel>
 
   <XrNotificationCenter name="center" :position="[-0.62, 0.95, -1.05]" :rotation="[0, 0.45, 0]" :width="360" :max-height="200" />
+
+  <XrWindow name="player" :position="[0.62, 1.45, -1.05]" :rotation="[0, -0.45, 0]" :width="360" :gap="3">
+    <XrBox direction="row" align="center" justify="space-between">
+      <XrText variant="title">Track {{ track }}</XrText>
+      <XrPopover v-model:open="menu" name="more" placement="right">
+        <XrButton name="more-button" variant="ghost" size="sm" :icon="Ellipsis" />
+        <template #content="{ close }">
+          <XrListItem name="rename" label="Rename" @click="act('Renamed', close)" />
+          <XrListItem name="duplicate" label="Duplicate" @click="act('Duplicated', close)" />
+          <XrListItem name="delete" label="Delete" @click="act('Deleted', close)" />
+        </template>
+      </XrPopover>
+    </XrBox>
+    <XrText variant="caption" name="player-state" muted>{{ playing ? 'Playing' : 'Paused' }} • {{ lastAction }}</XrText>
+    <XrOrnament name="controls" edge="bottom">
+      <XrButton name="previous" variant="ghost" size="sm" :icon="SkipBack" @click="track = Math.max(1, track - 1)" />
+      <XrButton name="play" size="sm" :icon="playing ? Pause : Play" @click="playing = !playing" />
+      <XrButton name="next" variant="ghost" size="sm" :icon="SkipForward" @click="track++" />
+    </XrOrnament>
+  </XrWindow>
+
+  <TresMesh ref="cube" name="cube" :position="[0.62, 1.05, -1.0]">
+    <TresBoxGeometry :args="[0.12, 0.12, 0.12]" />
+    <TresMeshBasicMaterial :color="cubeColor" />
+  </TresMesh>
+  <XrPopover v-model:open="cubeOpen" name="cube-info" :target="cube" placement="right" :width="220">
+    <template #content="{ close }">
+      <XrText variant="label">A cube</XrText>
+      <XrBox direction="row" :gap="2">
+        <XrButton name="cube-blue" size="sm" variant="secondary" label="Blue" @click="paint('#4f7cff', close)" />
+        <XrButton name="cube-pink" size="sm" variant="secondary" label="Pink" @click="paint('#f43f5e', close)" />
+      </XrBox>
+    </template>
+  </XrPopover>
 
   <XrToaster name="toaster" :follow="followToasts" :duration="2500" />
 

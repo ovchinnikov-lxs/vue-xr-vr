@@ -1,6 +1,6 @@
 import { defineComponent } from 'vue'
 import { useTres } from '@tresjs/core'
-import { Euler, Matrix4, Quaternion, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { Box3, Euler, Matrix4, Quaternion, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { Component as UikitComponent, Input, Text } from '@pmndrs/uikit'
 import { useXr, useXrFrame, useXrPlanes } from 'vue-xr-ui'
 
@@ -32,6 +32,12 @@ export default defineComponent({
      * instead, and `#name.part` a named part inside it (a slider's `track`).
      */
     const targetFor = (label: string): UikitComponent => {
+      // `@name`: a plain three.js object (a mesh), for popovers at 3D objects.
+      if (label.startsWith('@')) {
+        const found = tres.scene.value.getObjectByName(label.slice(1))
+        if (!found) throw new Error(`No object "${label}"`)
+        return found as unknown as UikitComponent
+      }
       if (label.startsWith('#')) {
         let found: Object3D | undefined = tres.scene.value
         for (const name of label.slice(1).split('.')) found = found?.getObjectByName(name)
@@ -54,6 +60,11 @@ export default defineComponent({
      * its left edge (0) to its right edge (1), vertically centred.
      */
     const worldPoint = (c: UikitComponent, fx = 0.5, fy = 0): Vector3 => {
+      if (!(c instanceof UikitComponent)) {
+        const box = new Box3().setFromObject(c as unknown as Object3D)
+        // The middle of its front face (+z, toward the default viewer).
+        return box.getCenter(new Vector3()).setZ(box.max.z).add(new Vector3((fx - 0.5) * (box.max.x - box.min.x), fy, 0))
+      }
       const panel = c.globalPanelMatrix.value
       if (!panel) throw new Error('Component has no layout yet')
       // uikit sets a root's own matrix to its panel transform (scaled to the
@@ -394,8 +405,14 @@ export default defineComponent({
           // where it went down (about 2 cm out): pull back well past that.
           ...[0, 0.02, 0.05, 0.08].map((d): [number, number] => [toFx, d]),
         ]
+        // In and out along the panel's normal: a straight-z push at a turned
+        // panel slides the touch point along it, which cancels a list item's press.
+        const normal =
+          component instanceof UikitComponent
+            ? new Vector3(0, 0, 1).applyQuaternion((rootOf(component) as unknown as Object3D).getWorldQuaternion(new Quaternion()))
+            : new Vector3(0, 0, 1)
         for (const [fx, depth] of steps) {
-          const p = worldPoint(component, fx).sub(tipOffset).add(new Vector3(0, 0, depth))
+          const p = worldPoint(component, fx).sub(tipOffset).addScaledVector(normal, depth)
           handInput.position.set(p.x, p.y, p.z)
           await frames(1)
         }

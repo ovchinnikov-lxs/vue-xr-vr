@@ -35,6 +35,8 @@ export { XrExitButton } from './components/XrExitButton'
 export { XrSessionMenu } from './components/XrSessionMenu'
 export { XrToaster } from './components/XrToaster'
 export { XrNotificationCenter } from './components/XrNotificationCenter'
+export { XrOrnament } from './components/XrOrnament'
+export { XrPopover } from './components/XrPopover'
 
 export { useXr } from './composables/useXr'
 export { useXrFrame } from './composables/useXrFrame'

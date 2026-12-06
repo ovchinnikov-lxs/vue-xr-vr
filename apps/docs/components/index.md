@@ -6,6 +6,8 @@
 | [`<XrPanel>`](./XrPanel) | Floating surface, flex container. |
 | [`<XrWindow>`](./XrWindow) | A panel you can pick up and move. |
 | [`<XrDialog>`](./XrDialog) | Modal panel in front of the viewer, with a backdrop. |
+| [`<XrOrnament>`](./XrOrnament) | Controls on a window's edge, floating in front of it. |
+| [`<XrPopover>`](./XrPopover) | Floating panel at a control or a 3D object; context menus. |
 | [`<XrBox>`](./XrBox) | Transparent flex container. |
 | [`<XrText>`](./XrText) | Text in the theme's type scale. |
 | [`<XrButton>`](./XrButton) | Button, three variants, three sizes, optional icon. |

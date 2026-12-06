@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 import { templateCompilerOptions } from '@tresjs/core'
 
 const components = [
-  ['Layout', ['XrScene', 'XrPanel', 'XrWindow', 'XrDialog', 'XrBox', 'XrText']],
+  ['Layout', ['XrScene', 'XrPanel', 'XrWindow', 'XrDialog', 'XrOrnament', 'XrPopover', 'XrBox', 'XrText']],
   ['Controls', ['XrButton', 'XrIcon', 'XrToggle', 'XrCheckbox', 'XrRadioGroup', 'XrSlider', 'XrProgress', 'XrTabs', 'XrList', 'XrSelect', 'XrTooltip']],
   ['Text input', ['XrTextField', 'XrNumberInput', 'XrKeyboard']],
   ['Mixed reality', ['XrFollow', 'XrBillboard', 'XrPlanes', 'XrAnchor', 'XrHandMenu']],

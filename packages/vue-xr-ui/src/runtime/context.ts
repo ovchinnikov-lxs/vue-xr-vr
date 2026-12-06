@@ -82,5 +82,10 @@ export const RENDER_LAYER: InjectionKey<Readonly<Ref<number>>> = Symbol('vue-xr-
  * XrPanel placed directly in it is the outer plate, drawn from both sides.
  */
 export const SURFACE_HOST: InjectionKey<object> = Symbol('vue-xr-ui:surface-host')
+/**
+ * Room a window keeps under its body for a bottom XrOrnament, in dmm: its
+ * handle moves down by that much, so the ornament does not cover it.
+ */
+export const WINDOW_BOTTOM_ROOM: InjectionKey<{ set(owner: object, dmm: number): void; remove(owner: object): void }> = Symbol('vue-xr-ui:window-bottom-room')
 /** The uikit component a child should attach to. Absent for layout roots. */
 export const UIKIT_PARENT: InjectionKey<UikitComponent> = Symbol('vue-xr-ui:uikit-parent')
