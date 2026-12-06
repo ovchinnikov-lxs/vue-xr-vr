@@ -416,3 +416,9 @@ issues:
     body: |
       Asked on Habr after 1.0: ready patterns for complex scenarios. The demo app already lays room panels in an arc by hand (apps/home-dashboard Dashboard.vue `placements`); Android XR has SpatialRow / SpatialColumn with curved rows.
       Done when: `XrArc` places its children side by side on an arc around the viewer (radius, spacing, height, facing), and the demo app uses it; the docs get a "Patterns" section with three recipes and live demos: dashboard (XrArc + XrFollow HUD + hand menu + notifications), multi-window workspace (useXrWorkspace), contextual panels (XrOrnament, XrPopover), each linking the platform guidance it follows; e2e for XrArc; changeset.
+  - title: "Unit coverage above 90%: mount every component in Node and enforce thresholds"
+    milestone: "1.x"
+    labels: [testing]
+    body: |
+      The Codecov badge read 8% because Codecov's default branch was `main`, still on an old release, and components had only e2e tests.
+      Done when: a Node harness (test/helpers/mount.ts) mounts every component over real uikit nodes; unit tests cover components, runtime, headless composables, XrScene and the emulator entry; `pnpm test:coverage` fails below statements 95 / branches 90 / functions 94 / lines 96; codecov.yml sets `develop` as the default branch and the README badge points at it.

@@ -167,7 +167,7 @@ export function useUikitNode<T extends UikitComponent>(
 
   // `rootAttrs` override attrs on the root primitive (a window moved by hand keeps its new place).
   const render = (children?: VNodeChild, rootAttrs?: Record<string, unknown>) =>
-    isRoot ? h('primitive', { ...attrs, ...rootAttrs, object: node }, children as never) : h(Fragment, null, children as never)
+    isRoot ? h('primitive', { ...attrs, ...rootAttrs, object: node }, children as never) : h(Fragment, null, asArray(children))
 
   return { node, isRoot, render }
 }
@@ -185,6 +185,13 @@ export function useChildNode(parent: UikitComponent, properties: () => Propertie
   onBeforeUnmount(() => node.dispose())
   return node
 }
+
+/**
+ * A Fragment's children must be an array: Vue moves them when a keyed list
+ * around it reorders (a button's icon switching sides), and a null or
+ * single child crashes that move.
+ */
+const asArray = (children: VNodeChild): VNodeChild[] => (Array.isArray(children) ? children : children == null ? [] : [children])
 
 /** Returns the slot's content as a string if it is plain text only, else undefined. */
 export function slotText(slots: Slots): string | undefined {

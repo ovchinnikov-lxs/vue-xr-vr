@@ -30,7 +30,9 @@ and open `https://<your-ip>:5173` in the Quest browser.
   and a fingertip poke.
 - Add JSDoc to every prop and event: the docs API tables are generated from it.
 - Add or update an end-to-end test in `apps/playground/e2e` and unit tests in
-  `packages/*/test` where logic is pure.
+  `packages/*/test`. Components are unit-tested too: `test/helpers/mount.ts`
+  mounts them in Node over real uikit nodes, and `fire` / `press` send the
+  pointer events a ray, a mouse or a fingertip would.
 - Add a changeset for anything users of the library will notice:
   `pnpm changeset` (before 1.0: `minor` for new or breaking API, `patch` for fixes).
 

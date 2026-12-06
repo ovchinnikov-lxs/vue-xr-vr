@@ -189,6 +189,14 @@ Re-run only the failing spec while fixing.
   frozen under the head with a live ray. runtime/tracking.ts hides it and
   stops its pointers. `emulatedPosition` is useless there: IWER sets it on
   every pose. E2E fakes tracking loss with TestHook `setTracked`.
+- Unit tests mount components in Node with `test/helpers/mount.ts` (a Vue
+  renderer over real uikit nodes, no WebGL). A root's uikit properties only
+  enable once it is in a three.js scene, and its size only after yoga loads:
+  `await t.settle()` before reading layout or using key focus. Read
+  properties from `node.properties.value`; shorthand props are expanded
+  there (`paddingX` is `paddingLeft`/`paddingRight`). Tests that need a DOM
+  (text fields, the keyboard, window key events) use
+  `// @vitest-environment happy-dom`.
 - E2E: Playwright 1.56 has no Chromium for ubuntu 26.04, so the e2e job is
   pinned to ubuntu-24.04. Input profiles are served from e2e/assets.
 

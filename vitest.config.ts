@@ -9,6 +9,9 @@ export default defineConfig({
       provider: 'v8',
       include: ['packages/*/src/**/*.ts'],
       reporter: ['text-summary', 'lcov', 'json-summary'],
+      // A floor a little under today's numbers: a change that drops
+      // coverage fails `pnpm test:coverage` (and CI) instead of passing quietly.
+      thresholds: { statements: 95, branches: 90, functions: 94, lines: 96 },
     },
   },
 })

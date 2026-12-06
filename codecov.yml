@@ -1,0 +1,6 @@
+# Codecov reads this from the default branch.
+codecov:
+  # Work lands on develop; main moves only on a release (see CLAUDE.md).
+  # The dashboard and the plain badge follow this branch.
+  branch: develop
+comment: false

@@ -13,7 +13,7 @@ screen with a mouse.
 [![types](https://img.shields.io/npm/types/vue-xr-ui)](https://www.npmjs.com/package/vue-xr-ui)
 [![bundle size](https://img.shields.io/bundlephobia/minzip/vue-xr-ui?label=min%2Bgzip)](https://bundlephobia.com/package/vue-xr-ui)
 [![CI](https://github.com/ovchinnikov-lxs/vue-xr-vr/actions/workflows/ci.yml/badge.svg)](https://github.com/ovchinnikov-lxs/vue-xr-vr/actions/workflows/ci.yml)
-[![coverage](https://codecov.io/gh/ovchinnikov-lxs/vue-xr-vr/graph/badge.svg)](https://codecov.io/gh/ovchinnikov-lxs/vue-xr-vr)
+[![coverage](https://codecov.io/gh/ovchinnikov-lxs/vue-xr-vr/branch/develop/graph/badge.svg)](https://app.codecov.io/gh/ovchinnikov-lxs/vue-xr-vr/tree/develop)
 [![license](https://img.shields.io/npm/l/vue-xr-ui)](LICENSE)
 
 [**Docs**](https://vue-xr-ui.vercel.app) · [**Demo: MR home dashboard**](https://vue-xr-ui-home.vercel.app) · [**Playground**](https://vue-xr-vr.vercel.app) (open it in the Quest browser) · [npm](https://www.npmjs.com/package/vue-xr-ui) · [Changelog](packages/vue-xr-ui/CHANGELOG.md) · [Roadmap](https://github.com/ovchinnikov-lxs/vue-xr-vr/milestones)
@@ -249,10 +249,13 @@ Try local changes on a Quest: `pnpm --filter playground dev:https`, then open
 `https://<your-computer-ip>:5173` in the Quest browser and accept the
 certificate warning.
 
-Coverage: unit tests cover tokens and pure logic; components are covered by
-the end-to-end suite in the emulated headset. CI uploads both to Codecov
-(flags `unit` and `e2e`) and the badge shows them combined. Locally:
-`E2E_COVERAGE=1 pnpm test:e2e` writes `coverage-e2e/lcov.info`.
+Coverage: unit tests mount every component in Node (a small Vue renderer
+over real uikit nodes, no WebGL: `packages/vue-xr-ui/test/helpers/mount.ts`)
+and drive it with pointer events and keys; the end-to-end suite runs the
+same components in the emulated headset. CI uploads both to Codecov (flags
+`unit` and `e2e`) and the badge shows them combined for `develop`.
+`pnpm test:coverage` fails below the thresholds in `vitest.config.ts`.
+Locally: `E2E_COVERAGE=1 pnpm test:e2e` writes `coverage-e2e/lcov.info`.
 
 ## Architecture in one picture
 
