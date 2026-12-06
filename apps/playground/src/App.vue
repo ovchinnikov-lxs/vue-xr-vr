@@ -47,6 +47,7 @@ const emulator = createXrEmulator(params.has('e2e') ? { devUI: false, room } : m
       <a v-if="!patterns" class="docs-link" href="?scene=patterns">Patterns</a>
       <a v-else class="docs-link" href="?">Components</a>
     </template>
+    <a class="docs-link" href="https://vue-xr-ui-home.vercel.app" rel="noopener">Smart home</a>
     <a class="docs-link" href="https://vue-xr-ui.vercel.app" target="_blank" rel="noopener">Docs</a>
   </div>
 </template>

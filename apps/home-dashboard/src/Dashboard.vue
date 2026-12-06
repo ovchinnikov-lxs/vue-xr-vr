@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { House, Settings } from 'lucide'
-import { XrArc, XrBox, XrButton, XrExitButton, XrFollow, XrHandMenu, XrNotificationCenter, XrPanel, XrPlanes, XrSessionMenu, XrText, XrToaster, XrToggle, useXr, useXrNotify } from 'vue-xr-ui'
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
+import { House, Palette, Settings } from 'lucide'
+import { XrArc, XrBox, XrButton, XrExitButton, XrFollow, XrHandMenu, XrNotificationCenter, XrPanel, XrPlanes, XrPopover, XrRadioGroup, XrSessionMenu, XrText, XrToaster, XrToggle, useXr, useXrNotify, useXrTheme } from 'vue-xr-ui'
 import AreaWindow from './panels/AreaWindow.vue'
 import ConnectWindow from './panels/ConnectWindow.vue'
 import { home } from './home/context'
 import { loadConnection } from './home/useHome'
+import { design, designOptions, themeOf } from './design'
 
 const xr = useXr()
 const showConnect = ref(false)
 const showSurfaces = ref(false)
 const menuOpen = ref(false)
+
+// Every panel, card and control here reads the theme: one assignment restyles them all.
+const theme = useXrTheme()
+watchEffect(() => (theme.value = themeOf(design.value)))
+const designMenu = ref(false)
+const chosenDesign = computed({ get: () => design.value, set: (value) => (design.value = value) })
 
 // A failed call (a bulb out of range) stays as a toast with Retry until the
 // user deals with it, even if they were looking at another room; the hand
@@ -60,6 +67,13 @@ const statusLine = computed(() => {
   <XrFollow :distance="0.75" :height="-0.42">
     <XrPanel name="hud" :padding="3" :gap="2" direction="row" align="center">
       <XrButton name="settings" variant="ghost" size="sm" :icon="Settings" @click="showConnect = !showConnect" />
+      <XrPopover v-model:open="designMenu" name="design-menu" placement="top" :width="300">
+        <XrButton name="design-button" variant="ghost" size="sm" :icon="Palette" />
+        <template #content>
+          <XrText variant="label">Design</XrText>
+          <XrRadioGroup v-model="chosenDesign" name="design" :options="designOptions" />
+        </template>
+      </XrPopover>
       <XrText variant="label" name="status">{{ statusLine }}</XrText>
       <XrExitButton name="exit" />
     </XrPanel>
@@ -72,6 +86,8 @@ const statusLine = computed(() => {
         <XrText variant="label">{{ statusLine }}</XrText>
       </XrBox>
       <XrToggle v-model="showSurfaces">Show surfaces</XrToggle>
+      <XrText variant="label">Design</XrText>
+      <XrRadioGroup v-model="chosenDesign" name="hand-design" :options="designOptions" />
       <XrButton variant="secondary" size="sm" block @click="showConnect = true">Connection…</XrButton>
       <XrExitButton block />
     </XrPanel>

@@ -25,6 +25,7 @@ const emulator = createXrEmulator({ room: 'living_room', inject: params.has('emu
 
   <div class="overlay">
     <XrEnterButton mode="auto" />
+    <a class="link" href="https://vue-xr-vr.vercel.app" rel="noopener">Component playground</a>
     <a class="link" href="https://vue-xr-ui.vercel.app" target="_blank" rel="noopener">Built with vue-xr-ui</a>
   </div>
 </template>

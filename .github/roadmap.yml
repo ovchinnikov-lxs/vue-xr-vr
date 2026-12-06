@@ -416,6 +416,12 @@ issues:
     body: |
       Asked on Habr after 1.0: ready patterns for complex scenarios. The demo app already lays room panels in an arc by hand (apps/home-dashboard Dashboard.vue `placements`); Android XR has SpatialRow / SpatialColumn with curved rows.
       Done when: `XrArc` places its children side by side on an arc around the viewer (radius, spacing, height, facing), and the demo app uses it; the docs get a "Patterns" section with three recipes and live demos: dashboard (XrArc + XrFollow HUD + hand menu + notifications), multi-window workspace (useXrWorkspace), contextual panels (XrOrnament, XrPopover), each linking the platform guidance it follows; e2e for XrArc; changeset.
+  - title: "Demo app: switch design systems"
+    milestone: "1.x"
+    labels: [demo]
+    body: |
+      Aleksandr (2026-12-06): the smart-home demo should switch between the playground's design systems (Dark, Light, Liquid Aurora, Holo HUD, Riso Print) on every element, and link to the playground.
+      Done when: a palette button on the HUD and a choice in the hand menu restyle every panel; the choice is kept per device and `?design=` selects one; the demo and the playground link to each other.
   - title: "Unit coverage above 90%: mount every component in Node and enforce thresholds"
     milestone: "1.x"
     labels: [testing]
