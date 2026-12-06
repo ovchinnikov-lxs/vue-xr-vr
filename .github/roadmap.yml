@@ -389,3 +389,30 @@ issues:
     body: |
       Found on the Quest 3 in the demo app's Connect window: the keyboard had no way to close it (the headset's own keyboard has a hide key), and inside the 560 dmm window it was wider than the window: it spilled over the edges and its keys were squeezed unevenly, which looked broken.
       Done when: a hide key at the end of the bottom row emits `close`, and a keyboard without v-model hides itself until a text field is focused again (`closable`); inside a narrower panel the keys shrink to fit, keeping their shape; the Connect window is wide enough for full-size keys; e2e covers the hide key with mouse, ray and poke and the narrow fit; checked on the headset.
+
+  # ---------------- Feedback on the 1.0 posts (2026-12-06) ----------------
+  - title: "Notifications with history: useXrNotify, XrToaster, XrNotificationCenter"
+    milestone: "1.x"
+    labels: [component, needs-headset]
+    body: |
+      Asked on Reddit r/vuejs after 1.0: "if a save fails while someone is looking away from the panel, keep a 'Save failed - retry' entry available when they turn back". The kit has no toasts at all; Meta's Horizon design system has none either. Web kits (Nuxt UI, Sonner) keep no history; Carbon's rule: toasts with an action and critical errors never close on a timer, and a notification panel keeps the rest.
+      XR twist: the user may not be looking. A toast's timer runs only while it is in the field of view.
+      Done when: `useXrNotify()` (per scene) queues `notify({ type, title, text, action, persistent })` and keeps a history (read / unread, clear, max size); `XrToaster` shows the queue in an `XrFollow`, auto-closes info and success only after they were in view for `duration`, keeps errors and toasts with an action until dismissed or acted on; `XrNotificationCenter` lists the history with unread count and actions (fits a hand menu or a HUD); reduced motion respected; e2e with mouse, ray and poke covers: a toast out of view does not expire, Retry runs the action, the centre shows a dismissed error; docs page, playground entry, README rows, changeset; the demo app shows a failed Home Assistant call with Retry; checked on the headset.
+  - title: "Contextual panels: XrOrnament on a window edge, XrPopover at any object"
+    milestone: "1.x"
+    labels: [component, needs-headset]
+    body: |
+      Asked on Habr after 1.0: ready patterns for contextual panels. visionOS ornaments and Android XR's Orbiter: controls tied to a window, on any edge, slightly in front of it, moving with it and not scrolling with its content. Not the theme's decorative `decor`.
+      Done when: `XrOrnament` (edge: top / bottom / left / right / leading, align, offset, depth) attaches to the XrWindow or root XrPanel it is placed in and follows it while carried; `XrPopover` opens a floating panel at any XrBox or 3D object (built on the public popup layer issue), closes on press outside and Escape, works as a context menu; e2e with mouse, ray and poke (open, act, close, carry the window with its ornament); docs pages, playground, README rows, changeset; checked on the headset.
+  - title: "Multi-window workspace: useXrWorkspace (active window, recenter all, saved layout)"
+    milestone: "1.x"
+    labels: [component, input, needs-headset]
+    body: |
+      Asked on Habr after 1.0: a multi-window workspace pattern. XrWindow already moves, snaps to walls and tables and keeps its place (anchor). Missing is what ties several windows together. Not a full window manager: Apple's guidance is to avoid many windows and custom window chrome.
+      Done when: windows in a scene register in `useXrWorkspace()`; the last used window is active (drawn in front, others slightly dimmed, theme-driven); a window can be closed (`closable`, `v-model:open`); `recenter()` brings every window back in an arc in front of the viewer; a new window opens where it does not cover others; `layout()` / `restore()` save and load all window places under one name; e2e with mouse, ray and poke; docs, playground, changeset; checked on the headset.
+  - title: "Patterns: XrArc layout and a docs section (dashboard, workspace, contextual panels)"
+    milestone: "1.x"
+    labels: [component, docs]
+    body: |
+      Asked on Habr after 1.0: ready patterns for complex scenarios. The demo app already lays room panels in an arc by hand (apps/home-dashboard Dashboard.vue `placements`); Android XR has SpatialRow / SpatialColumn with curved rows.
+      Done when: `XrArc` places its children side by side on an arc around the viewer (radius, spacing, height, facing), and the demo app uses it; the docs get a "Patterns" section with three recipes and live demos: dashboard (XrArc + XrFollow HUD + hand menu + notifications), multi-window workspace (useXrWorkspace), contextual panels (XrOrnament, XrPopover), each linking the platform guidance it follows; e2e for XrArc; changeset.
