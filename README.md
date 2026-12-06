@@ -136,13 +136,16 @@ const count = ref(0)
 
 Full guide: [Getting started](https://vue-xr-ui.vercel.app/guide/getting-started).
 
+Recipes for bigger apps (dashboard, multi-window workspace, contextual panels): [Patterns](https://vue-xr-ui.vercel.app/patterns/).
+
 ## Components
 
 | Component | Purpose |
 | --- | --- |
 | `<XrScene>` | Put inside `<TresCanvas>`. Owns the XR session, input and frame loop. |
 | `<XrPanel>` | Floating surface, flex container with theme background. |
-| `<XrWindow>` | A panel with a handle bar: grab it with a ray, a pinch or the mouse to move it; it turns to face you. `v-model:position`. `snap`: sticks to walls and tables in passthrough; `anchor="name"`: remembers where it was put, across sessions. |
+| `<XrWindow>` | A panel with a handle bar: grab it with a ray, a pinch or the mouse to move it; it turns to face you. `v-model:position`. `snap`: sticks to walls and tables in passthrough; `anchor="name"`: remembers where it was put, across sessions. `closable` / `v-model:open`; every window joins `useXrWorkspace()` (active window, `recenter()`, saved layouts). |
+| `<XrArc>` | Panels and windows side by side on an arc around the viewer, facing them (`radius`, `height`, `spacing`). Re-arranges when children change; a window moved by hand leaves it. |
 | `<XrDialog>` | A modal panel that opens in front of the viewer over a backdrop that dims and blocks what is behind; closes on ×, Escape or a press outside. `v-model:open`. |
 | `<XrBox>` | Transparent flex container (the `<div>`). |
 | `<XrText>` | Text in the theme's type scale. |

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { House, Settings } from 'lucide'
-import { XrBox, XrButton, XrExitButton, XrFollow, XrHandMenu, XrNotificationCenter, XrPanel, XrPlanes, XrSessionMenu, XrText, XrToaster, XrToggle, useXr, useXrNotify } from 'vue-xr-ui'
+import { XrArc, XrBox, XrButton, XrExitButton, XrFollow, XrHandMenu, XrNotificationCenter, XrPanel, XrPlanes, XrSessionMenu, XrText, XrToaster, XrToggle, useXr, useXrNotify } from 'vue-xr-ui'
 import AreaWindow from './panels/AreaWindow.vue'
 import ConnectWindow from './panels/ConnectWindow.vue'
 import { home } from './home/context'
@@ -39,18 +39,6 @@ onMounted(async () => {
   if (home.status.value !== 'connected') showConnect.value = true
 })
 
-/** Rooms side by side in an arc around the user, facing them, until they move them. */
-const placements = computed(() => {
-  const count = home.rooms.value.length
-  return home.rooms.value.map((_, i) => {
-    const angle = (i - (count - 1) / 2) * 0.62
-    return {
-      position: [Math.sin(angle) * 1.3, 1.35, -Math.cos(angle) * 1.3] as [number, number, number],
-      rotation: [0, -angle, 0] as [number, number, number],
-    }
-  })
-})
-
 const statusLine = computed(() => {
   const s = home.status.value
   if (s === 'connected') return home.source.value === 'demo' ? 'Demo home' : 'Home Assistant'
@@ -61,7 +49,10 @@ const statusLine = computed(() => {
 </script>
 
 <template>
-  <AreaWindow v-for="(area, i) in home.rooms.value" :key="area.id" :area="area" v-bind="placements[i]!" />
+  <!-- Rooms side by side in an arc around the user, facing them, until they move them. -->
+  <XrArc name="rooms" :radius="1.3" :height="1.35">
+    <AreaWindow v-for="area in home.rooms.value" :key="area.id" :area="area" />
+  </XrArc>
 
   <ConnectWindow v-if="showConnect" @connected="showConnect = false" />
 

@@ -1,17 +1,21 @@
-import { defineComponent, h, inject, onBeforeUnmount, provide, ref, shallowRef, watch, type PropType } from 'vue'
+import { computed, defineComponent, getCurrentInstance, h, inject, onBeforeUnmount, provide, ref, shallowRef, watch, type PropType } from 'vue'
 import { Container } from '@pmndrs/uikit'
-import { Quaternion, Vector3 } from 'three'
+import { Quaternion, Vector3, type Object3D } from 'three'
 import { pixelSizeAt } from '@vue-xr-ui/tokens'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useXrAnchor } from '../composables/useXrAnchor'
 import { useXrFrame } from '../composables/useXrFrame'
-import { SURFACE_HOST, WINDOW_BOTTOM_ROOM, XR_PLANES, XR_VIEW } from '../runtime/context'
+import { FRAME_HUB, PRESS_HUB, SURFACE_HOST, XR_ARC, WINDOW_BOTTOM_ROOM, XR_PLANES, XR_VIEW } from '../runtime/context'
+import { XR_WORKSPACE, type WorkspaceWindow } from '../runtime/workspace'
+import { X_ICON } from '../runtime/icons'
 import { snapToPlanes, type XrSnapTarget } from '../runtime/planes'
 import { layoutProps } from '../runtime/layout'
 import { useChildNode, useUikitNode } from '../runtime/node'
 import { usePress, type ControlPointerEvent } from '../runtime/press'
 import { partsProp, type XrParts } from '../runtime/parts'
 import { XrPanel } from './XrPanel'
+import { XrBox } from './XrBox'
+import { XrButton } from './XrButton'
 import { useComponentStyle } from '../runtime/style'
 
 type Vec3 = [number, number, number]
@@ -28,6 +32,13 @@ type Vec3 = [number, number, number]
  * on the handle itself, or the mouse; the window follows and turns to face
  * you. Without `v-model:position` it still moves and keeps its new place.
  * Place it at the top level of the scene (not inside another panel).
+ *
+ * Every window of a scene joins its workspace (`useXrWorkspace()`): the
+ * last one used is active, the other closable ones dim a little while more
+ * than one is open, and `recenter()` / `layout()` / `restore()` act on them together.
+ * With `closable` it gets a close button (`v-model:open`). A window with
+ * no `position` that opens while others are open finds a free place in
+ * front of the viewer instead of covering them.
  */
 export const XrWindow = defineComponent({
   name: 'XrWindow',
@@ -60,21 +71,54 @@ export const XrWindow = defineComponent({
      * once; `useXrAnchor(name).forget()` drops the saved place.
      */
     anchor: String,
-    /** Raw uikit properties per inner part, merged after the defaults: `handle` (the drag target under the window), `bar` (the bar drawn in it). */
-    parts: partsProp<'handle' | 'bar'>(),
+    /** Whether the window is shown. Use with `v-model:open`; the close button and `useXrWorkspace().setOpen` change it. */
+    open: { type: Boolean, default: true },
+    /**
+     * Show a close button next to the handle. It sets `open` to false (and emits `close`).
+     * A closable window is one of a set: it dims while another window is the active one.
+     */
+    closable: Boolean,
+    /**
+     * Raw uikit properties per inner part, merged after the defaults: `handle` (the drag target under the window),
+     * `bar` (the bar drawn in it), `close` (the close button), `inactive` (merged on a `closable` window while another one is active; default `{ opacity: 0.8 }`).
+     */
+    parts: partsProp<'handle' | 'bar' | 'close' | 'inactive'>(),
   },
   emits: {
     /** Where the window was put down (on release). */
     'update:position': (_position: Vec3) => true,
     /** The window stuck to a surface (its label: `wall`, `table`...) or came off it (`null`), while carried. */
     snap: (_label: string | null) => true,
-    /** The window was put down: its world position and its rotation around the vertical axis, in radians. */
+    /**
+     * The window was put somewhere: put down by the user, or moved by `useXrWorkspace` (recenter, restore) or to a
+     * free place when it opened. Its world position and its rotation around the vertical axis, in radians.
+     */
     place: (_placement: { position: Vec3; yaw: number }) => true,
+    /** Shown or hidden (close button, `useXrWorkspace().setOpen`, `restore`). */
+    'update:open': (_open: boolean) => true,
+    /** The close button was pressed. */
+    close: () => true,
   },
   setup(props, { slots, emit, attrs }) {
     const styled = useComponentStyle('XrWindow', props)
     const theme = useXrTheme()
     const view = inject(XR_VIEW, undefined)
+    const workspace = inject(XR_WORKSPACE, undefined)
+    // `position` left out: the window may go wherever there is room.
+    const explicitPosition = 'position' in (getCurrentInstance()?.vnode.props ?? {})
+    // Inside <XrArc> without a position, the arc places it until it is moved by hand.
+    const arc = explicitPosition ? undefined : inject(XR_ARC, undefined)
+    const shown = ref(props.open)
+    // Set once the workspace member exists (below); the properties are read before that.
+    const inactive = shallowRef<() => boolean>(() => false)
+    watch(
+      () => props.open,
+      (open) => {
+        if (open === shown.value) return
+        shown.value = open
+        onOpened(open)
+      },
+    )
 
     const { node, render } = useUikitNode(
       (initial) => new Container(initial),
@@ -85,6 +129,8 @@ export const XrWindow = defineComponent({
           flexDirection: 'column',
           alignItems: 'center',
           gap: t.space[3],
+          display: shown.value ? 'flex' : 'none',
+          ...(inactive.value() ? { opacity: 0.8, ...styled.parts.inactive } : {}),
         }
       },
     )
@@ -145,6 +191,7 @@ export const XrWindow = defineComponent({
     if (anchor) {
       useXrFrame(() => {
         if (!anchor.anchored.value || dragging.value) return
+        arc?.release(node)
         anchor.matrix.decompose(anchorPosition, anchorRotation, facing)
         const p = toParent(anchorPosition)
         facing.set(0, 0, 1).applyQuaternion(anchorRotation)
@@ -157,6 +204,7 @@ export const XrWindow = defineComponent({
 
     const onDown = (event: ControlPointerEvent) => {
       if (!event.point) return
+      if (workspace) workspace.activate(member)
       dragging.value = true
       grabOffset.copy(node.position).sub(toParent(point.copy(event.point)))
     }
@@ -191,15 +239,108 @@ export const XrWindow = defineComponent({
       placed = [p.x, p.y, p.z]
       moved = true
     }
+    // The world centre. Not getWorldPosition: a uikit root's matrix also
+    // holds its anchor offset.
+    const worldCentre = (target: Vector3) => toWorld(target.copy(node.position))
+    const commit = () => {
+      if (!placed) return
+      emit('update:position', [...placed])
+      worldCentre(world)
+      emit('place', { position: [world.x, world.y, world.z], yaw: yaw ?? 0 })
+      if (anchor) void anchor.place(world.clone(), new Quaternion().setFromAxisAngle(facing.set(0, 1, 0), yaw ?? 0))
+      arc?.release(node)
+      workspace?.touch()
+    }
     const onRelease = () => {
       dragging.value = false
       // A tap on the handle is not a move: do not re-place (or re-anchor) it.
       if (!placed || !moved) return
       moved = false
-      emit('update:position', [...placed])
-      node.getWorldPosition(world)
-      emit('place', { position: [world.x, world.y, world.z], yaw: yaw ?? 0 })
-      if (anchor) void anchor.place(world.clone(), new Quaternion().setFromAxisAngle(facing.set(0, 1, 0), yaw ?? 0))
+      commit()
+    }
+
+    const parentQuaternion = new Quaternion()
+    const parentYaw = () => {
+      if (!node.parent) return 0
+      node.parent.getWorldQuaternion(parentQuaternion)
+      facing.set(0, 0, 1).applyQuaternion(parentQuaternion)
+      return Math.atan2(facing.x, facing.z)
+    }
+    const metres = () => pixelSizeAt(props.distance ?? theme.value.viewingDistance)
+    const member: WorkspaceWindow = {
+      name: () => (typeof attrs.name === 'string' ? attrs.name : undefined),
+      open: () => shown.value,
+      setOpen(open) {
+        if (open === shown.value) return
+        shown.value = open
+        emit('update:open', open)
+        onOpened(open)
+      },
+      placement: () => ({ position: worldCentre(new Vector3()), yaw: (yaw ?? node.rotation.y) + parentYaw() }),
+      size: () => {
+        const size = node.size.value
+        return size && size[0] > 0 ? [size[0] * metres(), size[1] * metres()] : undefined
+      },
+      place(position, newYaw) {
+        findSpot = false
+        const p = toParent(point.copy(position))
+        node.position.copy(p)
+        // World yaw to the parent's frame (an <XrArc> may be turned).
+        yaw = newYaw - parentYaw()
+        node.rotation.set(0, yaw, 0)
+        placed = [p.x, p.y, p.z]
+        commit()
+      },
+    }
+    // Waiting for a size to find a free place (a new window without `position`).
+    let findSpot = false
+    // The arc it is in, only if it is one of the arc's own children (not deeper inside).
+    const inArc = ref(!!arc)
+    if (arc) {
+      useXrFrame(() => {
+        if (inArc.value && node.parent && !arc.owns(node.parent)) inArc.value = false
+      })
+    }
+    function onOpened(open: boolean) {
+      if (open) {
+        workspace?.activate(member)
+        if (!explicitPosition && !inArc.value && !props.anchor && !placed) findSpot = true
+      }
+      workspace?.touch()
+    }
+    const dimmed = computed(() => !!workspace && props.closable && workspace.crowded.value && shown.value && !workspace.isActive(member))
+    inactive.value = () => dimmed.value
+    if (workspace) {
+      onBeforeUnmount(workspace.register(member))
+      if (shown.value) onOpened(true)
+      // Any press on the window (not only its handle) makes it the active one.
+      const presses = inject(PRESS_HUB, undefined)
+      if (presses) {
+        const stop = presses.onDown((event) => {
+          for (let o = event.object as Object3D | null | undefined; o; o = o.parent) {
+            if (o === node) return workspace.activate(member)
+          }
+        })
+        onBeforeUnmount(stop)
+      }
+      const frames = inject(FRAME_HUB, undefined)
+      if (frames) {
+        const stop = frames.add(() => {
+          if (!findSpot || !shown.value) return
+          const size = member.size()
+          if (!size) return
+          findSpot = false
+          const othersOpen = workspace.api.windows.value.filter((w) => w.open).length > 1
+          if (!othersOpen) return
+          const spot = workspace.freeSpot(member, size)
+          if (spot) member.place(spot.position, spot.yaw)
+        })
+        onBeforeUnmount(stop)
+      }
+    }
+    const close = () => {
+      emit('close')
+      member.setOpen(false)
     }
 
     return () => {
@@ -208,12 +349,21 @@ export const XrWindow = defineComponent({
         seen = [...props.position]
         if (!placed || placed.some((v, i) => v !== seen[i])) placed = undefined
       }
-      const { position: _p, movable: _m, distance: _d, parts: _parts, ...panelProps } = props
+      const { position: _p, movable: _m, distance: _d, parts: _parts, open: _o, closable: _c, ...panelProps } = props
       const children = [h(XrPanel, { ...panelProps, ui: styled.ui }, slots)]
-      if (props.movable) children.push(h(XrWindowHandle, { dragging: dragging.value, room: bottomRoom(), parts: styled.parts, onDown, onMove, onRelease }))
+      const handle = props.movable ? h(XrWindowHandle, { dragging: dragging.value, room: props.closable ? 0 : bottomRoom(), parts: styled.parts, onDown, onMove, onRelease }) : null
+      if (props.closable) {
+        const t = theme.value
+        children.push(
+          h(XrBox, { ui: { flexDirection: 'row', alignItems: 'center', gap: t.space[2], ...(bottomRoom() > 0 ? { marginTop: bottomRoom() } : {}) } }, () => [
+            h(XrButton, { name: 'close', variant: 'secondary', size: 'sm', icon: X_ICON, ui: { borderRadius: t.radius.full, ...styled.parts.close }, onClick: close }),
+            handle,
+          ]),
+        )
+      } else if (handle) children.push(handle)
       return render(children, {
         ...attrs,
-        position: placed ?? props.position,
+        ...(inArc.value && !placed ? {} : { position: placed ?? props.position }),
         ...(yaw != null ? { rotation: [0, yaw, 0] } : {}),
       })
     }

@@ -2,7 +2,7 @@
 import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { Mesh } from 'three'
 import { Ellipsis, Pause, Play, SkipBack, SkipForward } from 'lucide'
-import { XrBox, XrButton, XrHandMenu, XrListItem, XrNotificationCenter, XrOrnament, XrPanel, XrPopover, XrSessionMenu, XrText, XrToaster, XrToggle, XrWindow, useXrNotify } from 'vue-xr-ui'
+import { XrArc, XrBox, XrButton, XrHandMenu, XrListItem, XrNotificationCenter, XrOrnament, XrPanel, XrPopover, XrSessionMenu, XrText, XrToaster, XrToggle, XrWindow, useXrNotify, useXrWorkspace } from 'vue-xr-ui'
 
 // Notifications (#76): a save that can fail, with Retry in the toast and in the history.
 const { notify, unread } = useXrNotify()
@@ -47,6 +47,23 @@ watch(cube, (mesh, old) => {
   mesh?.addEventListener('pointerup' as never, openCube)
 })
 onBeforeUnmount(() => cube.value?.removeEventListener('pointerup' as never, openCube))
+
+// Workspace (#78): closable windows, the active one in full, recenter and saved layouts.
+// "mail" has no position: opened next to the others, it finds a free place.
+const workspace = useXrWorkspace()
+const notesOpen = ref(true)
+const mailOpen = ref(false)
+const layoutNote = ref('No layout saved')
+function saveLayout() {
+  workspace.layout('playground')
+  layoutNote.value = 'Layout saved'
+}
+// XrArc (#79): behind the viewer (turn around), panels and a window side by side on an arc.
+const arcPanels = ref(['A', 'B', 'C'])
+const addArcPanel = () => arcPanels.value.push(String.fromCharCode(65 + arcPanels.value.length))
+function restoreLayout() {
+  layoutNote.value = workspace.restore('playground') ? 'Layout restored' : 'No layout saved'
+}
 </script>
 
 <template>
@@ -67,7 +84,7 @@ onBeforeUnmount(() => cube.value?.removeEventListener('pointerup' as never, open
 
   <XrNotificationCenter name="center" :position="[-0.62, 0.95, -1.05]" :rotation="[0, 0.45, 0]" :width="360" :max-height="200" />
 
-  <XrWindow name="player" :position="[0.62, 1.45, -1.05]" :rotation="[0, -0.45, 0]" :width="360" :gap="3">
+  <XrWindow name="player" closable :position="[0.62, 1.45, -1.05]" :rotation="[0, -0.45, 0]" :width="360" :gap="3">
     <XrBox direction="row" align="center" justify="space-between">
       <XrText variant="title">Track {{ track }}</XrText>
       <XrPopover v-model:open="menu" name="more" placement="right">
@@ -100,6 +117,36 @@ onBeforeUnmount(() => cube.value?.removeEventListener('pointerup' as never, open
       </XrBox>
     </template>
   </XrPopover>
+
+  <XrPanel name="workspace-demo" :position="[0, 0.92, -1.1]" :width="420" :gap="2" :padding="4">
+    <XrText variant="label">Workspace • Active: {{ workspace.active.value ?? 'none' }} • {{ layoutNote }}</XrText>
+    <XrBox direction="row" :gap="2" wrap>
+      <XrButton name="recenter" size="sm" @click="workspace.recenter()">Recenter</XrButton>
+      <XrButton name="save-layout" size="sm" variant="secondary" @click="saveLayout">Save layout</XrButton>
+      <XrButton name="restore-layout" size="sm" variant="secondary" @click="restoreLayout">Restore</XrButton>
+      <XrButton name="open-notes" size="sm" variant="ghost" @click="notesOpen = true">Notes</XrButton>
+      <XrButton name="open-mail" size="sm" variant="ghost" @click="mailOpen = true">Mail</XrButton>
+      <XrButton name="arc-add" size="sm" variant="ghost" @click="addArcPanel">Arc +1</XrButton>
+    </XrBox>
+  </XrPanel>
+
+  <XrWindow v-model:open="notesOpen" name="notes" closable :position="[0, 1.5, -1.3]" :width="300" :gap="2">
+    <XrText variant="title">Notes</XrText>
+    <XrText variant="caption" muted>Press a window to make it active; the others dim.</XrText>
+  </XrWindow>
+  <XrWindow v-model:open="mailOpen" name="mail" closable :width="300" :gap="2">
+    <XrText variant="title">Mail</XrText>
+    <XrText variant="caption" muted>Opened where it covers nothing.</XrText>
+  </XrWindow>
+
+  <XrArc name="arc" :rotation="[0, Math.PI, 0]" :radius="1.2" :height="1.4">
+    <XrPanel v-for="p in arcPanels" :key="p" :name="`arc-${p.toLowerCase()}`" :width="220" :padding="4">
+      <XrText variant="title">Arc {{ p }}</XrText>
+    </XrPanel>
+    <XrWindow name="arc-window" closable :width="220" :padding="4">
+      <XrText variant="title">Arc window</XrText>
+    </XrWindow>
+  </XrArc>
 
   <XrToaster name="toaster" :follow="followToasts" :duration="2500" />
 

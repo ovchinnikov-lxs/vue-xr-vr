@@ -78,6 +78,17 @@ export class Scene {
         return false
       }
     }, label)
+    // The view can still settle for a few hundred ms after the first layout
+    // (canvas size, fonts): a click aimed before then lands beside its target.
+    let last = ''
+    await expect
+      .poll(async () => {
+        const now = JSON.stringify(await this.screenPoint(label))
+        const still = now === last
+        last = now
+        return still
+      }, { intervals: [100] })
+      .toBe(true)
   }
 
   async emulatorReady() {

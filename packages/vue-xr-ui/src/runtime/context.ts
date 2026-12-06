@@ -89,3 +89,11 @@ export const SURFACE_HOST: InjectionKey<object> = Symbol('vue-xr-ui:surface-host
 export const WINDOW_BOTTOM_ROOM: InjectionKey<{ set(owner: object, dmm: number): void; remove(owner: object): void }> = Symbol('vue-xr-ui:window-bottom-room')
 /** The uikit component a child should attach to. Absent for layout roots. */
 export const UIKIT_PARENT: InjectionKey<UikitComponent> = Symbol('vue-xr-ui:uikit-parent')
+
+/** Provided by <XrArc> to what it lays out: a window moved by hand (or anchored) leaves the arc. */
+export interface ArcSlot {
+  release(object: Object3D): void
+  /** Whether `parent` is the arc's own group (its children are laid out; deeper ones are not). */
+  owns(parent: Object3D): boolean
+}
+export const XR_ARC: InjectionKey<ArcSlot> = Symbol('vue-xr-ui:arc')

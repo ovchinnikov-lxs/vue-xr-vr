@@ -37,6 +37,36 @@ In a passthrough session on a Quest 3, `snap` makes the window stick to real sur
 useXrAnchor('notes').forget()
 ```
 
+## Workspace
+
+Every window in a scene joins its workspace ([`useXrWorkspace()`](../reference/composables#usexrworkspace)). Not a window manager: a few windows that behave as a set.
+
+- **Active window.** The window pressed, carried or opened last is active. While more than one is open, the other `closable` windows (the ones that form a set) dim a little; a plain window, like a keyboard's, never does. Restyle that with the `inactive` part, in the theme or per window:
+
+  ```ts
+  components: { XrWindow: { parts: { inactive: { opacity: 0.6 } } } }
+  ```
+
+- **Closing.** `closable` adds a close button next to the handle. It sets `v-model:open` to false and emits `close`; `useXrWorkspace().setOpen(name, true)` opens it again.
+- **Room for new windows.** A window with no `position` that opens while others are open finds a free place in front of the viewer instead of covering them.
+- **Recenter and layouts.** `recenter()` brings every open window back in an arc in front of the viewer; `layout(name)` / `restore(name)` save and load where every named window is.
+
+```vue
+<script setup lang="ts">
+const workspace = useXrWorkspace()
+const mailOpen = ref(false)
+</script>
+
+<template>
+  <XrWindow name="notes" closable :position="[0, 1.5, -1.2]">...</XrWindow>
+  <XrWindow v-model:open="mailOpen" name="mail" closable>...</XrWindow>
+  <XrButton @click="mailOpen = true">Mail</XrButton>
+  <XrButton @click="workspace.recenter()">Recenter</XrButton>
+</template>
+```
+
+Keep it to a few windows: platform guidance ([Apple visionOS](https://developer.apple.com/design/human-interface-guidelines/windows), [Meta](https://developers.meta.com/horizon/design/)) favours one main window with ornaments and popovers ([`<XrOrnament>`](./XrOrnament), [`<XrPopover>`](./XrPopover)) over many.
+
 ## API
 
 <!--@include: ./api/XrWindow.md-->

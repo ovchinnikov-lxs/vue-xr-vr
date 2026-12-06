@@ -191,6 +191,35 @@ notify({ id: 'save', type: 'error', title: 'Save failed', text: 'Offline', actio
 | `remove(id)`    | `void`                                  | Drops one from the history. |
 | `clear()`       | `void`                                  | Empties the history. |
 
+## `useXrWorkspace()`
+
+```ts
+function useXrWorkspace(): XrWorkspace
+```
+
+The windows of the scene, together. Every [`<XrWindow>`](../components/XrWindow#workspace)
+in the `<XrScene>` joins it; layouts save windows under their `name`. Call
+it in a component inside the scene.
+
+```ts
+const workspace = useXrWorkspace()
+workspace.recenter()            // every open window in an arc in front of the viewer
+workspace.layout('desk')        // save where the named windows are, and which are open
+workspace.restore('desk')       // put them back (false if nothing was saved)
+workspace.setOpen('mail', true) // open one by name; its v-model:open follows
+```
+
+| Member              | Type                                   | Description |
+| ------------------- | -------------------------------------- | ----------- |
+| `windows`           | `ComputedRef<{ name, open, active }[]>`| Every window, in the order they appeared. |
+| `active`            | `ComputedRef<string \| undefined>`     | The window used last (pressed, carried, opened). |
+| `activate(name)`    | `void`                                 | Makes a window the active one. |
+| `setOpen(name, o)`  | `void`                                 | Opens or closes a window. |
+| `recenter(options?)`| `void`                                 | Every open window back in an arc in front of the viewer, left to right as they were. Options: `distance` (1.1 m), `height` (-0.1 m from the eyes), `gap` (0.05 m). |
+| `layout(name)`      | `void`                                 | Saves every named window's place and open state (localStorage). |
+| `restore(name)`     | `boolean`                              | Puts them back. False if nothing is saved. |
+| `forget(name)`      | `void`                                 | Drops a saved layout. |
+
 ## Headless controls
 
 The behaviour of the built-in controls without their look. See

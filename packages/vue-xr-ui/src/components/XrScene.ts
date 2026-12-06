@@ -4,7 +4,7 @@ import { reversePainterSortStable } from '@pmndrs/uikit'
 import { createXRStore, type XRStoreOptions } from '@pmndrs/xr'
 import { getVoidObject } from '@pmndrs/pointer-events'
 import type { Object3D, Scene, Vector3, WebGLRenderer } from 'three'
-import { FRAME_HUB, PRESS_HUB, XR_CONTROLLER, XR_PLANES, XR_VIEW, type FrameCallback, type FrameHub, type PressHub, type ScenePointerEvent } from '../runtime/context'
+import { FRAME_HUB, PRESS_HUB, XR_CONTROLLER, XR_PLANES, XR_VIEW, type FrameCallback, type FrameHub, type PressHub, type ScenePointerEvent, type XrView } from '../runtime/context'
 import type { InternalXrController } from '../runtime/controller'
 import { injectAppWide } from '../runtime/app-inject'
 import type { XrEmulator } from '../runtime/emulator'
@@ -15,6 +15,7 @@ import { EFFECT_EPOCH, effectTime } from '../runtime/effects'
 import { useXrReducedMotion } from '../composables/useXrReducedMotion'
 import { createTrackingGuard } from '../runtime/tracking'
 import { createNotifier, XR_NOTIFIER } from '../runtime/notify'
+import { createWorkspace, XR_WORKSPACE } from '../runtime/workspace'
 
 /**
  * Turns a <TresCanvas> into an XR-capable scene. Place it directly inside
@@ -199,14 +200,16 @@ export const XrScene = defineComponent({
       }
       return target
     }
-    provide(XR_VIEW, {
+    const view: XrView = {
       headPosition,
       headDirection: (target) => viewer().getWorldDirection(target),
       onRecenter(cb) {
         recenterListeners.add(cb)
         return () => recenterListeners.delete(cb)
       },
-    })
+    }
+    provide(XR_VIEW, view)
+    provide(XR_WORKSPACE, createWorkspace(view))
 
     const planes = createPlaneTracker(store)
     provide(XR_PLANES, planes)

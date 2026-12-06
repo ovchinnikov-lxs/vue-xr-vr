@@ -12,6 +12,7 @@ export { XrButton, type XrButtonVariant, type XrButtonSize } from './components/
 export { XrIcon, type XrIconNode, type XrIconSource } from './components/XrIcon'
 export { XrWindow } from './components/XrWindow'
 export { XrFollow, XrBillboard } from './components/XrFollow'
+export { XrArc } from './components/XrArc'
 export { XrPlanes } from './components/XrPlanes'
 export { XrAnchor } from './components/XrAnchor'
 export { XrHandMenu } from './components/XrHandMenu'
@@ -46,6 +47,8 @@ export { useXrPlanes } from './composables/useXrPlanes'
 export { useXrAnchor } from './composables/useXrAnchor'
 export { useXrNotify } from './composables/useXrNotify'
 export type { XrNotifier, XrNotification, XrNotificationAction, XrNotificationType, XrNotifyOptions } from './runtime/notify'
+export { useXrWorkspace } from './composables/useXrWorkspace'
+export type { XrWorkspace, XrWorkspaceWindow, XrArrangeOptions } from './runtime/workspace'
 export {
   useXrPress,
   useXrFocusable,

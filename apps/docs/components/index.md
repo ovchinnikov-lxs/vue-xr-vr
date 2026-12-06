@@ -7,6 +7,7 @@
 | [`<XrWindow>`](./XrWindow) | A panel you can pick up and move. |
 | [`<XrDialog>`](./XrDialog) | Modal panel in front of the viewer, with a backdrop. |
 | [`<XrOrnament>`](./XrOrnament) | Controls on a window's edge, floating in front of it. |
+| [`<XrArc>`](./XrArc) | Panels side by side on an arc around the viewer, facing them. |
 | [`<XrPopover>`](./XrPopover) | Floating panel at a control or a 3D object; context menus. |
 | [`<XrBox>`](./XrBox) | Transparent flex container. |
 | [`<XrText>`](./XrText) | Text in the theme's type scale. |

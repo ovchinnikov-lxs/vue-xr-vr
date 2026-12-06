@@ -7,7 +7,7 @@ import MediaCard from './MediaCard.vue'
 import { domainOf } from '../home/types'
 import type { AreaView } from '../home/useHome'
 
-const props = defineProps<{ area: AreaView; position: [number, number, number]; rotation: [number, number, number] }>()
+const props = defineProps<{ area: AreaView }>()
 
 const lights = computed(() => props.area.entities.filter((e) => domainOf(e.entity_id) === 'light'))
 const others = computed(() => props.area.entities.filter((e) => domainOf(e.entity_id) !== 'light'))
@@ -15,8 +15,8 @@ const lightsOn = computed(() => lights.value.filter((l) => l.state === 'on').len
 </script>
 
 <template>
-  <!-- Anchored per area: put the kitchen panel in the kitchen and it stays there, next visit too. -->
-  <XrWindow :name="`area-${area.id || 'home'}`" :anchor="`area-${area.id || 'home'}`" :position="position" :rotation="rotation" :width="520" :padding="5" :gap="4" snap>
+  <!-- Anchored per area: put the kitchen panel in the kitchen and it stays there, next visit too. Until then <XrArc> places it. -->
+  <XrWindow :name="`area-${area.id || 'home'}`" :anchor="`area-${area.id || 'home'}`" :width="520" :padding="5" :gap="4" snap>
     <XrText variant="headline">{{ area.name }}</XrText>
     <XrText v-if="lights.length" variant="caption" muted>{{ lightsOn }} of {{ lights.length }} lights on</XrText>
     <LightRow v-for="light in lights" :key="light.entity_id" :entity="light" />

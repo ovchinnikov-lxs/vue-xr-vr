@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 import { templateCompilerOptions } from '@tresjs/core'
 
 const components = [
-  ['Layout', ['XrScene', 'XrPanel', 'XrWindow', 'XrDialog', 'XrOrnament', 'XrPopover', 'XrBox', 'XrText']],
+  ['Layout', ['XrScene', 'XrPanel', 'XrWindow', 'XrArc', 'XrDialog', 'XrOrnament', 'XrPopover', 'XrBox', 'XrText']],
   ['Controls', ['XrButton', 'XrIcon', 'XrToggle', 'XrCheckbox', 'XrRadioGroup', 'XrSlider', 'XrProgress', 'XrTabs', 'XrList', 'XrSelect', 'XrTooltip']],
   ['Text input', ['XrTextField', 'XrNumberInput', 'XrKeyboard']],
   ['Mixed reality', ['XrFollow', 'XrBillboard', 'XrPlanes', 'XrAnchor', 'XrHandMenu']],
@@ -22,6 +22,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Components', link: '/components/' },
+      { text: 'Patterns', link: '/patterns/' },
       { text: 'API', link: '/reference/composables' },
       { text: 'Demo', link: 'https://vue-xr-ui-home.vercel.app' },
       { text: 'Playground', link: 'https://vue-xr-vr.vercel.app' },
@@ -46,6 +47,17 @@ export default defineConfig({
             { text: 'Accessibility', link: '/guide/accessibility' },
             { text: 'Testing on a Quest', link: '/guide/quest' },
             { text: 'Testing in an emulator', link: '/guide/testing' },
+          ],
+        },
+      ],
+      '/patterns/': [
+        {
+          text: 'Patterns',
+          items: [
+            { text: 'Overview', link: '/patterns/' },
+            { text: 'Dashboard', link: '/patterns/dashboard' },
+            { text: 'Multi-window workspace', link: '/patterns/workspace' },
+            { text: 'Contextual panels', link: '/patterns/contextual' },
           ],
         },
       ],
