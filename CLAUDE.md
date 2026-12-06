@@ -197,6 +197,12 @@ Re-run only the failing spec while fixing.
   there (`paddingX` is `paddingLeft`/`paddingRight`). Tests that need a DOM
   (text fields, the keyboard, window key events) use
   `// @vitest-environment happy-dom`.
+- A uikit root's world matrix includes its anchor offset: a root's world
+  placement is `position` through its parent, not `getWorldPosition`.
+- E2E: the view can still move for a few hundred ms after the first layout;
+  `Scene.ready()` waits until the ready label stops moving on screen.
+- E2E: the fingertip touch pointer ignores plain meshes: press 3D objects
+  with `pinchClick`, and listen for `pointerup` on them.
 - E2E: Playwright 1.56 has no Chromium for ubuntu 26.04, so the e2e job is
   pinned to ubuntu-24.04. Input profiles are served from e2e/assets.
 
