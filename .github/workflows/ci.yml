@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, develop]
   pull_request:
+  # The Release workflow starts CI on main itself: its push to main does not
+  # trigger workflows (main got no CI runs from releases since 2026-12-05).
+  workflow_dispatch:
 
 jobs:
   check:
@@ -87,7 +90,7 @@ jobs:
     # npm yet, tags it (v0.1.0) and creates a GitHub Release from the
     # CHANGELOG. Versions are bumped by `pnpm changeset version` in a commit on
     # main (see .claude/skills/release). Does nothing when nothing is new.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [check, e2e]
     runs-on: ubuntu-latest
     # One at a time: two pushes in a row (a release, then its journal) both
