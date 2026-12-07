@@ -1,5 +1,21 @@
 # @vue-xr-ui/tokens
 
+## 1.1.0
+
+### Minor Changes
+
+- 9cea0e2: Add `XrArc`: lays panels and windows side by side on an arc around the viewer, facing them (`radius`, `height`, `spacing`, `facing`). It re-arranges when children change; a window moved by hand leaves the arc. The docs get a Patterns section: dashboard, multi-window workspace and contextual panels.
+- 0c2ab3f: Contextual panels: `<XrOrnament>` attaches controls to an edge of a window or root panel, floating in front of it and moving with it (a bottom ornament moves the window's handle down under it). `<XrPopover>` opens a floating panel at the control it wraps or at any 3D object (`target`), closes on a press outside and Escape, and works as a context menu. XrIcon inside a scrolling list no longer disappears when its panel is moved or turned.
+- e739d3b: Themes can now build a whole design language, not only colours: `theme.components` gives each component a `ui` and `parts` (or a function of its props returning them), merged under what an instance passes; a style can use an animated panel shader registered with `defineXrPanelEffect` (`panelMaterialClass: '<name>'`) and add animated ornaments (`decor`); `theme.motion.enter` sets how root panels, windows and dialogs appear (`rise`, `unfold`, `glitch`). Reduced motion holds shaders and ornaments still. New guide: Your own design language, with three example looks.
+- 1718a28: XrKeyboard has a hide key at the end of the bottom row, like the headset's keyboard: it emits `close`, and a keyboard without `v-model` hides itself until a text field is focused again (`closable` turns it on or off). Inside a panel narrower than a full keyboard the keys now shrink to fit, keeping their shape, instead of spilling out of the panel and squeezing unevenly.
+- 0c71ded: Notifications with history: `useXrNotify()` posts toasts (`info`, `success`, `warning`, `error`, with an optional action) and keeps a history with read / unread. `<XrToaster>` shows them in view, following the viewer lazily; a toast's timer runs only while it is in view, and errors, warnings and toasts with an action stay until dismissed or acted on. `<XrNotificationCenter>` lists the history with the unread count and each action. Themes get optional `success` and `warning` colours.
+- 9cea0e2: Add `useXrWorkspace()`: the windows of a scene work as a set. The last used window is active and the other closable ones dim (theme part `XrWindow.inactive`); `recenter()` brings every open window back in front of the viewer; `layout()` / `restore()` save and load where they are. `XrWindow` gets `closable` and `v-model:open`, and a window without `position` opens where it does not cover the others.
+
+### Patch Changes
+
+- 5ad2d24: Fix a crash when a component's children reorder at runtime, for example toggling `iconEnd` on an `XrButton` with an icon.
+- 8f2f685: Fix `XrSlider`'s thumb drawing under the value fill: the fill could cover half of the thumb.
+
 ## 1.0.1
 
 ### Patch Changes
