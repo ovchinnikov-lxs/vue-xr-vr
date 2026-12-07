@@ -24,19 +24,24 @@ XrSlider: a poke at the very end of the track now reaches `max`.
 
 ## Cutting a release
 
-1. `git pull`, make sure CI on develop is green (GitHub MCP `actions_list`).
-2. `pnpm changeset status` to see what goes out; pick the moment with
-   Aleksandr if it is a minor.
-3. `pnpm changeset version` → bumps package.json versions, writes
-   `packages/*/CHANGELOG.md`, deletes the changesets.
-4. `pnpm install` (lockfile), `pnpm build`, check `CHANGELOG.md` reads well.
-5. Commit `Release vX.Y.Z`, push to develop, then run the Release workflow (dry run, Aleksandr's yes, real run) so main fast-forwards and CI publishes.
-6. CI (`release` job in ci.yml, after check and e2e) runs
-   `changeset publish`: publishes versions that are not on npm, pushes tags
-   `vue-xr-ui@X.Y.Z`, then `scripts/github-release.mjs` adds `vX.Y.Z` and a
-   GitHub Release with the CHANGELOG section.
-7. Verify: job log, `npm view vue-xr-ui version`, the Release page.
-   Tell Aleksandr in Russian with links.
+One release = version bump + npm + all sites, in one run of the Release
+workflow (`.github/workflows/release.yml`). Do not run `changeset version`
+by hand.
+
+1. `git pull`; CI on the `develop` head must be green.
+2. Dry run: `gh api -X POST repos/ovchinnikov-lxs/vue-xr-vr/actions/workflows/release.yml/dispatches -f ref=develop -f 'inputs[ref]=develop' -f 'inputs[dry_run]=true'`.
+   Its summary shows the commits, the next version and its CHANGELOG section.
+3. Ask Aleksandr in plain words (a minor or major: say what goes out), then
+   the same call with `dry_run=false`. With pending changesets it commits
+   `Release vX.Y.Z` (`changeset version`) on top of the `develop` head and
+   fast-forwards `develop` and `main` to it; with none it only moves `main`.
+4. CI on `main` (`release` job in ci.yml, after check and e2e) runs
+   `changeset publish`: publishes versions not on npm, pushes tags, then
+   `scripts/github-release.mjs` adds `vX.Y.Z` and the GitHub Release.
+   Vercel deploys the playground, docs and demo app from `main`.
+5. Verify: the job log, `npm view vue-xr-ui version`, the Release page, the
+   three Vercel production deploys. `git pull` (develop got the release
+   commit). Tell Aleksandr in Russian with links.
 
 ## Needs from Aleksandr (once)
 

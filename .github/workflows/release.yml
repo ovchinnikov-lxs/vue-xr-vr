@@ -1,9 +1,12 @@
 name: Release
 
 # The only way the production branch moves. A session starts it only after the owner said yes:
-# first with dry_run (checks and the list of commits, nothing changes), then for real. It checks
-# that the commit is on the work branch and its CI is green, fast-forwards the production branch
-# to it (never a force-push) and tags the version.
+# first with dry_run (checks, the version and the list of commits, nothing changes), then for real.
+# It checks that the commit is on the work branch and its CI is green. With pending changesets it
+# then versions the library like any changesets project: `changeset version` in a "Release vX.Y.Z"
+# commit on top, pushed to the work branch. The production branch fast-forwards to that commit
+# (never a force-push); on it ci.yml re-runs check and e2e, publishes to npm, tags and makes the
+# GitHub Release, and Vercel deploys the sites. With no changesets it only moves the branch.
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +16,7 @@ on:
         default: develop
         type: string
       version:
-        description: 'Optional tag, vX.Y.Z. Leave empty: npm releases are tagged by ci.yml (vue-xr-ui@X.Y.Z)'
+        description: 'Optional tag, vX.Y.Z, for a release with no changesets. Leave empty otherwise: npm releases are tagged by ci.yml'
         required: false
         default: ''
         type: string
@@ -51,6 +54,11 @@ jobs:
           # GITHUB_TOKEN cannot push commits that change .github/workflows; a RELEASE_TOKEN secret
           # (fine-grained PAT: contents + workflows on this repo) can.
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
       - name: Check and release
         run: |
           set -euo pipefail
@@ -71,7 +79,28 @@ jobs:
           [ "$count" = 0 ] || [ "$state" = success ] || fail "commit statuses are not green on $sha: $state"
           { echo "### ${VERSION:-$PROD} = \`$sha\`"; echo; git log --format='- %s' "origin/$PROD..$sha"; } >> "$GITHUB_STEP_SUMMARY"
           git log --oneline "origin/$PROD..$sha"
-          if [ "$DRY_RUN" = true ]; then echo "Dry run: checks passed, $PROD and tags untouched."; exit 0; fi
+          # Pending changesets: version the packages in a release commit on top of $sha.
+          git checkout -q "$sha"
+          if ls .changeset/*.md 2>/dev/null | grep -qv '/README.md$'; then
+            [ -z "$VERSION" ] || fail "there are pending changesets: leave version empty, the release commit sets it"
+            [ "$sha" = "$(git rev-parse "origin/$WORK")" ] || fail "with pending changesets release the head of $WORK: the release commit goes on top of it"
+            pnpm install --frozen-lockfile
+            pnpm changeset version
+            pnpm install --lockfile-only
+            next="v$(node -p "require('./packages/vue-xr-ui/package.json').version")"
+            git rev-parse -q --verify "refs/tags/$next" >/dev/null && fail "tag $next already exists"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Release $next" -m "Versioned by the Release workflow (changeset version) from $sha."
+            { echo; echo "### npm $next"; echo; awk '/^## /{n++} n==1' packages/vue-xr-ui/CHANGELOG.md | head -n 60; } >> "$GITHUB_STEP_SUMMARY"
+            echo "Release commit for $next on top of $sha:"; git show --stat --format='%s' HEAD
+            if [ "$DRY_RUN" = true ]; then echo "Dry run: checks passed, would publish $next; $WORK, $PROD and tags untouched."; exit 0; fi
+            # Both pushes are fast-forwards; ci.yml on $PROD checks again before it publishes.
+            git push --atomic origin "HEAD:refs/heads/$WORK" "HEAD:refs/heads/$PROD"
+            exit 0
+          fi
+          if [ "$DRY_RUN" = true ]; then echo "Dry run: checks passed, no changesets (no npm release), $PROD and tags untouched."; exit 0; fi
           if [ -z "$VERSION" ]; then git push origin "$sha:refs/heads/$PROD"; exit 0; fi
           git tag "$VERSION" "$sha"
           git push --atomic origin "$sha:refs/heads/$PROD" "refs/tags/$VERSION"

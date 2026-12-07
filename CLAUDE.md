@@ -26,8 +26,11 @@ CHANGELOG. Every task should move one of those forward.
   pushing (use the `reviewer` agent for anything non-trivial). To ship,
   run the `Release` workflow (`.github/workflows/release.yml`, `core:release`
   skill): dry run first, then ask Aleksandr in plain words and run it for
-  real only after his yes; it fast-forwards `main` to a green `develop`
-  commit. A push hook blocks direct pushes to `main`. Aleksandr only tests
+  real only after his yes. One release ships everything together: with
+  pending changesets it adds a `Release vX.Y.Z` commit (`changeset
+  version`) on top of the green `develop` head, fast-forwards `develop` and
+  `main` to it, and CI on `main` publishes to npm; the sites deploy from
+  `main`. Never run `changeset version` by hand. A push hook blocks direct pushes to `main`. Aleksandr only tests
   on the headset.
 - Every release to `main` deploys the playground to https://vue-xr-vr.vercel.app
   (Vercel project `vue-xr-vr`) and the docs to https://vue-xr-ui.vercel.app
@@ -221,9 +224,11 @@ A change is done when, in the same push:
 ## Releases
 
 Semver since 1.0.0: breaking = major, new API = minor, fix = patch. `vue-xr-ui` and
-`@vue-xr-ui/tokens` share one version. Releasing = `pnpm changeset version`,
-commit `Release vX.Y.Z`, push; CI publishes to npm (trusted publishing,
-OIDC, no token), tags and creates the GitHub Release. Details: `/release` skill.
+`@vue-xr-ui/tokens` share one version. Every user-facing change gets a
+changeset; the Release workflow turns the pending ones into the version and
+CHANGELOG (`Release vX.Y.Z` commit), and CI on `main` publishes to npm
+(trusted publishing, OIDC, no token), tags and creates the GitHub Release.
+A release with no changesets only deploys the sites. Details: `/release` skill.
 
 ## Claude tooling in this repo
 
