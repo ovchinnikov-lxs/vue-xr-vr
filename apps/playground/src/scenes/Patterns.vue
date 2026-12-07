@@ -61,6 +61,7 @@ function saveLayout() {
 // XrArc (#79): behind the viewer (turn around), panels and a window side by side on an arc.
 const arcPanels = ref(['A', 'B', 'C'])
 const addArcPanel = () => arcPanels.value.push(String.fromCharCode(65 + arcPanels.value.length))
+const toolbarPresses = ref(0)
 function restoreLayout() {
   layoutNote.value = workspace.restore('playground') ? 'Layout restored' : 'No layout saved'
 }
@@ -127,6 +128,21 @@ function restoreLayout() {
       <XrButton name="open-notes" size="sm" variant="ghost" @click="notesOpen = true">Notes</XrButton>
       <XrButton name="open-mail" size="sm" variant="ghost" @click="mailOpen = true">Mail</XrButton>
       <XrButton name="arc-add" size="sm" variant="ghost" @click="addArcPanel">Arc +1</XrButton>
+    </XrBox>
+  </XrPanel>
+
+  <!-- Angular size (#83): a toolbar on the far wall. Step back: the lower row keeps its size in view, the upper one shrinks. -->
+  <XrPanel name="far-toolbar" :position="[0, 2.1, -2.4]" :gap="2" :padding="4">
+    <XrText variant="caption" muted>Fixed size • angular-size 4° • {{ toolbarPresses }} presses</XrText>
+    <XrBox direction="row" :gap="2" align="center">
+      <XrButton name="tb-fixed" variant="ghost" :icon="SkipBack" @click="toolbarPresses++" />
+      <XrButton variant="ghost" :icon="Play" @click="toolbarPresses++" />
+      <XrButton variant="ghost" :icon="SkipForward" @click="toolbarPresses++" />
+    </XrBox>
+    <XrBox direction="row" :gap="2" align="center">
+      <XrButton name="tb-angular" variant="ghost" :icon="SkipBack" :angular-size="4" @click="toolbarPresses++" />
+      <XrButton variant="ghost" :icon="Play" :angular-size="4" @click="toolbarPresses++" />
+      <XrButton variant="ghost" :icon="SkipForward" :angular-size="4" @click="toolbarPresses++" />
     </XrBox>
   </XrPanel>
 

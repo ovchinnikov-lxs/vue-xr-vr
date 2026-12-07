@@ -9,6 +9,7 @@ import { partsProp } from '../runtime/parts'
 import { XrIcon, type XrIconSource } from './XrIcon'
 import { XrText } from './XrText'
 import { useComponentStyle } from '../runtime/style'
+import { dmmToDegrees, useAngularSize } from '../runtime/angular'
 
 export type XrButtonVariant = 'primary' | 'secondary' | 'ghost'
 export type XrButtonSize = 'sm' | 'md' | 'lg'
@@ -23,6 +24,9 @@ export type XrButtonSize = 'sm' | 'md' | 'lg'
  * `icon` adds an XrIcon before the label; with no label it is an icon
  * button, round and as wide as it is tall:
  * `<XrButton :icon="Trash2" variant="ghost" name="delete" />`.
+ *
+ * `angular-size` keeps it the same size in view however far the viewer
+ * stands: a toolbar stays readable and easy to hit from across the room.
  */
 export const XrButton = defineComponent({
   name: 'XrButton',
@@ -40,6 +44,13 @@ export const XrButton = defineComponent({
     iconEnd: Boolean,
     /** Greys it out; it does not react to any input. */
     disabled: Boolean,
+    /**
+     * Height in degrees as seen from the viewer's head, kept as they come
+     * closer or step back: the button (icon, label, padding) resizes and the
+     * layout reflows. Never below the theme's `minTarget` (about 2.75°).
+     * Unset, the button is sized in the panel's units and shrinks with distance.
+     */
+    angularSize: Number,
     /** Stretch to the parent's width. */
     block: Boolean,
     /** Escape hatch: raw uikit (`@pmndrs/uikit`) properties, merged last. */
@@ -58,16 +69,25 @@ export const XrButton = defineComponent({
     const press = usePress({ disabled: () => props.disabled, onPress: (event) => emit('click', event) })
 
     const iconOnly = () => props.icon != null && props.label == null && !slots.default
-    const iconSize = () => ({ sm: 20, md: 24, lg: 28 })[props.size]
+    const baseHeight = () => ({ sm: theme.value.interaction.minTarget, md: 56, lg: 64 })[props.size]
+    let target: Container | undefined
+    const fitted = useAngularSize(
+      () => target,
+      () => props.angularSize,
+      () => dmmToDegrees(theme.value.interaction.minTarget),
+    )
+    // Everything scales with the height, so `size` keeps its proportions.
+    const k = () => (fitted.value == null ? 1 : fitted.value / baseHeight())
+    const iconSize = () => ({ sm: 20, md: 24, lg: 28 })[props.size] * k()
 
     const { node, render } = useUikitNode(
       (initial) => new Container(initial),
       () => {
         const t = theme.value
         const c = t.colors
-        const height = { sm: t.interaction.minTarget, md: 56, lg: 64 }[props.size]
+        const height = fitted.value ?? baseHeight()
         // Icon only: a circle.
-        const paddingX = iconOnly() ? 0 : { sm: t.space[4], md: t.space[5], lg: t.space[6] }[props.size]
+        const paddingX = iconOnly() ? 0 : ({ sm: t.space[4], md: t.space[5], lg: t.space[6] }[props.size] ?? 0) * k()
         const palette = props.disabled
           ? { bg: c.disabled, hover: c.disabled, active: c.disabled, fg: c.onDisabled }
           : {
@@ -80,7 +100,7 @@ export const XrButton = defineComponent({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: t.space[2],
+          gap: (t.space[2] ?? 0) * k(),
           height,
           minWidth: height,
           ...(iconOnly() ? { width: height } : {}),
@@ -104,6 +124,8 @@ export const XrButton = defineComponent({
       },
     )
 
+    target = node
+
     useFocusable(node, {
       disabled: () => props.disabled,
       activate: () => emit('click', KEYBOARD_EVENT),
@@ -112,7 +134,11 @@ export const XrButton = defineComponent({
 
     return () => {
       const text = props.label ?? slotText(slots)
-      const content = text != null ? [h(XrText, { variant: 'label', text, ui: styled.parts.label })] : (slots.default?.() ?? [])
+      const content = text != null ? [h(XrText, {
+              variant: 'label',
+              text,
+              ui: fitted.value == null ? styled.parts.label : { fontSize: theme.value.typography.label.fontSize * k(), ...styled.parts.label },
+            })] : (slots.default?.() ?? [])
       if (props.icon == null) return render(content)
       const icon = h(XrIcon, { icon: props.icon, size: iconSize(), ui: styled.parts.icon })
       return render(props.iconEnd ? [...content, icon] : [icon, ...content])

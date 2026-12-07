@@ -149,7 +149,7 @@ Recipes for bigger apps (dashboard, multi-window workspace, contextual panels): 
 | `<XrDialog>` | A modal panel that opens in front of the viewer over a backdrop that dims and blocks what is behind; closes on ×, Escape or a press outside. `v-model:open`. |
 | `<XrBox>` | Transparent flex container (the `<div>`). |
 | `<XrText>` | Text in the theme's type scale. |
-| `<XrButton>` | `primary` / `secondary` / `ghost`, `sm` / `md` / `lg`, `disabled`, `icon` (icon-only buttons are round). |
+| `<XrButton>` | `primary` / `secondary` / `ghost`, `sm` / `md` / `lg`, `disabled`, `icon` (icon-only buttons are round), `angular-size` (same size in view at any distance). |
 | `<XrIcon>` | A [Lucide](https://lucide.dev) icon node (`import { Heart } from 'lucide'`) or an SVG string, in the surrounding text colour. Outlines are triangulated, so Lucide works. |
 | `<XrToggle>` | On/off switch with a label, `v-model`. |
 | `<XrCheckbox>` | Checkbox with a label, `v-model`, `indeterminate`. |

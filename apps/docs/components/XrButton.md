@@ -27,6 +27,26 @@ import { Share2, Trash2 } from 'lucide'
 </template>
 ```
 
+## Angular size
+
+A button is sized in its panel's units: it looks right at the panel's reading distance and shrinks as the viewer steps back. `angular-size` fixes its size in view instead, in degrees of its height as seen from the viewer's head. As they come closer or walk away the button resizes (icon, label and padding with it) and the layout reflows, so a toolbar on a far wall stays readable and easy to hit:
+
+<LiveDemo demo="angular-size" />
+
+```vue
+<XrPanel :position="[0, 1.8, -3]">
+  <XrBox direction="row" :gap="2">
+    <XrButton variant="ghost" :icon="SkipBack" :angular-size="4" />
+    <XrButton variant="ghost" :icon="Play" :angular-size="4" />
+    <XrButton variant="ghost" :icon="SkipForward" :angular-size="4" />
+  </XrBox>
+</XrPanel>
+```
+
+- It never goes below the theme's `interaction.minTarget` (48 dmm is about 2.75°), the smallest comfortable target.
+- Changes under 3% are ignored, so a swaying head does not relayout the panel every frame.
+- XrPanel's and XrWindow's `distance` scale a whole panel once, for a known reading distance; `angular-size` follows the real distance, per button. A panel that grows its buttons grows too: leave room, or give the panel a fixed width.
+
 ## API
 
 <!--@include: ./api/XrButton.md-->
