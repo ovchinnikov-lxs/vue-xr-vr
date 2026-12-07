@@ -36,9 +36,14 @@ test.describe('contextual panels in the browser', () => {
     expect(controls[1]).toBeLessThan(window[1])
     await scene.mouseDragBy('#player.handle', -80, -40)
     const dWindow = moved(window, await scene.worldCenter('#player'))
-    const dControls = moved(controls, await scene.worldCenter('#controls'))
     expect(Math.hypot(...dWindow)).toBeGreaterThan(0.03)
-    for (let i = 0; i < 3; i++) expect(dControls[i]).toBeCloseTo(dWindow[i]!, 2)
+    // The ornament is placed in the frame after the window moved: on a slow CI renderer it can lag a frame.
+    await expect
+      .poll(async () => {
+        const dControls = moved(controls, await scene.worldCenter('#controls'))
+        return Math.max(...dControls.map((d, i) => Math.abs(d - dWindow[i]!)))
+      })
+      .toBeLessThan(0.005)
     await scene.click('#play')
     await scene.expectText('Paused • No action yet')
   })
