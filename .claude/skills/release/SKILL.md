@@ -39,6 +39,9 @@ by hand.
    `changeset publish`: publishes versions not on npm, pushes tags, then
    `scripts/github-release.mjs` adds `vX.Y.Z` and the GitHub Release.
    Vercel deploys the playground, docs and demo app from `main`.
+   If only a Vercel preview status is red (the free plan rate-limits
+   deploys), ask Aleksandr; with his yes add `-f 'inputs[ignore_vercel]=true'`
+   to that one run. Never use it on your own.
 5. Verify: the job log, `npm view vue-xr-ui version`, the Release page, the
    three Vercel production deploys. `git pull` (develop got the release
    commit). Tell Aleksandr in Russian with links.

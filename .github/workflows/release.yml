@@ -20,6 +20,11 @@ on:
         required: false
         default: ''
         type: string
+      ignore_vercel:
+        description: 'Owner-approved, one run only: do not require the Vercel preview statuses (for example when the free plan rate-limits deploys). CI checks stay required.'
+        required: false
+        default: false
+        type: boolean
       dry_run:
         description: 'Dry run: checks and release notes only, nothing changes'
         required: true
@@ -47,6 +52,7 @@ jobs:
       REF: ${{ inputs.ref }}
       VERSION: ${{ inputs.version }}
       DRY_RUN: ${{ inputs.dry_run }}
+      IGNORE_VERCEL: ${{ inputs.ignore_vercel }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -78,8 +84,9 @@ jobs:
           bad=$(jq -r '.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped")) | "\(.name): \(.status)/\(.conclusion)"' <<<"$runs")
           [ -z "$bad" ] || fail "CI is not green on $sha: $bad"
           # commit statuses too (for example an E2E status set by another workflow); none at all is fine
-          read -r state count < <(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status" --jq '"\(.state) \(.total_count)"')
-          [ "$count" = 0 ] || [ "$state" = success ] || fail "commit statuses are not green on $sha: $state"
+          if [ "$IGNORE_VERCEL" = true ]; then echo "::warning::Vercel statuses not required in this run (owner's choice)."; fi
+          bad=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status" --jq '.statuses[] | select($ENV.IGNORE_VERCEL != "true" or (.context | startswith("Vercel") | not)) | select(.state != "success") | "\(.context): \(.state)"')
+          [ -z "$bad" ] || fail "commit statuses are not green on $sha: $bad"
           { echo "### ${VERSION:-$PROD} = \`$sha\`"; echo; git log --format='- %s' "origin/$PROD..$sha"; } >> "$GITHUB_STEP_SUMMARY"
           git log --oneline "origin/$PROD..$sha"
           # Pending changesets: version the packages in a release commit on top of $sha.
