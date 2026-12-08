@@ -135,5 +135,7 @@ jobs:
           git push --tags || echo "::warning::Could not push the package tags."
       - name: GitHub Releases for the new tags
         env:
-          GH_TOKEN: ${{ github.token }}
+          # GITHUB_TOKEN got 403 creating the v1.1.0 release ("Resource not accessible by
+          # integration"); RELEASE_TOKEN (contents on this repo) can.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: node scripts/github-release.mjs
