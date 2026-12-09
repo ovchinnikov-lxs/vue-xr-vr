@@ -440,3 +440,12 @@ issues:
     body: |
       Asked in a dev.to comment after 1.0: icon buttons with a configurable angular size, so a toolbar stays readable and easy to hit at different distances. Today only XrPanel and XrWindow keep angular size, through their static `distance` (reading distance) prop; a button is sized in the root's dmm and shrinks in view when the viewer steps back from the panel.
       Done when: `XrButton` takes `angularSize` (degrees of its height, as seen from the viewer's head) and resizes itself (height, icon, label, padding; the layout reflows) as the viewer comes closer or steps back, never below the theme's `minTarget` angle, with a small dead band so it does not relayout every frame; works inside scaled and `distance`-scaled panels; unit tests (near, far, clamp, scaled root, no viewer) keep coverage above 90%; e2e checks a toolbar button grows when the camera moves back, with mouse, ray and poke still pressing it; playground toolbar, docs section and demo on the XrButton page, changeset; checked on the headset.
+  - title: "Release: backfill GitHub Releases that a run failed to create"
+    milestone: "1.x"
+    labels: [release]
+    body: |
+      The v1.1.0 GitHub Release was never created (GITHUB_TOKEN got 403) and
+      scripts/github-release.mjs only looked at the current version.
+      Done when: the release job creates every missing v<version> release
+      for versions in the CHANGELOG that are on npm; v1.1.0 appears on the
+      next release run.
