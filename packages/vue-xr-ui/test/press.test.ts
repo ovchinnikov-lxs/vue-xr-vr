@@ -91,40 +91,30 @@ describe('usePress', () => {
   })
 
   it('a fingertip pushed through the panel presses once, not again from behind or on the way out', () => {
-    vi.useFakeTimers()
-    try {
-      const onPress = vi.fn()
-      const press = usePress({ disabled: () => false, onPress })
-      press.onPointerDown(tip(7, 0.025))
-      // The touch pointer lets go 3 cm from where it went down: 5 mm behind.
-      press.onPointerUp(tip(7, -0.005))
-      expect(onPress).toHaveBeenCalledTimes(1)
-      // ...and goes down again from behind, then once more as it passes the surface.
-      press.onPointerDown(tip(7, -0.02))
-      press.onPointerUp(tip(7, 0.04))
-      press.onPointerDown(tip(7, 0))
-      press.onPointerUp(tip(7, 0.04))
-      expect(onPress).toHaveBeenCalledTimes(1)
-      // A new poke from the front, a moment later, counts.
-      vi.advanceTimersByTime(250)
-      press.onPointerDown(tip(7, 0.02))
-      press.onPointerUp(tip(7, 0.04))
-      expect(onPress).toHaveBeenCalledTimes(2)
-      // Other fingertips and quick taps that stay in front are not held back.
-      press.onPointerDown(tip(8, 0.02))
-      press.onPointerUp(tip(8, 0.04))
-      press.onPointerDown(tip(8, 0.02))
-      press.onPointerUp(tip(8, 0.04))
-      expect(onPress).toHaveBeenCalledTimes(4)
-      // A hand's grab sphere is no fingertip: its side of a mesh means nothing.
-      press.onPointerDown({ ...tip(9, 0.01), pointerType: 'grab' })
-      press.onPointerUp({ ...tip(9, -0.01), pointerType: 'grab' })
-      press.onPointerDown({ ...tip(9, -0.01), pointerType: 'grab' })
-      press.onPointerUp({ ...tip(9, -0.01), pointerType: 'grab' })
-      expect(onPress).toHaveBeenCalledTimes(6)
-    } finally {
-      vi.useRealTimers()
-    }
+    const onPress = vi.fn()
+    const press = usePress({ disabled: () => false, onPress })
+    press.onPointerDown(tip(7, 0.025))
+    // The touch pointer lets go 3 cm from where it went down: 5 mm behind.
+    press.onPointerUp(tip(7, -0.005))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    // ...and goes down again from behind, then once more as it passes the surface.
+    press.onPointerDown(tip(7, -0.02))
+    press.onPointerUp(tip(7, 0.04))
+    press.onPointerDown(tip(7, 0.005))
+    press.onPointerUp(tip(7, 0.04))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    // A new poke goes down from further out, and counts, as do the next.
+    press.onPointerDown(tip(7, 0.02))
+    press.onPointerUp(tip(7, 0.04))
+    press.onPointerDown(tip(7, 0.005))
+    press.onPointerUp(tip(7, 0.04))
+    expect(onPress).toHaveBeenCalledTimes(3)
+    // A hand's grab sphere is no fingertip: its side of a mesh means nothing.
+    press.onPointerDown({ ...tip(9, 0.01), pointerType: 'grab' })
+    press.onPointerUp({ ...tip(9, -0.01), pointerType: 'grab' })
+    press.onPointerDown({ ...tip(9, -0.01), pointerType: 'grab' })
+    press.onPointerUp({ ...tip(9, -0.01), pointerType: 'grab' })
+    expect(onPress).toHaveBeenCalledTimes(5)
   })
 })
 

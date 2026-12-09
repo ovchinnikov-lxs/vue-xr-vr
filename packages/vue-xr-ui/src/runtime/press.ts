@@ -19,18 +19,18 @@ export interface ControlPointerEvent {
 }
 
 /**
- * Fingertips that let go while pushed through a surface (#72), with when.
- * The touch pointer releases a captured press once the tip is 3 cm from
- * where it went down, either way: a fast poke that goes down 3 cm out and
- * pushes 1 cm through the panel is released there, and goes down again from
- * behind, or on the way back out as it passes the surface. That second
- * press would be a second click. Such a fingertip presses nothing from
- * behind a surface, nor for `REPRESS_MS` after it let go: long enough
- * for the pull-back through the surface (a few frames), shorter than the
- * gap between two taps of fast typing.
+ * Fingertips that let go while pushed through a surface (#72). The touch
+ * pointer releases a captured press once the tip is 3 cm from where it went
+ * down, either way: a fast poke that goes down 3 cm out and pushes 1 cm
+ * through the panel is released there, and goes down again from behind, or
+ * as it passes the surface on the way out. That second press would be a
+ * second click. Such a fingertip presses nothing closer than `REPRESS_DEPTH`
+ * to a surface (or behind it) until it presses from further out: a new poke
+ * goes down 2-3 cm out, unless the finger moves more than that in a frame.
+ * Depth, not time: frame times vary (a busy headset, the emulator in CI).
  */
-const pushedThrough = new Map<number, number>()
-const REPRESS_MS = 200
+const pushedThrough = new Set<number>()
+const REPRESS_DEPTH = 0.01
 const tipNormal = new Vector3()
 const tipX = new Vector3()
 const tipY = new Vector3()
@@ -76,10 +76,9 @@ export function usePress(options: {
   return {
     onPointerDown(event: ControlPointerEvent) {
       if (options.disabled() || event.pointerId == null) return
-      const through = pushedThrough.get(event.pointerId)
-      if (through != null) {
+      if (pushedThrough.has(event.pointerId)) {
         const depth = fingertipDepth(event)
-        if (depth != null && (depth < 0 || performance.now() - through < REPRESS_MS)) return
+        if (depth != null && depth < REPRESS_DEPTH) return
         pushedThrough.delete(event.pointerId)
       }
       pressed.set(event.pointerId, surfacePoint(event)?.clone())
@@ -101,7 +100,7 @@ export function usePress(options: {
       if (event.pointerId == null || !pressed.has(event.pointerId)) return
       pressed.delete(event.pointerId)
       const depth = fingertipDepth(event)
-      if (depth != null && depth < 0) pushedThrough.set(event.pointerId, performance.now())
+      if (depth != null && depth < 0) pushedThrough.add(event.pointerId)
       options.onRelease?.(event)
       if (!options.disabled()) options.onPress?.(event)
     },

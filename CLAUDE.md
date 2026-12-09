@@ -186,8 +186,9 @@ Re-run only the failing spec while fixing.
   hand move one or two frames late, and a captured fingertip press lasts
   until the tip is 3 cm from where it went down (TestHook `poke`). Real
   fingers push through: the press lets go behind the panel and the pointer
-  goes down again. usePress drops a fingertip's re-press from behind or
-  within 200 ms of such a release (#72; TestHook `pokeThrough`).
+  goes down again. usePress drops that fingertip's re-presses closer
+  than 1 cm to a surface until one starts further out: by depth, not time,
+  as CI frame times vary (#72; TestHook `pokeThrough`).
 - Two concurrent `restorePersistentAnchor` calls for one handle fail (IWER
   rejects the second): share one restore per handle and session (anchors.ts).
 - A hand out of the Quest's view keeps its input source and a guessed
