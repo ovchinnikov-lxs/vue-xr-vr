@@ -68,8 +68,13 @@ test.describe('notifications in the emulated Quest 3', () => {
     await expect.poll(() => toastShown(scene, 'hello')).toBe(true)
     // A ray resting on a toast pauses it too: point both elsewhere (the
     // left controller's ray rests straight ahead, on the toaster).
-    await page.evaluate(() => (window.__xrTest!.aim('right', '#center'), window.__xrTest!.aim('left', '#center')))
-    await scene.turnHead(150)
+    // In one step, right after it shows: on a slow CI runner the toast's
+    // in-view time ran out between separate steps (16:32 on 2026-12-09).
+    await page.evaluate(async () => {
+      window.__xrTest!.aim('right', '#center')
+      window.__xrTest!.aim('left', '#center')
+      await window.__xrTest!.turnHead(150)
+    })
     await page.waitForTimeout(4000)
     await scene.turnHead(0)
     expect(await toastShown(scene, 'hello')).toBe(true)
