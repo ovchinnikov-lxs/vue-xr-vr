@@ -32,6 +32,7 @@ interface XrTest {
   aimUntilHovered(hand: Hand, label: string, fx?: number): Promise<void>
   rayDrag(hand: Hand, label: string, fromFx: number, toFx: number): Promise<void>
   poke(hand: Hand, label: string, fromFx?: number, toFx?: number): Promise<void>
+  pokeThrough(hand: Hand, label: string, depth?: number): Promise<void>
   pinch(hand: Hand): Promise<void>
   setTracked(hand: Hand, tracked: boolean): Promise<void>
   inputShown(hand: Hand): boolean | null
@@ -284,6 +285,11 @@ export class Scene {
 
   setInputMode(mode: 'controller' | 'hand') {
     return this.page.evaluate((m) => window.__xrTest!.setInputMode(m), mode)
+  }
+
+  /** A fast fingertip poke that pushes `depth` metres through the control (#72). */
+  pokeThrough(hand: Hand, label: string, depth = 0.02) {
+    return this.page.evaluate(([h, l, d]) => window.__xrTest!.pokeThrough(h, l, d), [hand, label, depth] as const)
   }
 
   /** Taps a control with a fingertip, or presses at `fromFx` and slides to `toFx`. */

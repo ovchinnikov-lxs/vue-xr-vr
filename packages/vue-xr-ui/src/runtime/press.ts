@@ -10,10 +10,40 @@ export interface ControlPointerEvent {
   pointOnFace?: Vector3
   /** Where the pointer itself is (the controller or fingertip), in world space. */
   pointerPosition?: Vector3
+  /** `touch` for a fingertip, `grab` for a hand's grab sphere, `ray`, `mouse`... */
+  pointerType?: string
   /** How the pointer hit: `ray` (controller or hand ray), `sphere` (fingertip poke or grab), `screen-ray` (mouse or touch screen) or `lines`. */
   details?: { type?: string }
   /** The object it hit. */
-  object?: { setPointerCapture?(id: number): void }
+  object?: { setPointerCapture?(id: number): void; matrixWorld?: Matrix4 }
+}
+
+/**
+ * Fingertips that let go while pushed through a surface (#72), with when.
+ * The touch pointer releases a captured press once the tip is 3 cm from
+ * where it went down, either way: a fast poke that goes down 3 cm out and
+ * pushes 1 cm through the panel is released there, and goes down again from
+ * behind, or on the way back out as it passes the surface. That second
+ * press would be a second click. Such a fingertip presses nothing from
+ * behind a surface, nor for `REPRESS_MS` after it let go: long enough
+ * for the pull-back through the surface (a few frames), shorter than the
+ * gap between two taps of fast typing.
+ */
+const pushedThrough = new Map<number, number>()
+const REPRESS_MS = 200
+const tipNormal = new Vector3()
+const tipX = new Vector3()
+const tipY = new Vector3()
+const tipOffset = new Vector3()
+
+/** How far a fingertip is in front of (positive) or behind (negative) the surface it hit; undefined for other pointers (a grab sphere is one too). */
+function fingertipDepth(event: ControlPointerEvent): number | undefined {
+  const m = event.object?.matrixWorld
+  if (event.pointerType !== 'touch' || event.details?.type !== 'sphere' || !event.pointerPosition || !event.pointOnFace || !m) return undefined
+  // A uikit component's world matrix maps a unit square onto its panel: its front is x × y.
+  m.extractBasis(tipX, tipY, tipNormal)
+  tipNormal.crossVectors(tipX, tipY).normalize()
+  return tipOffset.copy(event.pointerPosition).sub(event.pointOnFace).dot(tipNormal)
 }
 
 /**
@@ -46,6 +76,12 @@ export function usePress(options: {
   return {
     onPointerDown(event: ControlPointerEvent) {
       if (options.disabled() || event.pointerId == null) return
+      const through = pushedThrough.get(event.pointerId)
+      if (through != null) {
+        const depth = fingertipDepth(event)
+        if (depth != null && (depth < 0 || performance.now() - through < REPRESS_MS)) return
+        pushedThrough.delete(event.pointerId)
+      }
       pressed.set(event.pointerId, surfacePoint(event)?.clone())
       event.object?.setPointerCapture?.(event.pointerId)
       options.onDown?.(event)
@@ -64,6 +100,8 @@ export function usePress(options: {
     onPointerUp(event: ControlPointerEvent) {
       if (event.pointerId == null || !pressed.has(event.pointerId)) return
       pressed.delete(event.pointerId)
+      const depth = fingertipDepth(event)
+      if (depth != null && depth < 0) pushedThrough.set(event.pointerId, performance.now())
       options.onRelease?.(event)
       if (!options.disabled()) options.onPress?.(event)
     },

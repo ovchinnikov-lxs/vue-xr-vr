@@ -420,6 +420,26 @@ export default defineComponent({
         // reach it (the release) before anything moves the hand again.
         await frames(3)
       },
+      /**
+       * A fast, deep poke as real fingers do it: from 5 cm out to `depth`
+       * metres behind the surface in a few big steps, a short rest, and out.
+       */
+      async pokeThrough(hand: 'left' | 'right', label: string, depth = 0.02) {
+        const handInput = device().hands[hand]
+        if (!handInput) throw new Error(`No ${hand} hand`)
+        const component = targetFor(label)
+        const tipOffset = await measureFingertip(hand, worldPoint(component, 0.5))
+        const normal =
+          component instanceof UikitComponent
+            ? new Vector3(0, 0, 1).applyQuaternion((rootOf(component) as unknown as Object3D).getWorldQuaternion(new Quaternion()))
+            : new Vector3(0, 0, 1)
+        for (const d of [0.05, 0.025, 0, -depth / 2, -depth, -depth, -depth, 0, 0.04, 0.08]) {
+          const p = worldPoint(component, 0.5).sub(tipOffset).addScaledVector(normal, d)
+          handInput.position.set(p.x, p.y, p.z)
+          await frames(1)
+        }
+        await frames(3)
+      },
       /** Pinches a hand for one frame: the hand's equivalent of a trigger click. */
       async pinch(hand: 'left' | 'right') {
         const handInput = device().hands[hand]

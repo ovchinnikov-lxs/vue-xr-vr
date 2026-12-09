@@ -93,6 +93,17 @@ test.describe('with tracked hands', () => {
     await scene.expectText('Count: 2')
   })
 
+  test('a fast poke 2 cm through a button clicks it once (#72)', async ({ scene, page }) => {
+    await scene.pokeThrough('right', 'Increment', 0.02)
+    await scene.expectText('Count: 1')
+    await page.waitForTimeout(300)
+    await scene.expectText('Count: 1')
+    await scene.pokeThrough('right', 'Increment', 0.04)
+    await scene.expectText('Count: 2')
+    await page.waitForTimeout(300)
+    await scene.expectText('Count: 2')
+  })
+
   test('pinching while pointing clicks a button', async ({ scene }) => {
     await scene.pinchClick('right', 'Increment')
     await scene.expectText('Count: 1')

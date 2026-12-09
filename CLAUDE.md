@@ -184,7 +184,10 @@ Re-run only the failing spec while fixing.
   desktop). XrScene sets it once at setup and ignores ticks outside a
   session (#61). E2E hand helpers count real XR frames: the pointer sees a
   hand move one or two frames late, and a captured fingertip press lasts
-  until the tip is 3 cm from where it went down (TestHook `poke`).
+  until the tip is 3 cm from where it went down (TestHook `poke`). Real
+  fingers push through: the press lets go behind the panel and the pointer
+  goes down again. usePress drops a fingertip's re-press from behind or
+  within 200 ms of such a release (#72; TestHook `pokeThrough`).
 - Two concurrent `restorePersistentAnchor` calls for one handle fail (IWER
   rejects the second): share one restore per handle and session (anchors.ts).
 - A hand out of the Quest's view keeps its input source and a guessed
