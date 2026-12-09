@@ -38,6 +38,7 @@ export { XrToaster } from './components/XrToaster'
 export { XrNotificationCenter } from './components/XrNotificationCenter'
 export { XrOrnament } from './components/XrOrnament'
 export { XrPopover } from './components/XrPopover'
+export { XrPopupLayer } from './components/XrPopupLayer'
 
 export { useXr } from './composables/useXr'
 export { useXrFrame } from './composables/useXrFrame'

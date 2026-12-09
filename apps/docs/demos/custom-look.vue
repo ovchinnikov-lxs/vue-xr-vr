@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
-import { XrBox, XrPanel, XrSlider, XrText, useXrCheckbox, useXrSlider } from 'vue-xr-ui'
+import { XrBox, XrPanel, XrPopupLayer, XrSlider, XrText, useXrCheckbox, useXrSelect, useXrSlider } from 'vue-xr-ui'
 
 // A switch of our own: square, green, no theme colours.
 const lights = ref(true)
@@ -14,6 +14,17 @@ const warmthSlider = useXrSlider({ target: warmthBox, modelValue: warmth, step: 
 
 // The built-in slider, reshaped through `parts`.
 const volume = ref(40)
+
+// A select of our own: its options float in an XrPopupLayer, like XrSelect's list.
+const scenes = [
+  { label: 'Evening', value: 'evening' },
+  { label: 'Movie', value: 'movie' },
+  { label: 'Focus', value: 'focus' },
+]
+const scene = ref('evening')
+const sceneTrigger = useTemplateRef<object | null>('sceneTrigger')
+const sceneList = useTemplateRef<object | null>('sceneList')
+const sceneSelect = useXrSelect({ target: sceneTrigger, inside: [sceneList], modelValue: scene, options: scenes, onUpdate: (v) => (scene.value = v), radius: 6 })
 </script>
 
 <template>
@@ -53,5 +64,34 @@ const volume = ref(40)
       block
       :parts="{ track: { height: 4, borderWidth: 0 }, fill: { backgroundColor: '#f59e0b' }, thumb: { width: 14, borderRadius: 3, borderColor: '#f59e0b' } }"
     />
+
+    <XrBox
+      ref="sceneTrigger"
+      direction="row"
+      align="center"
+      justify="space-between"
+      :ui="{ ...sceneSelect.triggerHandlers, height: 48, paddingX: 14, borderRadius: 6, borderWidth: 2, borderColor: sceneSelect.open.value ? '#f59e0b' : '#52525b', cursor: 'pointer' }"
+    >
+      <XrText>Scene: {{ sceneSelect.selected.value?.label }}</XrText>
+      <XrText muted>{{ sceneSelect.open.value ? '↑' : '↓' }}</XrText>
+    </XrBox>
+    <XrPopupLayer ref="sceneList" :anchor="sceneTrigger" :open="sceneSelect.open.value" :ui="{ gap: 4 }" @anchor-hidden="sceneSelect.setOpen(false)">
+      <XrBox
+        v-for="option in scenes"
+        :key="option.value"
+        :ui="{
+          ...sceneSelect.optionHandlers(option),
+          height: 44,
+          paddingX: 14,
+          justifyContent: 'center',
+          borderRadius: 6,
+          backgroundColor: option.value === scene ? '#78350f' : '#27272a',
+          hover: { backgroundColor: '#92400e' },
+          cursor: 'pointer',
+        }"
+      >
+        <XrText>{{ option.label }}</XrText>
+      </XrBox>
+    </XrPopupLayer>
   </XrPanel>
 </template>

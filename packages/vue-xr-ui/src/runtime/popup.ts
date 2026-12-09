@@ -29,7 +29,7 @@ export function layoutRootOf(component: UikitComponent): UikitComponent {
  * the viewer. Render the popup's content inside `<Portal>`.
  */
 export function usePopupLayer(
-  anchor: UikitComponent,
+  anchor: UikitComponent | (() => UikitComponent | undefined),
   options: {
     open: () => boolean
     /** Which side of the anchor it opens on. */
@@ -40,8 +40,13 @@ export function usePopupLayer(
     lift: () => number
     /** The anchor stopped being shown while open (scrolled out, its dialog or tab hidden). */
     onAnchorHidden?: () => void
+    /** The root's name; default `<anchor name>-popup`. */
+    name?: () => string | undefined
+    /** Raw uikit properties for the root, under its own placement. */
+    ui?: () => Record<string, unknown>
   },
 ) {
+  const anchorOf = typeof anchor === 'function' ? anchor : () => anchor
   const frames = inject(FRAME_HUB, undefined)
   const presses = inject(PRESS_HUB, undefined)
   // Inside a dialog, above the dialog's own layer.
@@ -54,11 +59,19 @@ export function usePopupLayer(
   let lastKey = ''
 
   const follow = (delta: number) => {
+    const anchor = anchorOf()
+    let open = options.open()
+    if (!anchor) {
+      // A template ref before mount, or its element went away.
+      if (shown) root.setProperties({ display: 'none' } as never)
+      shown = false
+      root.update(delta)
+      return
+    }
     const base = layoutRootOf(anchor)
     const size = anchor.size.value
     const panel = anchor.globalPanelMatrix.value
     const parent = base.parent
-    let open = options.open()
     if (open && (!anchor.isVisible.value || anchor.isClipped.value)) {
       options.onAnchorHidden?.()
       open = false
@@ -71,7 +84,7 @@ export function usePopupLayer(
     }
     if (!shown) {
       // Findable like the anchor: `scene.getObjectByName('<name>-popup')`.
-      root.name = anchor.name ? `${anchor.name}-popup` : 'popup'
+      root.name = options.name?.() ?? (anchor.name ? `${anchor.name}-popup` : 'popup')
     }
     if (root.parent !== parent) parent.add(root)
     const side = options.placement()
@@ -81,9 +94,14 @@ export function usePopupLayer(
     const gap = options.gap()
     // Only touch uikit properties when they change: a reset re-runs layout.
     const nowOrder = order()
-    const key = `${side}|${match}|${match ? size[0] : 0}|${pixelSize}|${gap}|${nowOrder}`
+    const ui = options.ui?.()
+    const key = `${side}|${match}|${match ? size[0] : 0}|${pixelSize}|${gap}|${nowOrder}|${ui ? JSON.stringify(ui) : ''}`
     if (!shown || key !== lastKey) {
-      root.setProperties({
+      // A reset, not a merge: a key dropped from `ui` goes away.
+      root.resetProperties({
+        ...ROOT_DEFAULTS,
+        flexDirection: 'column',
+        ...ui,
         display: 'flex',
         renderOrder: nowOrder,
         pointerEventsOrder: nowOrder,

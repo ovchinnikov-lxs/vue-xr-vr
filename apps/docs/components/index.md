@@ -9,6 +9,7 @@
 | [`<XrOrnament>`](./XrOrnament) | Controls on a window's edge, floating in front of it. |
 | [`<XrArc>`](./XrArc) | Panels side by side on an arc around the viewer, facing them. |
 | [`<XrPopover>`](./XrPopover) | Floating panel at a control or a 3D object; context menus. |
+| [`<XrPopupLayer>`](./XrPopupLayer) | Floats your own content at an element, unclipped: custom selects and menus. |
 | [`<XrBox>`](./XrBox) | Transparent flex container. |
 | [`<XrText>`](./XrText) | Text in the theme's type scale. |
 | [`<XrButton>`](./XrButton) | Button, three variants, three sizes, optional icon. |

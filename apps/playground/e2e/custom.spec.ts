@@ -1,7 +1,8 @@
 import { expect, test } from './fixtures'
 
 // The Theme tab's "Own look" controls (src/components/CustomControls.vue)
-// are built only from useXrCheckbox / useXrSlider / useXrSelect on XrBox.
+// are built only from useXrCheckbox / useXrSlider / useXrSelect on XrBox,
+// in a scrolling XrList; the select's options float in an XrPopupLayer.
 
 const level = async (scene: { texts(): Promise<string[]> }) =>
   Number((await scene.texts()).find((t) => t.startsWith('Custom level: '))?.slice(14))
@@ -43,6 +44,15 @@ test.describe('controls built from the headless composables, in the browser', ()
     await scene.expectText('Speed: Fast')
   })
 
+  test('the custom select floats its options past the scrolling list around it', async ({ scene }) => {
+    await scene.click('#custom-select')
+    await expect.poll(() => scene.isShown('#custom-speed-fast')).toBe(true)
+    // Below the list's bottom edge: a child of the list would be clipped there.
+    expect(await scene.inViewAt('#custom-speed-fast', '#custom-list')).toBeLessThan(-0.5)
+    await scene.click('#custom-speed-fast')
+    await scene.expectText('Speed: Fast')
+  })
+
   test('parts restyle a built-in slider', async ({ scene }) => {
     expect(await scene.property('#parts-slider.track', 'height')).toBe(4)
     // The thumb stays centred on the value at its new size: 16 wide on a 4 high track.
@@ -74,11 +84,15 @@ test.describe('controls built from the headless composables, in the emulated Que
     await expect.poll(() => level(scene)).toBe(70)
   })
 
-  test('a fingertip pokes the checkbox and the slider', async ({ scene }) => {
+  test('a fingertip pokes the checkbox, the slider and the select', async ({ scene }) => {
     await scene.setInputMode('hand')
     await scene.poke('right', '#custom-check')
     await scene.expectText('Custom: on')
     await scene.poke('right', '#custom-slider', 0.5)
     await expect.poll(() => level(scene)).toBe(50)
+    await scene.poke('right', '#custom-select')
+    await expect.poll(() => scene.isShown('#custom-speed-fast')).toBe(true)
+    await scene.poke('right', '#custom-speed-fast')
+    await scene.expectText('Speed: Fast')
   })
 })

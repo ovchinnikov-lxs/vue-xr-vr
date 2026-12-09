@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // Controls with a look of their own, built only from the headless
 // composables: same input (mouse, ray, pinch, poke), keys and focus as the
-// built-in ones, none of their visuals.
+// built-in ones, none of their visuals. They sit in a scrolling XrList; the
+// select's options float over it in an XrPopupLayer instead of being
+// clipped by it.
 import { computed, ref, useTemplateRef } from 'vue'
-import { XrBox, XrText, useXrCheckbox, useXrSelect, useXrSlider } from 'vue-xr-ui'
+import { XrBox, XrList, XrPopupLayer, XrText, useXrCheckbox, useXrSelect, useXrSlider } from 'vue-xr-ui'
 
 const notify = ref(false)
 const notifyBox = useTemplateRef('notifyBox')
@@ -21,8 +23,8 @@ const speeds = [
 const speed = ref<string>('normal')
 // Typed by hand: useXrSelect is generic, so inferring these from the
 // template (which reads `select`) would go in a circle.
-const speedTrigger = useTemplateRef<unknown>('speedTrigger')
-const speedList = useTemplateRef<unknown>('speedList')
+const speedTrigger = useTemplateRef<object | null>('speedTrigger')
+const speedList = useTemplateRef<object | null>('speedList')
 const select = useXrSelect({
   target: speedTrigger,
   inside: [speedList],
@@ -35,7 +37,7 @@ const speedLabel = computed(() => select.selected.value?.label ?? 'Pick one')
 </script>
 
 <template>
-  <XrBox :gap="3">
+  <XrList name="custom-list" :max-height="240" :gap="3">
     <XrText variant="title">Own look</XrText>
 
     <XrBox direction="row" align="center" :gap="3">
@@ -72,37 +74,41 @@ const speedLabel = computed(() => select.selected.value?.label ?? 'Pick one')
       <XrText>Custom level: {{ slider.value.value }}</XrText>
     </XrBox>
 
-    <XrBox :gap="1">
-      <XrBox
-        ref="speedTrigger"
-        name="custom-select"
-        direction="row"
-        align="center"
-        justify="space-between"
-        :ui="{ ...select.triggerHandlers, height: 44, paddingX: 12, borderRadius: 6, borderWidth: 2, borderColor: select.open.value ? '#d97706' : '#52525b', cursor: 'pointer' }"
-      >
-        <XrText>Speed: {{ speedLabel }}</XrText>
-        <XrText muted>{{ select.open.value ? '↑' : '↓' }}</XrText>
-      </XrBox>
-      <XrBox ref="speedList" :gap="1" :ui="{ display: select.open.value ? 'flex' : 'none' }">
-        <XrBox
-          v-for="option in speeds"
-          :key="option.value"
-          :name="`custom-speed-${option.value}`"
-          :ui="{
-            ...select.optionHandlers(option),
-            height: 40,
-            paddingX: 12,
-            justifyContent: 'center',
-            borderRadius: 6,
-            backgroundColor: option.value === speed ? '#78350f' : '#27272a',
-            hover: { backgroundColor: '#92400e' },
-            cursor: 'pointer',
-          }"
-        >
-          <XrText>{{ option.label }}</XrText>
-        </XrBox>
-      </XrBox>
+    <XrBox
+      ref="speedTrigger"
+      name="custom-select"
+      direction="row"
+      align="center"
+      justify="space-between"
+      :ui="{ ...select.triggerHandlers, height: 44, paddingX: 12, borderRadius: 6, borderWidth: 2, borderColor: select.open.value ? '#d97706' : '#52525b', cursor: 'pointer' }"
+    >
+      <XrText>Speed: {{ speedLabel }}</XrText>
+      <XrText muted>{{ select.open.value ? '↑' : '↓' }}</XrText>
     </XrBox>
-  </XrBox>
+    <XrPopupLayer
+      ref="speedList"
+      :anchor="speedTrigger"
+      :open="select.open.value"
+      :ui="{ gap: 4 }"
+      @anchor-hidden="select.setOpen(false)"
+    >
+      <XrBox
+        v-for="option in speeds"
+        :key="option.value"
+        :name="`custom-speed-${option.value}`"
+        :ui="{
+          ...select.optionHandlers(option),
+          height: 40,
+          paddingX: 12,
+          justifyContent: 'center',
+          borderRadius: 6,
+          backgroundColor: option.value === speed ? '#78350f' : '#27272a',
+          hover: { backgroundColor: '#92400e' },
+          cursor: 'pointer',
+        }"
+      >
+        <XrText>{{ option.label }}</XrText>
+      </XrBox>
+    </XrPopupLayer>
+  </XrList>
 </template>

@@ -118,8 +118,9 @@ use `focused` to show focus your own way); Enter and Space flip it.
 `useXrSlider` maps values across `track` (a second template ref) or, by
 default, across the target. `useXrSelect` closes on a press outside the
 trigger and the elements you pass as `inside` (your list), and on Escape.
-Its list is yours to place: inline under the trigger, or in an
-`<XrDialog>`. The floating layer of `<XrSelect>`, which is not clipped by a
-scrolling list around it, is not public yet.
+Its list is yours to place: inline under the trigger, in an `<XrDialog>`,
+or floating like `<XrSelect>`'s in an
+[`<XrPopupLayer>`](/components/XrPopupLayer), which is not clipped by a
+scrolling list around it (pass its template ref as `inside`).
 
 All of them are in the [composables reference](/reference/composables#headless-controls).

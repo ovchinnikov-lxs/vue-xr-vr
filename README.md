@@ -170,6 +170,7 @@ Recipes for bigger apps (dashboard, multi-window workspace, contextual panels): 
 | `<XrPlanes>` | Draws the walls, tables and floor the headset found (plane detection), filtered by `labels`. `useXrPlanes()` gives the planes. |
 | `<XrOrnament>` | Controls on an edge of a window or root panel (`edge`, `align`, `offset`, `depth`), floating in front of it; moves with the window, does not scroll with it. |
 | `<XrPopover>` | Floating panel at what it wraps or at a 3D object (`target`), `v-model:open`, `placement`; closes on a press outside and Escape. Context menus. |
+| `<XrPopupLayer>` | Floats your own content at an `anchor` (`placement`, `gap`, `matchWidth`), not clipped by a scrolling list; `open` is yours, `anchor-hidden` says when to close. Custom selects and menus with `useXrSelect`. |
 | `<XrToaster>` | Toasts for `useXrNotify().notify({ type, title, text, action, persistent })`, kept in view (lazy follow). `info` / `success` close after `duration` counted only while in view; errors, warnings and toasts with an action stay until dismissed or acted on. |
 | `<XrNotificationCenter>` | The notification history: unread count, mark read, actions (Retry) still there, remove, clear. Fits a hand menu or a HUD. |
 | `<XrThemeProvider>` | A theme for everything inside it: `theme` and/or `accent`. |
@@ -191,7 +192,7 @@ where it has inner parts, `parts` (`<XrSlider :parts="{ thumb: { width: 14 } }">
 For a different shape altogether, the headless composables keep the
 behaviour (all inputs, capture, Tab and the focus ring) and leave the
 drawing to you: `useXrCheckbox`, `useXrSlider`, `useXrSelect`,
-`useXrPress`, `useXrFocusable`. See
+`useXrPress`, `useXrFocusable`, with `<XrPopupLayer>` for a floating list. See
 [Build your own look](https://vue-xr-ui.vercel.app/guide/custom-look).
 
 Themes: `darkTheme`, `lightTheme`, `defineTheme(base, overrides)`, and
