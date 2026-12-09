@@ -6,6 +6,9 @@ import { expect, test, type Scene } from './fixtures'
 async function openForm(scene: Scene, press: (label: string) => Promise<void>) {
   await press('Form')
   await scene.expectText('Not liked')
+  // The text is there a frame before the tab's controls have a layout:
+  // reading sizes right away got null on a busy CI runner.
+  await expect.poll(() => scene.size('#like')).not.toBeNull()
 }
 
 test.describe('form controls in the browser', () => {
