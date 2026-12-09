@@ -1,5 +1,16 @@
 # vue-xr-ui
 
+## 1.2.0
+
+### Minor Changes
+
+- f90a800: Add `<XrPopupLayer>`: floats your own content at an element, the way `<XrSelect>` floats its list. It is a layout root of its own, so a scrolling `<XrList>` or an `overflow: hidden` box around the anchor does not clip it; it draws over the UI around it and moves with a carried window. Pair it with `useXrSelect` for a select or menu with your own look.
+
+### Patch Changes
+
+- 2716d90: Fix a double click from a fast fingertip poke that pushes through a control. The touch pointer let go once the tip was 3 cm from where it went down, 1 cm behind the panel, then pressed again from behind or on the way out. A fingertip that let go behind a surface now presses nothing behind or within 1 cm of a surface until it presses from further out, as a new poke does.
+  - @vue-xr-ui/tokens@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
