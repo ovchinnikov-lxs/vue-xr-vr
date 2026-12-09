@@ -61,7 +61,8 @@ test.describe('checkbox and radio group in the browser', () => {
   test('mouse: the parent checkbox follows its children, the radio group picks one', async ({ scene }) => {
     await openForm(scene, (l) => scene.click(l))
     // Indeterminate: a dash, 14 dmm wide.
-    expect((await scene.size(allRoomsMark))![0]).toBeCloseTo(14, 0)
+    // Polled: right after the tab opens, the mark can still be waiting for its first layout.
+    await expect.poll(async () => (await scene.size(allRoomsMark))?.[0]).toBeCloseTo(14, 0)
     await scene.click('Bedroom')
     // All on: the dash becomes the 20 dmm check icon.
     await expect.poll(async () => (await scene.size(allRoomsMark))?.[0]).toBeCloseTo(20, 0)
