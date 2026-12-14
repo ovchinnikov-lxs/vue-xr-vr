@@ -19,6 +19,7 @@
 | [`<XrRadioGroup>`](./XrRadioGroup) | One choice out of a few, all shown. |
 | [`<XrSlider>`](./XrSlider) | Number in a range. |
 | [`<XrProgress>`](./XrProgress) | Progress bar and spinner. |
+| [`<XrMediaPlayer>`](./XrMediaPlayer) | Video on a panel with play, seek, time, mute and volume. |
 | [`<XrTabs>`](./XrTabs) | Segmented tabs. |
 | [`<XrList>`](./XrList) | Scrolling list with items. |
 | [`<XrVirtualList>`](./XrVirtualList) | Scrolling list that builds only the rows in view: thousands of items. |

@@ -13,6 +13,7 @@ import {
   XrSessionMenu,
   XrIcon,
   XrKeyboard,
+  XrMediaPlayer,
   XrNumberInput,
   XrPanel,
   XrProgress,
@@ -45,6 +46,10 @@ const danger = ref('Nothing deleted')
 const sound = ref(true)
 const volume = ref(40)
 const tab = ref('Controls')
+// Media tab: the player's models, shown in a caption the e2e tests read.
+const videoPlaying = ref(false)
+const videoTime = ref(0)
+const videoMuted = ref(false)
 const artists = ['Aurora Lane', 'Night Ferry', 'Glasshouse']
 const tracks = Array.from({ length: 12 }, (_, i) => ({ title: `Track ${i + 1}`, artist: artists[i % 3]! }))
 const playing = ref<string>()
@@ -172,7 +177,7 @@ useXrFrame((delta) => {
       Point a controller ray, pinch, or poke the buttons with your finger. Same click event for every input. Drag the bar below to move the window.
     </XrText>
 
-    <XrTabs v-model="tab" :options="['Controls', 'List', 'Form', 'Type', 'Theme']" block />
+    <XrTabs v-model="tab" :options="['Controls', 'List', 'Form', 'Type', 'Media', 'Theme']" block />
 
     <XrBox v-if="tab === 'Controls'" :gap="4">
       <XrPanel variant="sunken" direction="row" align="center" justify="space-between" :padding="4">
@@ -265,6 +270,20 @@ useXrFrame((delta) => {
         </XrBox>
         <XrProgress name="loading" indeterminate />
       </XrPanel>
+    </XrBox>
+
+    <XrBox v-else-if="tab === 'Media'" :gap="3">
+      <XrMediaPlayer
+        v-model:playing="videoPlaying"
+        v-model:current-time="videoTime"
+        v-model:muted="videoMuted"
+        name="player"
+        src="/media/clip.webm"
+        block
+      />
+      <XrText name="video-state" variant="caption" muted>
+        {{ videoPlaying ? 'Playing' : 'Paused' }} at {{ Math.floor(videoTime) }} s{{ videoMuted ? ', muted' : '' }}
+      </XrText>
     </XrBox>
 
     <XrBox v-else-if="tab === 'Type'" :gap="3">

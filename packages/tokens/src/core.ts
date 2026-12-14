@@ -116,6 +116,7 @@ export interface ComponentParts {
   XrNotificationCenter: 'header' | 'badge' | 'item' | 'empty'
   XrOrnament: never
   XrPopover: 'popover'
+  XrMediaPlayer: 'picture' | 'overlay' | 'bar' | 'button' | 'time' | 'seek' | 'track' | 'buffered' | 'fill' | 'thumb' | 'volume'
 }
 
 /** A component that takes styles from the theme. */

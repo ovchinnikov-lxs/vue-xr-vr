@@ -160,6 +160,7 @@ Recipes for bigger apps (dashboard, multi-window workspace, contextual panels): 
 | `<XrRadioGroup>` | One of a few options, all shown: `v-model`, `options` as strings or `{ label, value, description, disabled }`, `direction`. |
 | `<XrSlider>` | Number in a range, `v-model`, `min` / `max` / `step`. Drag with a ray or slide a fingertip along it. |
 | `<XrProgress>` | Progress bar (`value` / `max`, `label`, `showValue`), `indeterminate` sweep, or `variant="spinner"`. Animates in the headset. |
+| `<XrMediaPlayer>` | Video on a panel: `src` (URL, `MediaStream` or `<video>`), `v-model:playing` / `current-time` / `volume` / `muted`, `loop`, `autoplay`. Play / pause, a seek bar with the buffered range, time, mute and volume; press the picture to play or pause. The bar hides while playing (`auto-hide`). Plays muted when the browser refuses sound. |
 | `<XrTabs>` | Segmented tabs, `v-model`. Switches a value; show the content with `v-if`. |
 | `<XrList>` / `<XrListItem>` | Scrolling list (drag with a ray or finger, mouse wheel); items have label, description, `selected`. A drag never selects. |
 | `<XrVirtualList>` | Scrolling list that builds only the rows in view, for thousands of items: `items`, `itemHeight`, a default slot `{ item, index }`, `itemKey`, `overscan`, a `range` event, `scrollToIndex()`. |

@@ -477,3 +477,9 @@ issues:
     body: |
       Found with XrTable (#88): in the browser, a panel nested in an XrWindow that holds a box of [fixed box, scrolling list] and grows past ~540 dmm stretches its first text to the full height and pushes the rest out. Root panels and `flexShrink: 0` texts are fine.
       Done when: the window case lays out like the root panel (e2e checks it), and the data scene uses an XrWindow again.
+  - title: "XrMediaPlayer: a video panel with play, seek and volume"
+    milestone: "1.x"
+    labels: [component, needs-headset]
+    body: |
+      Asked by Aleksandr on 2026-12-14 among the next library features: a 2D video on a uikit panel with its own controls.
+      Done when: `XrMediaPlayer` shows a video (URL, MediaStream or HTMLVideoElement) at its aspect ratio with play/pause, a seek bar with the buffered range, time, mute and volume; v-models for playing, current time, volume, muted; a press on the picture toggles; the bar auto-hides while playing; plays muted if sound is refused; keyboard focus; themed parts; unit tests, e2e with mouse, ray and poke; docs page with demo; playground entry; README row; changeset; checked on the headset.

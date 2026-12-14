@@ -3,7 +3,7 @@ import { templateCompilerOptions } from '@tresjs/core'
 
 const components = [
   ['Layout', ['XrScene', 'XrPanel', 'XrWindow', 'XrArc', 'XrDialog', 'XrOrnament', 'XrPopover', 'XrPopupLayer', 'XrBox', 'XrText']],
-  ['Controls', ['XrButton', 'XrIcon', 'XrToggle', 'XrCheckbox', 'XrRadioGroup', 'XrSlider', 'XrProgress', 'XrTabs', 'XrList', 'XrSelect', 'XrTooltip']],
+  ['Controls', ['XrButton', 'XrIcon', 'XrToggle', 'XrCheckbox', 'XrRadioGroup', 'XrSlider', 'XrProgress', 'XrMediaPlayer', 'XrTabs', 'XrList', 'XrSelect', 'XrTooltip']],
   ['Data', ['XrVirtualList', 'XrTable']],
   ['Text input', ['XrTextField', 'XrNumberInput', 'XrKeyboard']],
   ['Mixed reality', ['XrFollow', 'XrBillboard', 'XrPlanes', 'XrAnchor', 'XrHandMenu']],

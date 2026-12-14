@@ -42,6 +42,7 @@ export { XrOrnament } from './components/XrOrnament'
 export { XrPopover } from './components/XrPopover'
 export { XrPopupLayer } from './components/XrPopupLayer'
 export { XrTransformHandles, type XrTransform, type XrTransformAction } from './components/XrTransformHandles'
+export { XrMediaPlayer, formatMediaTime, type XrMediaSource } from './components/XrMediaPlayer'
 
 export { useXr } from './composables/useXr'
 export { useXrFrame } from './composables/useXrFrame'
