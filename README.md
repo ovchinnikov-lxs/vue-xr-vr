@@ -110,6 +110,10 @@ import { templateCompilerOptions } from '@tresjs/core'
 export default { plugins: [vue({ ...templateCompilerOptions })] }
 ```
 
+Nuxt: `pnpm add @vue-xr-ui/nuxt vue-xr-ui @tresjs/core three`, then
+`modules: ['@vue-xr-ui/nuxt']` in `nuxt.config`, and that is all the setup
+([guide](https://vue-xr-ui.vercel.app/guide/nuxt)).
+
 ```vue
 <!-- App.vue -->
 <script setup lang="ts">
@@ -237,6 +241,7 @@ WebXR needs HTTPS outside `localhost`.
 | Package | |
 | --- | --- |
 | [`vue-xr-ui`](packages/vue-xr-ui) | [![npm](https://img.shields.io/npm/v/vue-xr-ui?label=)](https://www.npmjs.com/package/vue-xr-ui) Components and composables. |
+| [`@vue-xr-ui/nuxt`](packages/nuxt) | [![npm](https://img.shields.io/npm/v/@vue-xr-ui/nuxt?label=)](https://www.npmjs.com/package/@vue-xr-ui/nuxt) Nuxt module: auto-imports, server rendering, one line in `nuxt.config`. |
 | [`@vue-xr-ui/tokens`](packages/tokens) | [![npm](https://img.shields.io/npm/v/@vue-xr-ui/tokens?label=)](https://www.npmjs.com/package/@vue-xr-ui/tokens) Framework-agnostic design tokens and themes. |
 | [`playground`](apps/playground) | Component playground and e2e target, deployed to https://vue-xr-vr.vercel.app. |
 | [`home-dashboard`](apps/home-dashboard) | The demo app: an MR smart-home dashboard (Home Assistant or a demo home), deployed to https://vue-xr-ui-home.vercel.app. |

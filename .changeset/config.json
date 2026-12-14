@@ -2,11 +2,12 @@
   "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [["vue-xr-ui", "@vue-xr-ui/tokens"]],
+  "fixed": [["vue-xr-ui", "@vue-xr-ui/tokens", "@vue-xr-ui/nuxt"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [],
+  "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": { "onlyUpdatePeerDependentsWhenOutOfRange": true },
   "privatePackages": { "version": false, "tag": false }
 }

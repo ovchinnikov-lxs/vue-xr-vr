@@ -84,6 +84,7 @@ packages/vue-xr-ui/      the library (what goes to npm)
   src/composables/       useXr, useXrFrame, useXrTheme
   src/index.ts           public API: everything exported here is public and documented
 packages/tokens/         @vue-xr-ui/tokens: themes and tokens, no Vue
+packages/nuxt/           @vue-xr-ui/nuxt: Nuxt module (plugin, auto-imports read from vue-xr-ui's entry, TresJS setup)
 apps/playground/         dev app + the e2e target (deployed to Vercel)
   src/scenes/HelloPanel.vue   the scene the e2e tests drive
   src/e2e/TestHook.ts         window.__xrTest bridge (dev only)
@@ -95,7 +96,7 @@ apps/docs/               VitePress docs site
 .changeset/              pending release notes
 .github/roadmap.yml      the plan; workflows/: ci.yml (check, traceability, e2e, release), roadmap.yml
 journal/                 one file per day: what was done, how, learned, issues, next
-scripts/                 roadmap-sync.mjs, github-release.mjs, traceability.mjs, smoke-test.mjs + smoke-app/
+scripts/                 roadmap-sync.mjs, github-release.mjs, traceability.mjs, smoke-test.mjs + smoke-app/ (Vite) + smoke-nuxt/ (Nuxt)
 .claude/hooks/           SessionStart (status) and Stop (wrap-up check) hooks
 ```
 
@@ -109,7 +110,7 @@ pnpm typecheck                 # all packages (not `pnpm -s`: it hides vue-tsc's
 pnpm build                     # library dist + types, playground, docs
 pnpm test                      # unit tests (Vitest), pnpm test:coverage for coverage
 pnpm test:e2e                  # Playwright + emulated Quest 3 (E2E_COVERAGE=1: lcov in coverage-e2e/)
-pnpm test:smoke                # pack, install in a fresh app, type-check, build, open (CI)
+pnpm test:smoke                # pack, install in a fresh Vite app and a Nuxt app, type-check, build, open (CI)
 pnpm changeset                 # add release notes for a change
 ```
 
@@ -210,6 +211,15 @@ Re-run only the failing spec while fixing.
   `Scene.ready()` waits until the ready label stops moving on screen.
 - E2E: the fingertip touch pointer ignores plain meshes: press 3D objects
   with `pinchClick`, and listen for `pointerup` on them.
+- Nuxt module: never register the `Xr*` components with `mode: 'client'`.
+  Nuxt's client-only wrapper renders a `<div>` placeholder and calls
+  `useNuxtApp()`; inside `TresCanvas` the scene is rendered by TresJS's own
+  renderer and app, and the scene silently never mounts. Only `TresCanvas`
+  is client-only. `pnpm test:smoke` builds a real Nuxt app (scripts/smoke-nuxt).
+- changesets gives a package a MAJOR bump when one of its peer dependencies
+  gets a minor; with the fixed group that made every minor release 2.0.0
+  (@vue-xr-ui/nuxt peers on vue-xr-ui). `.changeset/config.json` sets
+  `onlyUpdatePeerDependentsWhenOutOfRange`; keep it.
 - E2E: Playwright 1.56 has no Chromium for ubuntu 26.04, so the e2e job is
   pinned to ubuntu-24.04. Input profiles are served from e2e/assets.
 
@@ -227,8 +237,8 @@ A change is done when, in the same push:
 
 ## Releases
 
-Semver since 1.0.0: breaking = major, new API = minor, fix = patch. `vue-xr-ui` and
-`@vue-xr-ui/tokens` share one version. Every user-facing change gets a
+Semver since 1.0.0: breaking = major, new API = minor, fix = patch. `vue-xr-ui`,
+`@vue-xr-ui/tokens` and `@vue-xr-ui/nuxt` share one version. Every user-facing change gets a
 changeset; the Release workflow turns the pending ones into the version and
 CHANGELOG (`Release vX.Y.Z` commit), and CI on `main` publishes to npm
 (trusted publishing, OIDC, no token), tags and creates the GitHub Release.

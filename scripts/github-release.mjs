@@ -1,5 +1,5 @@
 // Tags and creates GitHub Releases once a version is on npm: the current
-// one, and any earlier one still missing. The fixed group (vue-xr-ui + @vue-xr-ui/tokens) shares a version, so
+// one, and any earlier one still missing. The fixed group (vue-xr-ui, @vue-xr-ui/tokens, @vue-xr-ui/nuxt) shares a version, so
 // one release per version is made, tagged v<version>, with that version's
 // section of the vue-xr-ui CHANGELOG as notes.
 //

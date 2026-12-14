@@ -453,3 +453,9 @@ issues:
       Done when: the release job creates every missing v<version> release
       for versions in the CHANGELOG that are on npm; v1.1.0 appears on the
       next release run.
+  - title: "Nuxt module: @vue-xr-ui/nuxt (auto-imports, client-only scene, one line in nuxt.config)"
+    milestone: "1.x"
+    labels: [release, dx, docs]
+    body: |
+      Aleksandr (2026-12-14) approved: a Nuxt module, so a Nuxt app gets vue-xr-ui with one line in `nuxt.config` and no Vite or plugin setup.
+      Done when: `@vue-xr-ui/nuxt` (published with vue-xr-ui, same version) registers every `Xr*` component and `useXr*` composable for auto-import (read from the installed vue-xr-ui, so new components appear without a module release), renders them client-only (no three.js on the server), installs `createXrUi` with a `theme` / `reducedMotion` option, sets TresJS's template compiler options and auto-imports `TresCanvas` unless `@tresjs/nuxt` is installed; unit tests for the module; the consumer smoke test also builds a fresh Nuxt app from the packed tarballs, server-renders it and opens it in Chromium (frame loop runs, panel in the scene); docs guide "Nuxt", README rows, changeset.
