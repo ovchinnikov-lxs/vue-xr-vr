@@ -70,7 +70,11 @@ test.describe('in the emulated Quest 3', () => {
 
   test('a ray turns the lamp by its knob', async ({ scene }) => {
     const before = (await scene.object('lamp')).yaw
-    await scene.rayDrag('right', '@lamp.rotate-front-right', 0.5, -3)
+    // Wait until the ray is on the knob before pulling the trigger: right
+    // after entering VR a slow machine takes a while to give it a pointer.
+    await scene.rayHold('right', '@lamp.rotate-front-right')
+    await scene.moveHandBy('right', [-0.2, 0, 0])
+    await scene.releaseTrigger('right')
     const after = (await scene.object('lamp')).yaw
     expect(Math.abs(after - before)).toBeGreaterThan(0.3)
     // Turning only: its size is unchanged.
