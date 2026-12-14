@@ -50,7 +50,7 @@ function paint(next: string, close: () => void) {
     </XrOrnament>
   </XrWindow>
 
-  <TresMesh ref="cube" :position="[0.42, 1.35, -1.1]">
+  <TresMesh ref="cube" :position="[0.55, 1.15, -1.9]">
     <TresBoxGeometry :args="[0.1, 0.1, 0.1]" />
     <TresMeshBasicMaterial :color="color" />
   </TresMesh>

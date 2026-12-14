@@ -105,7 +105,7 @@ function restoreLayout() {
     </XrOrnament>
   </XrWindow>
 
-  <TresMesh ref="cube" name="cube" :position="[0.62, 1.05, -1.0]">
+  <TresMesh ref="cube" name="cube" :position="[1.05, 0.8, -2.0]">
     <TresBoxGeometry :args="[0.12, 0.12, 0.12]" />
     <TresMeshBasicMaterial :color="cubeColor" />
   </TresMesh>

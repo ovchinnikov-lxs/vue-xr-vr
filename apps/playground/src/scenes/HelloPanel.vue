@@ -157,7 +157,7 @@ useXrFrame((delta) => {
   <TresDirectionalLight :position="[2, 4, 2]" :intensity="1.5" />
   <TresGridHelper :args="[10, 20, '#2a2d36', '#1b1d24']" />
 
-  <TresMesh ref="cube" :position="[0.55, 1.45, -1.1]">
+  <TresMesh ref="cube" :position="[1.3, 2.1, -3.2]">
     <TresBoxGeometry :args="[0.15, 0.15, 0.15]" />
     <TresMeshStandardMaterial color="#4f7cff" />
   </TresMesh>
