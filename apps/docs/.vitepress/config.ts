@@ -6,6 +6,7 @@ const components = [
   ['Controls', ['XrButton', 'XrIcon', 'XrToggle', 'XrCheckbox', 'XrRadioGroup', 'XrSlider', 'XrProgress', 'XrTabs', 'XrList', 'XrSelect', 'XrTooltip']],
   ['Text input', ['XrTextField', 'XrNumberInput', 'XrKeyboard']],
   ['Mixed reality', ['XrFollow', 'XrBillboard', 'XrPlanes', 'XrAnchor', 'XrHandMenu']],
+  ['3D objects', ['XrTransformHandles']],
   ['Feedback', ['XrToaster', 'XrNotificationCenter']],
   ['App', ['XrThemeProvider', 'XrEnterButton', 'XrExitButton', 'XrSessionMenu']],
 ] as const

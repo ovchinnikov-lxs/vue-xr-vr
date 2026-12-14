@@ -31,6 +31,7 @@
 | [`<XrPlanes>`](./XrPlanes) | Draws the walls, tables and floor the headset found. |
 | [`<XrAnchor>`](./XrAnchor) | Keeps content at a spot in the room across sessions. |
 | [`<XrHandMenu>`](./XrHandMenu) | A menu above the palm when you turn it toward your face. |
+| [`<XrTransformHandles>`](./XrTransformHandles) | Move, turn and scale a 3D object with hands, a ray or the mouse. |
 | [`<XrToaster>`](./XrToaster) | Toasts that wait until they are seen; errors keep their Retry. |
 | [`<XrNotificationCenter>`](./XrNotificationCenter) | History of notifications with unread count and actions. |
 | [`<XrThemeProvider>`](./XrThemeProvider) | Theme for a part of the scene. |

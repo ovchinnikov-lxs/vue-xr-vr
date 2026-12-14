@@ -25,6 +25,11 @@ export default defineComponent({
     }
     const textOf = (t: Text) => String((t.properties.value as { text?: unknown }).text ?? '')
     const findText = (label: string) => allTexts().find((t) => textOf(t) === label)
+    const objectByPath = (path: string) => {
+      let found: Object3D | undefined = tres.scene.value
+      for (const name of path.split('.')) found = found?.getObjectByName(name)
+      return found
+    }
 
     /**
      * The component for a label: the text's parent if it is a uikit container.
@@ -33,8 +38,9 @@ export default defineComponent({
      */
     const targetFor = (label: string): UikitComponent => {
       // `@name`: a plain three.js object (a mesh), for popovers at 3D objects.
+      // `@name.part`: a named object inside another (a handle of one XrTransformHandles among several).
       if (label.startsWith('@')) {
-        const found = tres.scene.value.getObjectByName(label.slice(1))
+        const found = objectByPath(label.slice(1))
         if (!found) throw new Error(`No object "${label}"`)
         return found as unknown as UikitComponent
       }
@@ -281,12 +287,20 @@ export default defineComponent({
       },
       /** How many theme ornaments (decor) a label's component carries. */
       decorCount: (label: string) => targetFor(label).children.filter((c) => c.userData.xrDecor).length,
-      /** A plain three.js object by name: whether it is in the scene, and its world position. */
+      /**
+       * A plain three.js object by name (`a.b`: `b` inside `a`): whether it is in the scene, its world
+       * position, whether it and its ancestors are visible,
+       * its turn around the vertical axis (radians) and its world scale (x).
+       */
       object(name: string) {
-        const found = tres.scene.value.getObjectByName(name)
-        if (!found) return { inScene: false, position: [0, 0, 0] as [number, number, number] }
+        const found = objectByPath(name)
+        if (!found) return { inScene: false, visible: false, position: [0, 0, 0] as [number, number, number], yaw: 0, scale: 1 }
+        let visible = true
+        for (let o: Object3D | null = found; o; o = o.parent) visible &&= o.visible
         const p = found.getWorldPosition(new Vector3())
-        return { inScene: true, position: [p.x, p.y, p.z] as [number, number, number] }
+        const facing = new Vector3(0, 0, 1).applyQuaternion(found.getWorldQuaternion(new Quaternion()))
+        const scale = found.getWorldScale(new Vector3()).x
+        return { inScene: true, visible, position: [p.x, p.y, p.z] as [number, number, number], yaw: Math.atan2(facing.x, facing.z), scale }
       },
       /** Turns the root a label is in around the vertical axis (to look at its back). */
       turnRoot(label: string, yaw: number) {
@@ -587,10 +601,22 @@ export default defineComponent({
         handInput.updatePinchValue(1)
         await frames(4)
       },
-      /** Moves a hand by `delta` metres over a few frames. */
+      /** Aims a controller at a label (at `fx` across it) until its ray is on it, and holds the trigger. */
+      async rayHold(hand: 'left' | 'right', label: string, fx = 0.5) {
+        const controller = device().controllers[hand]
+        if (!controller) throw new Error(`No ${hand} controller`)
+        await aimUntilHovered(hand, label, fx)
+        await frames(2)
+        controller.updateButtonValue('trigger', 1)
+        await frames(3)
+      },
+      async releaseTrigger(hand: 'left' | 'right') {
+        device().controllers[hand]?.updateButtonValue('trigger', 0)
+        await frames(2)
+      },
+      /** Moves a hand, or a controller in controller mode, by `delta` metres over a few frames. */
       async moveHandBy(hand: 'left' | 'right', delta: [number, number, number]) {
-        const handInput = device().hands[hand]
-        if (!handInput) throw new Error(`No ${hand} hand`)
+        const handInput = activeInput(hand)
         const p0 = handInput.position
         const start = new Vector3(p0.x, p0.y, p0.z)
         for (let i = 1; i <= 8; i++) {

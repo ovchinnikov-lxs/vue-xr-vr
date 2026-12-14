@@ -453,3 +453,9 @@ issues:
       Done when: the release job creates every missing v<version> release
       for versions in the CHANGELOG that are on npm; v1.1.0 appears on the
       next release run.
+  - title: "XrTransformHandles: move, rotate and scale 3D objects with hands or a ray"
+    milestone: "1.x"
+    labels: [component, needs-headset]
+    body: |
+      Aleksandr (2026-12-14) approved: handles to move, rotate and scale 3D objects with hands, a controller ray or the mouse.
+      Done when: `XrTransformHandles` wraps any 3D content and lets the user carry it (ray, pinch, mouse), turn it by knobs on its vertical edges, scale it by its corners within `minScale` / `maxScale`, and do all three with two hands at once; `v-model:position` / `yaw` / `scale`, `start` / `end`, handles on hover / always / never in theme colours with minTarget-sized hit areas; unit tests, e2e (mouse, ray, pinch, two controllers), playground scene, docs page with demo, README row, changeset; checked on the headset.

@@ -18,7 +18,7 @@ interface XrTest {
   inputState(label: string): { value: string; focused: boolean; selection?: [number, number] }
   background(label: string): string
   turnRoot(label: string, yaw: number): void
-  object(name: string): { inScene: boolean; position: [number, number, number] }
+  object(name: string): { inScene: boolean; visible: boolean; position: [number, number, number]; yaw: number; scale: number }
   pixel(x: number, y: number): [number, number, number, number]
   renderStats(): { calls: number; triangles: number; textures: number }
   framelessTicks(): number
@@ -42,6 +42,8 @@ interface XrTest {
   pinchHold(hand: Hand, label: string): Promise<void>
   moveHandBy(hand: Hand, delta: [number, number, number]): Promise<void>
   releasePinch(hand: Hand): Promise<void>
+  rayHold(hand: Hand, label: string, fx?: number): Promise<void>
+  releaseTrigger(hand: Hand): Promise<void>
   frames(n: number): Promise<void>
   frameTime(): number
   pullTrigger(hand: Hand, holdMs?: number): Promise<void>
@@ -268,6 +270,20 @@ export class Scene {
 
   moveHandBy(hand: Hand, delta: [number, number, number]) {
     return this.page.evaluate(([h, d]) => window.__xrTest!.moveHandBy(h, d), [hand, delta] as const)
+  }
+
+  /** Holds a controller's trigger on a control (at `fx` across it) and keeps holding. */
+  rayHold(hand: Hand, label: string, fx = 0.5) {
+    return this.page.evaluate(([h, l, f]) => window.__xrTest!.rayHold(h, l, f), [hand, label, fx] as const)
+  }
+
+  releaseTrigger(hand: Hand) {
+    return this.page.evaluate((h) => window.__xrTest!.releaseTrigger(h), hand)
+  }
+
+  /** A plain three.js object (`@`-less name, `a.b` for `b` inside `a`): world position, yaw and scale. */
+  object(name: string) {
+    return this.page.evaluate((n) => window.__xrTest!.object(n), name)
   }
 
   releasePinch(hand: Hand) {

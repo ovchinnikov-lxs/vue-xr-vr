@@ -128,6 +128,8 @@ Re-run only the failing spec while fixing.
 - **Input**: use `usePress` (runtime/press.ts). A press counts on release,
   however long; a control captures the pointer until release; a drag never
   selects. Every control must work with mouse, ray, pinch and poke.
+  3D objects and their handles (XrTransformHandles) are plain meshes: a
+  hand works them by pinching, not poking (see the e2e gotcha below).
 - **Public API** = `src/index.ts`. Every prop and event gets a JSDoc comment:
   it becomes the docs API table, and `apps/docs/scripts/api.mjs` (run by the
   docs build) fails on any that has none.

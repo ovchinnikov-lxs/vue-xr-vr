@@ -167,6 +167,7 @@ Recipes for bigger apps (dashboard, multi-window workspace, contextual panels): 
 | `<XrBillboard>` | Turns content to face the viewer, upright (`axis="y"`) or fully. |
 | `<XrAnchor>` | Keeps content at a spot in the room across sessions and reloads (persistent WebXR anchors on Quest): `id`, slot `place()` / `forget()`. `useXrAnchor(id)` in code. |
 | `<XrHandMenu>` | A menu above the palm when you turn it toward your face (tracked hands); poke it with the other hand. `hand`, `angle`, `offset`, `open` / `close`. |
+| `<XrTransformHandles>` | Move, turn and scale a 3D object it wraps: grab it to carry it, corners scale, side knobs turn, two hands do all three. `v-model:position` / `yaw` / `scale`, `movable` / `rotatable` / `scalable`, `minScale` / `maxScale`, `handles` (`hover`, `always`, `never`). |
 | `<XrPlanes>` | Draws the walls, tables and floor the headset found (plane detection), filtered by `labels`. `useXrPlanes()` gives the planes. |
 | `<XrOrnament>` | Controls on an edge of a window or root panel (`edge`, `align`, `offset`, `depth`), floating in front of it; moves with the window, does not scroll with it. |
 | `<XrPopover>` | Floating panel at what it wraps or at a 3D object (`target`), `v-model:open`, `placement`; closes on a press outside and Escape. Context menus. |
