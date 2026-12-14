@@ -465,3 +465,15 @@ issues:
     body: |
       Aleksandr (2026-12-14) approved: a Nuxt module, so a Nuxt app gets vue-xr-ui with one line in `nuxt.config` and no Vite or plugin setup.
       Done when: `@vue-xr-ui/nuxt` (published with vue-xr-ui, same version) registers every `Xr*` component and `useXr*` composable for auto-import (read from the installed vue-xr-ui, so new components appear without a module release), renders them client-only (no three.js on the server), installs `createXrUi` with a `theme` / `reducedMotion` option, sets TresJS's template compiler options and auto-imports `TresCanvas` unless `@tresjs/nuxt` is installed; unit tests for the module; the consumer smoke test also builds a fresh Nuxt app from the packed tarballs, server-renders it and opens it in Chromium (frame loop runs, panel in the scene); docs guide "Nuxt", README rows, changeset.
+  - title: "XrTable and XrVirtualList: data that stays fast with thousands of rows"
+    milestone: "1.x"
+    labels: [component]
+    body: |
+      Aleksandr chose it from the post-1.2 proposals (2026-12-14): a data table and a list that stay fast with thousands of rows, the basis for dashboards.
+      Done when: `XrVirtualList` builds only the rows in view (fixed row height, overscan, `itemKey`, `range` event, exposed `scrollToIndex`) and scrolls like XrList; `XrTable` on top of it has columns (width or grow, align, format, `cell-<key>` slots), a header that sorts (`v-model:sort`, `manualSort`), row selection (`v-model:selected`, `row-click`), striped rows and an empty state; unit tests keep coverage thresholds; e2e scrolls and selects with mouse, ray and poke; playground scene, docs pages, README rows, changeset.
+  - title: "Texts stretch in a nested panel next to a scrolling list (XrWindow + XrTable)"
+    milestone: "1.x"
+    labels: [bug]
+    body: |
+      Found with XrTable (#88): in the browser, a panel nested in an XrWindow that holds a box of [fixed box, scrolling list] and grows past ~540 dmm stretches its first text to the full height and pushes the rest out. Root panels and `flexShrink: 0` texts are fine.
+      Done when: the window case lays out like the root panel (e2e checks it), and the data scene uses an XrWindow again.

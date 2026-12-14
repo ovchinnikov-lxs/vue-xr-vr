@@ -162,6 +162,8 @@ Recipes for bigger apps (dashboard, multi-window workspace, contextual panels): 
 | `<XrProgress>` | Progress bar (`value` / `max`, `label`, `showValue`), `indeterminate` sweep, or `variant="spinner"`. Animates in the headset. |
 | `<XrTabs>` | Segmented tabs, `v-model`. Switches a value; show the content with `v-if`. |
 | `<XrList>` / `<XrListItem>` | Scrolling list (drag with a ray or finger, mouse wheel); items have label, description, `selected`. A drag never selects. |
+| `<XrVirtualList>` | Scrolling list that builds only the rows in view, for thousands of items: `items`, `itemHeight`, a default slot `{ item, index }`, `itemKey`, `overscan`, a `range` event, `scrollToIndex()`. |
+| `<XrTable>` | Data table on `XrVirtualList`: `columns` (`key`, `label`, `width` or `grow`, `align`, `format`, `sortable`, `compare`), `rows`, `v-model:sort` (asc, desc, off; `manualSort` for server sorting), `v-model:selected`, `row-click`, `striped`, `cell-<key>` slots, empty state. Stays fast with 10 000 rows. |
 | `<XrSelect>` | Dropdown, `v-model`. `options` as strings or `{ label, value, description, disabled }`, `placeholder`, `placement`, `maxHeight`. The list floats over the content around it and closes on a choice, the field, Escape or a press outside. |
 | `<XrTooltip>` | Hint shown while a ray, fingertip or mouse hovers what it wraps. |
 | `<XrTextField>` | Single-line text input, `v-model`, `placeholder`, `type="password"`. Real caret: tap where to type. Physical keyboard works on desktop. Enter emits `submit`. |

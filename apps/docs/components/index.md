@@ -21,6 +21,8 @@
 | [`<XrProgress>`](./XrProgress) | Progress bar and spinner. |
 | [`<XrTabs>`](./XrTabs) | Segmented tabs. |
 | [`<XrList>`](./XrList) | Scrolling list with items. |
+| [`<XrVirtualList>`](./XrVirtualList) | Scrolling list that builds only the rows in view: thousands of items. |
+| [`<XrTable>`](./XrTable) | Data table: columns, sorting, selection; thousands of rows. |
 | [`<XrSelect>`](./XrSelect) | Dropdown with a floating list of options. |
 | [`<XrTooltip>`](./XrTooltip) | Hover hint. |
 | [`<XrTextField>`](./XrTextField) | Single-line text input. |

@@ -101,6 +101,8 @@ export interface ComponentParts {
   XrTabs: 'tab' | 'selected' | 'label'
   XrList: never
   XrListItem: 'label' | 'description'
+  XrVirtualList: never
+  XrTable: 'header' | 'headerCell' | 'row' | 'cell'
   XrSelect: 'trigger' | 'value' | 'chevron' | 'popup' | 'option'
   XrTooltip: 'bubble' | 'label'
   XrTextField: 'input'
