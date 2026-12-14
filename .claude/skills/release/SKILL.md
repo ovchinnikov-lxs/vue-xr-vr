@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a release of vue-xr-ui and @vue-xr-ui/tokens (changesets → version bump → CI publishes to npm, tags, GitHub Release). Also how to write a changeset.
+description: Cut a release of vue-xr-ui, @vue-xr-ui/tokens and @vue-xr-ui/nuxt (changesets → version bump → CI publishes to npm, tags, GitHub Release). Also how to write a changeset.
 ---
 
 # Release
@@ -18,7 +18,7 @@ XrSlider: a poke at the very end of the track now reaches `max`.
 ```
 
 - Since 1.0: breaking change → `major`, new API → `minor`, fix → `patch`.
-- `vue-xr-ui` and `@vue-xr-ui/tokens` are a fixed group: one version.
+- `vue-xr-ui`, `@vue-xr-ui/tokens` and `@vue-xr-ui/nuxt` are a fixed group: one version.
 - Write for users of the library: what changed for them, not how.
 - Not for: playground, docs, tests, CI only changes.
 
@@ -58,6 +58,13 @@ by hand.
   shows only at publish time (E404 / ENEEDAUTH). Renaming ci.yml breaks
   publishing until both trusted publishers are edited on npmjs.com. Every
   change there asks for Aleksandr's security key.
+- `@vue-xr-ui/nuxt` (added 2026-12-14, #86) did not exist on npm, and npm
+  trusted publishing can only be set up for a package that exists. Before
+  the first release that ships it, Aleksandr creates it once (a plain
+  `npm publish --access public` of the built packages/nuxt from his machine,
+  as `ovchinnikov-alexander`), then adds the same trusted publisher as above.
+  Without that, `changeset publish` fails on it (E404) after publishing the
+  other two. Check with `npm view @vue-xr-ui/nuxt` before the dry run.
 
 ## Check the package before releasing something big
 

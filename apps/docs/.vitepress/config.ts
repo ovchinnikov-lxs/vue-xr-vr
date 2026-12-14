@@ -37,6 +37,7 @@ export default defineConfig({
           items: [
             { text: 'What is vue-xr-ui', link: '/guide/what-is' },
             { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Nuxt', link: '/guide/nuxt' },
             { text: 'Core concepts', link: '/guide/concepts' },
             { text: 'Input', link: '/guide/input' },
             { text: 'Theming', link: '/guide/theming' },

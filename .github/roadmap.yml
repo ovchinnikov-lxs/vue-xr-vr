@@ -459,3 +459,9 @@ issues:
     body: |
       Aleksandr (2026-12-14) approved: handles to move, rotate and scale 3D objects with hands, a controller ray or the mouse.
       Done when: `XrTransformHandles` wraps any 3D content and lets the user carry it (ray, pinch, mouse), turn it by knobs on its vertical edges, scale it by its corners within `minScale` / `maxScale`, and do all three with two hands at once; `v-model:position` / `yaw` / `scale`, `start` / `end`, handles on hover / always / never in theme colours with minTarget-sized hit areas; unit tests, e2e (mouse, ray, pinch, two controllers), playground scene, docs page with demo, README row, changeset; checked on the headset.
+  - title: "Nuxt module: @vue-xr-ui/nuxt (auto-imports, client-only scene, one line in nuxt.config)"
+    milestone: "1.x"
+    labels: [release, dx, docs]
+    body: |
+      Aleksandr (2026-12-14) approved: a Nuxt module, so a Nuxt app gets vue-xr-ui with one line in `nuxt.config` and no Vite or plugin setup.
+      Done when: `@vue-xr-ui/nuxt` (published with vue-xr-ui, same version) registers every `Xr*` component and `useXr*` composable for auto-import (read from the installed vue-xr-ui, so new components appear without a module release), renders them client-only (no three.js on the server), installs `createXrUi` with a `theme` / `reducedMotion` option, sets TresJS's template compiler options and auto-imports `TresCanvas` unless `@tresjs/nuxt` is installed; unit tests for the module; the consumer smoke test also builds a fresh Nuxt app from the packed tarballs, server-renders it and opens it in Chromium (frame loop runs, panel in the scene); docs guide "Nuxt", README rows, changeset.

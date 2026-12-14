@@ -9,6 +9,11 @@ pnpm add vue-xr-ui @tresjs/core three
 `vue`, `three` and `@tresjs/core` are peer dependencies, so your app has one
 copy of each.
 
+::: tip Nuxt
+In a Nuxt app, add the module instead and skip the setup below:
+`modules: ['@vue-xr-ui/nuxt']`. See [Nuxt](./nuxt).
+:::
+
 ## Set up the app
 
 Install the plugin. It holds the XR session controller and the theme for the

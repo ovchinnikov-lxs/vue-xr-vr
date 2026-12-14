@@ -1,0 +1,69 @@
+{
+  "name": "@vue-xr-ui/nuxt",
+  "version": "1.2.0",
+  "description": "Nuxt module for vue-xr-ui: auto-imported WebXR components, a client-only scene, one line in nuxt.config.",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "vue",
+    "webxr",
+    "vr",
+    "mixed-reality",
+    "tresjs",
+    "quest"
+  ],
+  "homepage": "https://vue-xr-ui.vercel.app/guide/nuxt",
+  "bugs": {
+    "url": "https://github.com/ovchinnikov-lxs/vue-xr-vr/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ovchinnikov-lxs/vue-xr-vr.git",
+    "directory": "packages/nuxt"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/module.ts"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "nuxt-module-build build",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^4.7.1",
+    "mlly": "^1.8.0"
+  },
+  "peerDependencies": {
+    "@tresjs/core": "^5.9.0",
+    "nuxt": "^4.0.0",
+    "vue-xr-ui": "workspace:^"
+  },
+  "devDependencies": {
+    "@nuxt/module-builder": "^1.0.4",
+    "@nuxt/schema": "^4.7.1",
+    "@tresjs/core": "^5.9.3",
+    "@types/node": "^22.20.5",
+    "nuxt": "^4.7.1",
+    "vue-xr-ui": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/module.d.mts",
+        "import": "./dist/module.mjs"
+      }
+    },
+    "types": "./dist/module.d.mts",
+    "main": "./dist/module.mjs"
+  },
+  "author": "Aleksandr Ovchinnikov (https://github.com/ovchinnikov-lxs)"
+}
