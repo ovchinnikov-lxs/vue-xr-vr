@@ -1,4 +1,4 @@
-import { defineComponent, onBeforeUnmount, provide, type PropType } from 'vue'
+import { defineComponent, onBeforeUnmount, onMounted, provide, type PropType } from 'vue'
 import { useLoop, useTresContext } from '@tresjs/core'
 import { reversePainterSortStable } from '@pmndrs/uikit'
 import { createXRStore, type XRStoreOptions } from '@pmndrs/xr'
@@ -10,6 +10,7 @@ import { injectAppWide } from '../runtime/app-inject'
 import type { XrEmulator } from '../runtime/emulator'
 import { createFocusScope, FOCUS_SCOPE } from '../runtime/modal'
 import { createKeyFocus, KEY_FOCUS } from '../runtime/focus'
+import { createScreenReaderMirror, type ScreenReaderMirror } from '../runtime/a11y'
 import { createPlaneTracker } from '../runtime/planes'
 import { EFFECT_EPOCH, effectTime } from '../runtime/effects'
 import { useXrReducedMotion } from '../composables/useXrReducedMotion'
@@ -50,6 +51,16 @@ export const XrScene = defineComponent({
      * come back when the session ends. `false` keeps the canvas colour.
      */
     passthrough: { type: Boolean, default: true },
+    /**
+     * Mirror the scene's controls into a visually hidden DOM tree next to the
+     * canvas, so screen readers can read and press them (role, name, state,
+     * in Tab order), and read out each control keyboard focus reaches.
+     * Name a control that has no text with an `aria-label` attribute.
+     * Read when the scene mounts.
+     */
+    screenReader: { type: Boolean, default: true },
+    /** What screen readers call the scene: the name of the group its controls are in. */
+    label: { type: String, default: '3D scene' },
   },
   emits: {
     /** A session started (VR or passthrough). */
@@ -183,6 +194,24 @@ export const XrScene = defineComponent({
     }
     canvas.addEventListener('focusout', onFocusOut)
     onBeforeUnmount(() => canvas.removeEventListener('focusout', onFocusOut))
+    // Screen readers cannot see WebGL: keep a hidden DOM copy of the controls (runtime/a11y.ts).
+    let mirror: ScreenReaderMirror | undefined
+    const mountMirror = () => {
+      const host = canvas.parentElement
+      if (mirror || !props.screenReader || !host) return
+      mirror = createScreenReaderMirror(keyFocus, {
+        host,
+        before: canvas.nextSibling,
+        canvas,
+        label: () => props.label,
+        active: () => !renderer.xr.isPresenting,
+      })
+    }
+    if (typeof document !== 'undefined') {
+      mountMirror()
+      onMounted(mountMirror)
+    }
+    onBeforeUnmount(() => mirror?.dispose())
     const viewer = () => (renderer.xr.isPresenting ? renderer.xr.getCamera() : getCamera())
     const recenterListeners = new Set<() => void>()
     // Before render, three.js has the XR camera at the first eye's pose (it

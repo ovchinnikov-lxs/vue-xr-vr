@@ -193,7 +193,7 @@ useXrFrame((delta) => {
         <!-- Mounts between its siblings when sound goes off: e2e checks it lands here, not last. -->
         <XrText v-if="!sound" name="muted-hint" variant="caption" muted>Sound is off</XrText>
         <XrBox direction="row" align="center" :gap="4">
-          <XrSlider v-model="volume" name="volume" :disabled="!sound" :ui="{ flexGrow: 1 }" />
+          <XrSlider v-model="volume" name="volume" aria-label="Volume" :disabled="!sound" :ui="{ flexGrow: 1 }" />
           <XrText variant="label">{{ sound ? `Volume: ${volume}` : 'Muted' }}</XrText>
         </XrBox>
       </XrPanel>
@@ -202,7 +202,7 @@ useXrFrame((delta) => {
     <XrBox v-else-if="tab === 'List'" :gap="3">
       <XrText variant="label">{{ playing ? `Playing: ${playing}` : 'Pick a track' }}</XrText>
       <!-- Its list opens over the tracks below. -->
-      <XrSelect v-model="artist" name="artist" :options="artistOptions" :max-height="280" />
+      <XrSelect v-model="artist" name="artist" aria-label="Artist" :options="artistOptions" :max-height="280" />
       <!-- Keyed by the filter: a fresh list keeps its items in order (see node.ts on v-for). -->
       <XrList :key="artist" name="tracks" :max-height="220">
         <XrListItem
@@ -218,8 +218,8 @@ useXrFrame((delta) => {
 
     <XrBox v-else-if="tab === 'Form'" :gap="4">
       <XrPanel variant="sunken" direction="row" align="center" :padding="3" :gap="2">
-        <XrButton name="like" variant="ghost" :icon="Heart" :ui="liked ? { color: '#f43f5e' } : {}" @click="liked = !liked" />
-        <XrButton name="alerts" variant="ghost" :icon="alerts ? Bell : BellOff" @click="alerts = !alerts" />
+        <XrButton name="like" aria-label="Like" variant="ghost" :icon="Heart" :ui="liked ? { color: '#f43f5e' } : {}" @click="liked = !liked" />
+        <XrButton name="alerts" aria-label="Alerts" variant="ghost" :icon="alerts ? Bell : BellOff" @click="alerts = !alerts" />
         <XrButton name="share" variant="secondary" size="sm" :icon="Share2" label="Share" @click="shares++" />
         <XrBox direction="column" align="flex-end" :grow="1">
           <XrBox direction="row" align="center" :gap="1">
@@ -244,13 +244,13 @@ useXrFrame((delta) => {
 
       <XrBox direction="row" align="center" :gap="4">
         <XrText variant="label">Guests: {{ guests }}</XrText>
-        <XrNumberInput v-model="guests" name="guests" :min="1" :max="8" :ui="{ flexGrow: 1 }" />
+        <XrNumberInput v-model="guests" name="guests" aria-label="Guests" :min="1" :max="8" :ui="{ flexGrow: 1 }" />
       </XrBox>
 
       <XrList name="room-scenes" :max-height="124" :gap="2">
         <XrBox v-for="(_, room) in roomScenes" :key="room" direction="row" align="center" :gap="3" :ui="{ flexShrink: 0 }">
           <XrText variant="label" :ui="{ width: 150 }">{{ room }}: {{ roomScenes[room] }}</XrText>
-          <XrSelect v-model="roomScenes[room]" :name="`scene-${room}`" :options="['Off', 'Dim', 'Bright']" :ui="{ flexGrow: 1 }" />
+          <XrSelect v-model="roomScenes[room]" :name="`scene-${room}`" :aria-label="`${room} scene`" :options="['Off', 'Dim', 'Bright']" :ui="{ flexGrow: 1 }" />
         </XrBox>
       </XrList>
 
@@ -258,7 +258,7 @@ useXrFrame((delta) => {
         <XrProgress name="sync" :value="synced" label="Sync" show-value />
         <XrBox direction="row" align="center" :gap="3">
           <XrButton name="sync-step" variant="secondary" size="sm" label="+25%" :disabled="synced >= 100" @click="synced += 25" />
-          <XrButton name="sync-reset" variant="ghost" size="sm" :icon="RotateCcw" @click="synced = 0" />
+          <XrButton name="sync-reset" aria-label="Reset sync" variant="ghost" size="sm" :icon="RotateCcw" @click="synced = 0" />
           <XrBox :grow="1" align="flex-end">
             <XrProgress name="spinner" variant="spinner" :size="24" :label="synced >= 100 ? 'Up to date' : 'Waiting…'" />
           </XrBox>
@@ -271,7 +271,7 @@ useXrFrame((delta) => {
       <XrBox direction="row" align="center" justify="space-between">
         <XrText variant="label">Message</XrText>
         <XrTooltip text="Clear history">
-          <XrButton name="clear" variant="ghost" size="sm" :icon="Trash2" @click="clearOpen = true" />
+          <XrButton name="clear" aria-label="Clear" variant="ghost" size="sm" :icon="Trash2" @click="clearOpen = true" />
         </XrTooltip>
       </XrBox>
       <XrTextField
@@ -336,6 +336,7 @@ useXrFrame((delta) => {
     <XrSlider
       v-model="partsLevel"
       name="parts-slider"
+      aria-label="Level"
       :parts="{ track: { height: 4, borderWidth: 0 }, thumb: { width: 16, borderRadius: 2, borderWidth: 0 } }"
       block
     />

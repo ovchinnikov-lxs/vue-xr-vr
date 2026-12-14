@@ -3,6 +3,7 @@ import type { Component as UikitComponent } from '@pmndrs/uikit'
 import type { Object3D } from 'three'
 import { PRESS_HUB, type ScenePointerEvent } from '../runtime/context'
 import { KEYBOARD_EVENT, useFocusableTarget } from '../runtime/focus'
+import type { XrAccessibleInfo } from '../runtime/a11y'
 import { fractionAlong, usePress, type ControlPointerEvent } from '../runtime/press'
 
 /**
@@ -29,6 +30,8 @@ export interface XrFocusOptions {
   ring?: boolean
   /** Draw the ring just inside the edge: for a box with `overflow: hidden`, which clips anything outside. */
   ringInside?: boolean
+  /** The name screen readers read for it. Left out: the text inside the target. */
+  label?: Get<string>
 }
 
 /**
@@ -74,6 +77,8 @@ export function useXrFocusable(
     activate?: () => void
     /** An arrow key on it; return whether it used the key. */
     arrow?: (key: 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown') => boolean
+    /** Role and state for screen readers (`{ role: 'switch', checked: on.value }`). Defaults to a button. */
+    accessible?: () => XrAccessibleInfo
   } = {},
 ): {
   /** Keyboard focus is on it and the ring shows (after keyboard navigation). */
@@ -83,6 +88,11 @@ export function useXrFocusable(
     disabled: () => read(options.disabled ?? false),
     activate: options.activate,
     arrow: options.arrow,
+    describe: () => {
+      const info = options.accessible?.() ?? { role: 'button' as const }
+      const label = options.label == null ? undefined : read(options.label)
+      return label ? { ...info, label } : info
+    },
     radius: options.radius == null ? undefined : () => read(options.radius!),
     ring: options.ring,
     inside: options.ringInside,
@@ -126,7 +136,15 @@ export function useXrCheckbox(
   }
   const handlers = usePress({ disabled, onPress: toggle })
   const { focused } = options.target
-    ? useXrFocusable(options.target, { disabled, activate: () => toggle(), radius: options.radius, ring: options.ring, ringInside: options.ringInside })
+    ? useXrFocusable(options.target, {
+        disabled,
+        activate: () => toggle(),
+        accessible: () => ({ role: 'checkbox', checked: indeterminate.value ? 'mixed' : checked.value }),
+        label: options.label,
+        radius: options.radius,
+        ring: options.ring,
+        ringInside: options.ringInside,
+      })
     : { focused: computed(() => false) }
   return {
     /** Checked (`modelValue`). */
@@ -219,6 +237,8 @@ export function useXrSlider(
     ? useXrFocusable(options.target, {
         disabled,
         arrow: (key) => (stepBy(key === 'ArrowRight' || key === 'ArrowUp' ? 1 : -1), true),
+        accessible: () => ({ role: 'slider', value: value.value, min: min(), max: max() }),
+        label: options.label,
         radius: options.radius,
         ring: options.ring,
         ringInside: options.ringInside,
@@ -330,6 +350,8 @@ export function useXrSelect<V extends string | number>(
     ? useXrFocusable(options.target, {
         disabled,
         activate: () => setOpen(!open.value),
+        accessible: () => ({ role: 'combobox', expanded: open.value, valueText: selected.value?.label }),
+        label: options.label,
         arrow: (key) => {
           if (key !== 'ArrowUp' && key !== 'ArrowDown') return false
           const list = choices.value

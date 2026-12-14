@@ -67,7 +67,7 @@ export const XrTextField = defineComponent({
     /** It lost text focus. */
     blur: () => true,
   },
-  setup(props, { emit, expose }) {
+  setup(props, { emit, expose, attrs }) {
     const styled = useComponentStyle('XrTextField', props)
     const { activeTextTarget, textFocusCount, inTopModal } = useFocusScope()
     const theme = useXrTheme()
@@ -290,11 +290,24 @@ export const XrTextField = defineComponent({
       { immediate: true },
     )
 
+    // uikit's hidden <input> is what a screen reader lands on once the field
+    // has focus: give it the field's name (set on focus, as attrs are not reactive).
+    const nameInput = () => {
+      const label = attrs['aria-label']
+      const name = typeof label === 'string' && label.trim() ? label : props.placeholder
+      if (name) input.element.setAttribute('aria-label', name)
+      else input.element.removeAttribute('aria-label')
+    }
+    nameInput()
+    input.element.addEventListener('focus', nameInput)
+
     // Tab goes on to the scene's next control; at the last one, on to the page.
     const { noteFocus, moveFocus, focusHome } = useFocusable(node, {
       disabled: () => props.disabled,
       focus: () => target.focus?.(),
       blur: () => target.blur?.(),
+      // A password's text is never mirrored into the DOM.
+      describe: () => ({ role: 'textbox', label: props.placeholder, valueText: props.type === 'password' ? '' : (props.modelValue ?? '') }),
       ring: false,
     })
     const onKeyDown = (event: Event) => {
@@ -313,6 +326,7 @@ export const XrTextField = defineComponent({
       session?.removeEventListener('select', onSelect)
       session?.removeEventListener('visibilitychange', onVisibility)
       input.element.removeEventListener('keydown', onKeyDown)
+      input.element.removeEventListener('focus', nameInput)
       if (activeTextTarget.value === target) activeTextTarget.value = undefined
       input.dispose()
     })

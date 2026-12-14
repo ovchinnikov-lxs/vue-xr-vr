@@ -76,6 +76,7 @@ const RadioOption = defineComponent({
     const { moveFocus } = useFocusable(node, {
       disabled: () => props.disabled,
       activate: () => emit('choose', KEYBOARD_EVENT),
+      describe: () => ({ role: 'radio', label: props.option.label, checked: props.checked }),
       // Like a native radio group: an arrow chooses the neighbouring option, and focus follows.
       arrow: (key) => {
         const direction = stepOf(key)

@@ -85,7 +85,7 @@ export const XrNotificationCenter = defineComponent({
               () => [h(XrText, { variant: 'caption', text: String(unread), ui: { fontWeight: 'bold', color: c.onPrimary } })],
             )
           : null,
-        unread > 0 ? h(XrButton, { name: 'read-all', variant: 'ghost', size: 'sm', icon: CHECK_ICON, onClick: () => notifier.markRead() }) : null,
+        unread > 0 ? h(XrButton, { name: 'read-all', 'aria-label': 'Mark all as read', variant: 'ghost', size: 'sm', icon: CHECK_ICON, onClick: () => notifier.markRead() }) : null,
         history.length > 0 ? h(XrButton, { name: 'clear-all', variant: 'ghost', size: 'sm', label: 'Clear', onClick: () => notifier.clear() }) : null,
       ])
 
@@ -116,7 +116,7 @@ export const XrNotificationCenter = defineComponent({
                     n.action
                       ? h(XrButton, { name: 'action', size: 'sm', label: n.action.label, ui: { flexShrink: 0 }, onClick: () => notifier.act(n.id) })
                       : null,
-                    h(XrButton, { name: 'remove', variant: 'ghost', size: 'sm', icon: X_ICON, ui: { flexShrink: 0 }, onClick: () => notifier.remove(n.id) }),
+                    h(XrButton, { name: 'remove', 'aria-label': 'Remove', variant: 'ghost', size: 'sm', icon: X_ICON, ui: { flexShrink: 0 }, onClick: () => notifier.remove(n.id) }),
                   ],
                 )
               }),

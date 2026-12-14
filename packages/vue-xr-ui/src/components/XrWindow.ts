@@ -356,7 +356,7 @@ export const XrWindow = defineComponent({
         const t = theme.value
         children.push(
           h(XrBox, { ui: { flexDirection: 'row', alignItems: 'center', gap: t.space[2], ...(bottomRoom() > 0 ? { marginTop: bottomRoom() } : {}) } }, () => [
-            h(XrButton, { name: 'close', variant: 'secondary', size: 'sm', icon: X_ICON, ui: { borderRadius: t.radius.full, ...styled.parts.close }, onClick: close }),
+            h(XrButton, { name: 'close', 'aria-label': 'Close', variant: 'secondary', size: 'sm', icon: X_ICON, ui: { borderRadius: t.radius.full, ...styled.parts.close }, onClick: close }),
             handle,
           ]),
         )

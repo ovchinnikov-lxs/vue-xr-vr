@@ -1,9 +1,10 @@
-import { computed, inject, markRaw, onBeforeUnmount, shallowRef, ref, watch, type ComputedRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
+import { computed, getCurrentInstance, inject, markRaw, onBeforeUnmount, shallowRef, ref, watch, type ComputedRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
 import type { Object3D } from 'three'
 import { Container, type Component as UikitComponent } from '@pmndrs/uikit'
 import { useXrTheme } from '../composables/useXrTheme'
 import { useChildNode } from './node'
 import type { FocusScope } from './modal'
+import type { XrAccessibleInfo } from './a11y'
 
 export type ArrowKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown'
 
@@ -19,6 +20,8 @@ export interface Focusable {
   focus?(): void
   /** Gives it up (a text field blurs its input). */
   blur?(): void
+  /** Role, name and state for screen readers (runtime/a11y.ts). Left out: a button named by its text. */
+  describe?(): XrAccessibleInfo
 }
 
 /**
@@ -32,6 +35,11 @@ export interface KeyFocus {
   /** The ring shows after keyboard navigation and hides on any pointer press. */
   readonly visible: Ref<boolean>
   register(focusable: Focusable): () => void
+  /**
+   * The controls a screen reader can reach, in Tab order: shown and not
+   * behind a dialog, disabled ones included (they are read as dimmed).
+   */
+  controls(): Focusable[]
   /**
    * Focus the next (1) or previous (-1) control. Past either end it wraps in
    * a session or while a dialog is open; otherwise it returns false, so Tab
@@ -159,6 +167,14 @@ export function createKeyFocus(scene: Object3D, scope: FocusScope, focusHome: ()
         if (current.value === focusable) current.value = undefined
       }
     },
+    controls() {
+      const out: Focusable[] = []
+      scene.traverse((o) => {
+        const f = byNode.get(o)
+        if (f && scope.inTopModal(o) && isShown(o)) out.push(f)
+      })
+      return out
+    },
     move(direction) {
       const list = order()
       // A dialog just opened and is not laid out yet: keep Tab in the scene, focus nowhere new.
@@ -238,6 +254,21 @@ function ringProperties(theme: ReturnType<typeof useXrTheme>, focused: () => boo
 }
 
 /**
+ * An `aria-label` attribute on the component (`<XrSlider aria-label="Volume">`)
+ * names it for screen readers, over its own text. The components take no
+ * attrs of their own (`inheritAttrs: false`), so it is read from there.
+ */
+function withAriaLabel(describe: Focusable['describe']): Focusable['describe'] {
+  const attrs = getCurrentInstance()?.attrs
+  if (!attrs) return describe
+  return () => {
+    const info = describe?.() ?? { role: 'button' as const }
+    const label = attrs['aria-label'] ?? attrs.ariaLabel
+    return typeof label === 'string' && label.trim() ? { ...info, label } : info
+  }
+}
+
+/**
  * Makes a control reachable with Tab and draws its focus ring.
  * Call in setup() after the control's node exists.
  */
@@ -255,7 +286,7 @@ export function useFocusable(
 } {
   const keyFocus = inject(KEY_FOCUS, undefined)
   const theme = useXrTheme()
-  const focusable: Focusable = { node, ...options }
+  const focusable: Focusable = { node, ...options, describe: withAriaLabel(options.describe) }
   if (keyFocus) onBeforeUnmount(keyFocus.register(focusable))
   const focused = computed(() => keyFocus?.current.value === focusable && keyFocus.visible.value)
   const ring = useChildNode(node, () => ringProperties(theme, () => focused.value, options))

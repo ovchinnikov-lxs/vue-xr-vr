@@ -151,6 +151,7 @@ const XrTab = defineComponent({
     const { moveFocus } = useFocusable(node, {
       disabled: () => props.disabled,
       activate: () => props.onSelect(),
+      describe: () => ({ role: 'tab', label: props.label, selected: props.selected }),
       // Left and right choose the neighbouring tab, and focus follows.
       arrow: (key) => {
         if (key !== 'ArrowLeft' && key !== 'ArrowRight') return false

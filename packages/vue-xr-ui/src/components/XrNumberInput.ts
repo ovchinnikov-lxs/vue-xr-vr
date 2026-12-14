@@ -4,6 +4,7 @@ import { useXrTheme } from '../composables/useXrTheme'
 import { MINUS_ICON, PLUS_ICON } from '../runtime/icons'
 import { useUikitNode } from '../runtime/node'
 import { usePress } from '../runtime/press'
+import { KEYBOARD_EVENT } from '../runtime/focus'
 import { partsProp } from '../runtime/parts'
 import { XrButton } from './XrButton'
 import { XrText } from './XrText'
@@ -61,7 +62,7 @@ export const XrNumberInput = defineComponent({
     /** Same as `update:modelValue`, only when the value differs from the current one. */
     change: (_value: number) => true,
   },
-  setup(props, { emit }) {
+  setup(props, { emit, attrs }) {
     const styled = useComponentStyle('XrNumberInput', props)
     const theme = useXrTheme()
     const decimals = computed(() => props.precision ?? decimalsOf(props.step))
@@ -176,11 +177,24 @@ export const XrNumberInput = defineComponent({
     return () => {
       // XrButton's own press handlers are replaced by the stepper's through `ui`.
       const button = (name: 'decrement' | 'increment', icon: typeof PLUS_ICON, press: ReturnType<typeof stepper>, blocked: boolean) =>
-        h(XrButton, { name, icon, variant: 'secondary', size: 'sm', disabled: props.disabled || blocked, ui: { ...styled.parts[name], ...press } })
+        h(XrButton, {
+          name,
+          icon,
+          'aria-label': name === 'decrement' ? 'Decrease' : 'Increase',
+          variant: 'secondary',
+          size: 'sm',
+          disabled: props.disabled || blocked,
+          ui: { ...styled.parts[name], ...press },
+          // Only Enter / Space (and a screen reader's press) get here: pointer presses go through `press`.
+          onClick: (event: unknown) => {
+            if (event === KEYBOARD_EVENT) stepBy(name === 'decrement' ? -1 : 1)
+          },
+        })
       return render([
         button('decrement', MINUS_ICON, minus, atMin.value),
         h(XrTextField, {
           name: 'field',
+          'aria-label': attrs['aria-label'],
           modelValue: text.value,
           placeholder: props.placeholder,
           disabled: props.disabled,

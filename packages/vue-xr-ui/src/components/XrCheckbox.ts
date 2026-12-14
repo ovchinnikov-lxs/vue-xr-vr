@@ -80,6 +80,7 @@ export const XrCheckbox = defineComponent({
     useFocusable(node, {
       disabled: () => props.disabled,
       activate: () => toggle(KEYBOARD_EVENT),
+      describe: () => ({ role: 'checkbox', checked: props.indeterminate ? 'mixed' : props.modelValue }),
       radius: () => theme.value.radius.md,
     })
 

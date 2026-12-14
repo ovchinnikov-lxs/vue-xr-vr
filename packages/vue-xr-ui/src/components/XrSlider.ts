@@ -192,6 +192,7 @@ export const XrSlider = defineComponent({
         }
         return true
       },
+      describe: () => ({ role: 'slider', value: props.modelValue, min: props.min, max: props.max }),
       radius: () => theme.value.radius.full,
     })
 

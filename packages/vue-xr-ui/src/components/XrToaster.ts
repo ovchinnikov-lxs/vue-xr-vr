@@ -237,7 +237,7 @@ const XrToast = defineComponent({
         toast.action
           ? h(XrButton, { name: 'action', variant: 'secondary', size: 'sm', label: toast.action.label, ui: { flexShrink: 0, ...props.parts.action }, onClick: props.onAct })
           : null,
-        h(XrButton, { name: 'close', variant: 'ghost', size: 'sm', icon: X_ICON, ui: { flexShrink: 0, ...props.parts.close }, onClick: props.onDismiss }),
+        h(XrButton, { name: 'close', 'aria-label': 'Dismiss', variant: 'ghost', size: 'sm', icon: X_ICON, ui: { flexShrink: 0, ...props.parts.close }, onClick: props.onDismiss }),
       ])
     }
   },

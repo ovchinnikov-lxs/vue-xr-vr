@@ -165,6 +165,7 @@ export const XrSelect = defineComponent({
     useFocusable(node, {
       disabled: () => props.disabled,
       activate: () => setOpen(!isOpen.value),
+      describe: () => ({ role: 'combobox', expanded: isOpen.value, valueText: selected.value?.label ?? props.placeholder }),
       // Up and down choose the previous or next option, open or not, like a native select.
       arrow: (key) => {
         if (key !== 'ArrowUp' && key !== 'ArrowDown') return false

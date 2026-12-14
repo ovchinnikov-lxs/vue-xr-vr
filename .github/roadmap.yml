@@ -331,6 +331,10 @@ issues:
     milestone: "1.x"
     labels: [input, later]
     body: "WebGL content is invisible to screen readers and WebXR has no accessibility tree. Mirror each focusable control (role, label, state) into hidden DOM elements kept in sync with key focus (#21), so a screen reader on the page announces them. Done when VoiceOver / NVDA reads the playground's main window controls and their state, with an e2e on the DOM mirror."
+  - title: "Screen readers: translatable announcements and built-in button names"
+    milestone: "1.x"
+    labels: [input, later]
+    body: "The screen-reader mirror (#70) speaks English only: role words in the live region (\"button\", \"checked\", \"dimmed\") and the names of built-in icon buttons (Close, Dismiss, Decrease, Increase, Mark all as read, Remove). Done when createXrUi takes a messages option (or locale) that replaces them, with a unit test for a Russian set."
   - title: "Keyboard focus scrolls the focused control into view"
     milestone: "1.0 Release"
     labels: [input]
